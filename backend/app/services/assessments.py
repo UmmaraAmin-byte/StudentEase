@@ -31,7 +31,7 @@ from app.db.models import (
 from app.db.session import act_as
 from app.errors import AppError, NotFound
 from app.platform import llm
-from app.services import consents, marking, questions
+from app.services import consents, marking, plans, questions
 from app.services.questions import KEYED, Order
 
 log = logging.getLogger("examready")
@@ -67,6 +67,7 @@ def create(
     level: Level | None,
     count: int,
     minutes: int | None,
+    tool_call_id: uuid.UUID | None = None,
 ) -> Assessment:
     user_id = course.user_id
     consents.require_ai(db, user_id)
@@ -104,6 +105,7 @@ def create(
         topic_ids=[str(t.id) for t in topics],
         question_count=count,
         minutes=minutes,
+        tool_call_id=tool_call_id,
     )
     if mode == Mode.mock:
         row.question_count = len(plan(row, topics))  # refuses a time that does not fit
@@ -508,7 +510,12 @@ def mark_rest(db: Session, user_id: uuid.UUID, assessment_id: uuid.UUID) -> None
             db.commit()
             act_as(db, user_id)
     row = find(db, user_id, assessment_id, lock=True)
-    if row is None or row.stage != Stage.marking:
+    if row is not None:
+        close_if_marked(db, row)
+
+
+def close_if_marked(db: Session, row: Assessment) -> None:
+    if row.stage != Stage.marking:
         return
     if any(v.answer and v.answer.marks is None for v in items(db, row)):
         row.note = "Some answers could not be marked. Try again."
@@ -520,6 +527,9 @@ def mark_rest(db: Session, user_id: uuid.UUID, assessment_id: uuid.UUID) -> None
 
 def update_mastery_later(db: Session, row: Assessment) -> None:
     """A new prediction must never hold up or undo the student's result."""
+    if row.stage == Stage.finished:
+        db.flush()
+        plans.tick_from_test(db, row)
     db.commit()
     act_as(db, row.user_id)
     from app.workers import tasks

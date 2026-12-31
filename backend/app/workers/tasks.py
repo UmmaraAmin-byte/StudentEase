@@ -17,6 +17,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
+from app.agents import runs
 from app.config import get_settings
 from app.db.models import (
     Category,
@@ -24,6 +25,7 @@ from app.db.models import (
     Page,
     Purpose,
     ReadMethod,
+    RunStatus,
     Stage,
     Status,
     UploadBatch,
@@ -42,6 +44,8 @@ from app.services import (
     documents,
     mastery,
     materials,
+    plans,
+    readiness,
     topic_builder,
     topics,
 )
@@ -61,6 +65,8 @@ celery_app.conf.update(
     # Longer than the longest job, or Redis would hand a running job to a second worker.
     broker_transport_options={"visibility_timeout": 3600, "socket_timeout": 5},
     task_publish_retry=False,
+    beat_schedule={"plans": {"task": "app.workers.tasks.check_all_plans", "schedule": 3600.0}},
+    beat_schedule_filename=str(Path(tempfile.gettempdir()) / "examready-beat"),
 )
 
 
@@ -416,11 +422,52 @@ def update_mastery(self, user_id: str, course_id: str) -> None:  # type: ignore[
             mastery.share_for_training(db, uuid.UUID(user_id))
             db.commit()
         with _own_session(user_id) as db:
-            mastery.update(db, uuid.UUID(user_id), uuid.UUID(course_id))
+            changed = mastery.update(db, uuid.UUID(user_id), uuid.UUID(course_id))
+            readiness.save(db, uuid.UUID(user_id), uuid.UUID(course_id))
             db.commit()
+        if changed:
+            with _own_session(user_id) as db:
+                runs.after_results(db, uuid.UUID(user_id), uuid.UUID(course_id))
+                db.commit()
     except (*TEMPORARY, mastery.PredictionUnavailable) as error:
         # Until it works again, the student sees the last value with its date.
         raise self.retry(exc=error, countdown=30 * 4**self.request.retries) from error
+
+
+@celery_app.task(bind=True, max_retries=2)
+def run_agents(self, user_id: str, run_id: str) -> None:  # type: ignore[no-untyped-def]
+    """If the worker dies, another one gets the job and goes on after the last saved step."""
+    try:
+        runs.work(uuid.UUID(user_id), uuid.UUID(run_id))
+        return
+    except TEMPORARY as error:
+        if self.request.retries < self.max_retries:
+            raise self.retry(exc=error, countdown=30) from error
+    except Exception:
+        log.exception("The agents failed, run=%s", run_id)
+    with _own_session(user_id) as db:
+        run = runs.get(db, uuid.UUID(user_id), uuid.UUID(run_id), lock=True)
+        runs.set_status(run, RunStatus.failed, "Something went wrong on our side. Try again.")
+        db.commit()
+
+
+@celery_app.task
+def check_all_plans() -> None:
+    """Every hour, because the students' days start at different times."""
+    with Session(get_engine()) as db:
+        students = plans.everyone(db)
+    for user_id in students:
+        check_plans.delay(str(user_id))
+
+
+@celery_app.task(bind=True, max_retries=2)
+def check_plans(self, user_id: str) -> None:  # type: ignore[no-untyped-def]
+    try:
+        with _own_session(user_id) as db:
+            plans.daily_check(db, uuid.UUID(user_id))
+            db.commit()
+    except TEMPORARY as error:
+        raise self.retry(exc=error, countdown=60) from error
 
 
 @celery_app.task(bind=True, max_retries=5)

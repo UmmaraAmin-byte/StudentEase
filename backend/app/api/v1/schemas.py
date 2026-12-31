@@ -18,6 +18,9 @@ from pydantic import (
 )
 
 from app.db.models import (
+    Activity,
+    ApprovalStatus,
+    CallStatus,
     Category,
     Confidence,
     Depth,
@@ -26,12 +29,17 @@ from app.db.models import (
     LinkStatus,
     MarkedBy,
     Mode,
+    NoticeType,
+    PlanStatus,
     QuestionType,
     ReadMethod,
     Role,
+    RunStatus,
     Speaker,
     Stage,
     Status,
+    TaskStatus,
+    Trigger,
 )
 
 _ZONES = available_timezones()
@@ -519,3 +527,150 @@ class MasteryOut(Output):
     model: str | None
     answers_needed: int
     topics: list[TopicMastery]
+
+
+# --- Study plan ------------------------------------------------------------------------
+
+
+class TaskOut(Output):
+    id: uuid.UUID
+    topic_id: uuid.UUID | None
+    # Empty for a mock exam of the whole course.
+    topic: str | None
+    activity: Activity
+    due_on: date
+    minutes: int
+    status: TaskStatus
+    evidence: str
+    advice: str | None
+    interval_days: int | None
+    missed_on: date | None
+    proven: bool
+
+
+class PlanOut(Output):
+    id: uuid.UUID
+    version: int
+    status: PlanStatus
+    reason: str
+    exam_on: date
+    goal: float
+    left_out: list[str]
+    large_because: list[str]
+    activated_at: datetime | None
+    tasks: list[TaskOut]
+
+
+class ApprovalOut(Output):
+    id: uuid.UUID
+    plan_id: uuid.UUID
+    execution_id: uuid.UUID | None
+    course_id: uuid.UUID
+    status: ApprovalStatus
+    expires_at: datetime
+
+
+class PlanPage(Output):
+    today: date
+    # Why no plan can be made now, in words for the student.
+    problem: str | None
+    # The exam date, target, daily time or results changed since the plan was made.
+    outdated: bool
+    can_undo: bool
+    # Agents that work on this course now. An approved plan becomes active at the end of a run.
+    working_run_id: uuid.UUID | None
+    active: PlanOut | None
+    proposal: PlanOut | None
+    approval: ApprovalOut | None
+
+
+class TaskPatch(Input):
+    status: TaskStatus | None = None
+    due_on: date | None = None
+
+
+class ApprovalIn(Input):
+    approve: bool
+
+
+class TodayTask(TaskOut):
+    course_id: uuid.UUID
+    course: str
+
+
+# --- Agents ----------------------------------------------------------------------------
+
+
+class RunIn(Input):
+    goal: Annotated[str, _name(600)]
+
+
+class ReplyIn(Input):
+    text: Annotated[str, _name(1000)]
+
+
+class CallOut(Output):
+    id: uuid.UUID
+    position: int
+    agent: str
+    tool: str
+    reason: str
+    status: CallStatus
+    summary: str
+    attempts: int
+    verified: bool | None
+    created_at: datetime
+
+
+class RunOut(Output):
+    id: uuid.UUID
+    course_id: uuid.UUID
+    goal: str
+    trigger: Trigger
+    status: RunStatus
+    question: str | None
+    note: str | None
+    created_at: datetime
+    status_at: datetime
+
+
+class OutcomeLine(Output):
+    status: CallStatus
+    text: str
+
+
+class RunDetail(RunOut):
+    outcome: list[OutcomeLine]
+    calls: list[CallOut]
+    approval: ApprovalOut | None
+
+
+# --- Readiness and notifications -------------------------------------------------------
+
+
+class ReadinessPoint(Output):
+    score: float | None
+    low: float
+    high: float
+    coverage: float
+    created_at: datetime
+
+
+class ReadinessOut(Output):
+    # Empty while too little of the exam has enough answers. Then only the range is meant.
+    score: float | None
+    low: float
+    high: float
+    coverage: float
+    target: float | None
+    missing: list[str]
+    history: list[ReadinessPoint]
+
+
+class NoticeOut(Output):
+    id: uuid.UUID
+    type: NoticeType
+    body: str
+    path: str
+    created_at: datetime
+    read_at: datetime | None

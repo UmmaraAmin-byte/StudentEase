@@ -1,8 +1,8 @@
 # ExamReady AI
 
-An academic preparation platform. The finished product will read a student's course material, estimate what they know with a trained model, and let an agent plan their exam preparation. The repository is named StudentEase.
+An academic preparation platform. It reads a student's course material, estimates what they know with a trained model, and lets agents plan their exam preparation. The repository is named StudentEase.
 
-**Status: Phase 5 of 8.** Working now: accounts, courses, the exam dashboard, document upload, text recognition, correction, search, a topic map of each course, an assistant that answers with sources, practice quizzes that adapt, timed mock exams with marks and feedback, and a trained model that estimates what a student knows about each topic. There is no agent yet. See [requirements status](docs/requirements-status.md).
+**Status: Phase 6 of 8.** Working now: accounts, courses, the exam dashboard, document upload, text recognition, correction, search, a topic map of each course, an assistant that answers with sources, practice quizzes that adapt, timed mock exams with marks and feedback, a trained model that estimates what a student knows about each topic, and six agents that make and update a study plan which the student approves. See [requirements status](docs/requirements-status.md).
 
 ## Run with Docker
 
@@ -15,7 +15,7 @@ Open http://localhost:8080. The first build downloads about 1 GB, including Libr
 
 Two parts are optional and set in `.env`:
 
-- **AI features:** set `GEMINI_API_KEY`. A free key from [Google AI Studio](https://aistudio.google.com/apikey) works. It builds the topic map, answers questions, writes and marks practice tests, and reads handwriting, only for students who allow it in their profile. With a free key, Google may use what is sent and people there may read it, so do not use it for confidential files. Without a key, students can still add topics by hand, and handwriting gets basic text recognition.
+- **AI features:** set `GEMINI_API_KEY`. A free key from [Google AI Studio](https://aistudio.google.com/apikey) works. It builds the topic map, answers questions, writes and marks practice tests, leads the agents, and reads handwriting, only for students who allow it in their profile. With a free key, Google may use what is sent and people there may read it, so do not use it for confidential files. Without a key, students can still add topics by hand, and handwriting gets basic text recognition.
 - **Virus scanning:** set `CLAMAV_HOST=clamav` and start with `docker compose --profile scan up`. While the scanner is on but not answering, uploads are refused.
 
 ## Develop
@@ -33,7 +33,7 @@ uv run alembic upgrade head
 uv run uvicorn app.main:app --reload
 
 # in a second terminal, in backend. It reads the uploaded files and needs LibreOffice installed.
-uv run celery -A app.workers.tasks worker --concurrency 2
+uv run celery -A app.workers.tasks worker --beat --concurrency 2
 
 # in a third terminal, in ml. It predicts what a student knows.
 uv run uvicorn service.app:app --port 8100
@@ -77,6 +77,8 @@ npm run e2e
 | `backend/app/db` | Tables and sessions |
 | `backend/app/platform` | Tokens, rate limits, file storage, virus scanner, LLM |
 | `backend/app/ingestion` | File checks, ZIP unpacking, reading, passages, search vectors |
+| `backend/app/agents` | The agents: what the AI may propose, and what the code allows |
+| `backend/evaluation` | Measures how well the AI decides. Needs a key. |
 | `backend/app/workers` | Background jobs |
 | `backend/migrations` | Database changes |
 | `ml` | The prediction model: training, reports and its own small service. See [its README](ml/README.md). |
@@ -117,6 +119,31 @@ A quiz of 10 questions takes 2 or 3 AI requests to prepare. Marking takes one re
 After each test the worker sends the results of the course, without the student's ID, to the prediction service. It returns the chance of answering a medium question on each topic right, with a range. With fewer than 5 answers on a topic, the app says so and shows no number. If the service is down, the last estimate stays with its date and the job tries again.
 
 An answer counts if it has a key, or if it was marked by AI with high confidence. A question that was never opened does not count.
+
+## How the study plan is made
+
+The AI never chooses the days. `services/planning.py` does, by fixed rules:
+
+1. Each topic gets a priority: its share of the exam, times how far the estimate is below the target. A topic without enough answers counts as unknown.
+2. More work goes to the topics with the highest priority. What another topic builds on comes first.
+3. Revision follows after 1, 3, 7 and 14 days. The steps get shorter when the exam is near.
+4. No day gets more than the student's daily minutes, shared by all courses.
+
+A new plan needs the student's approval if it is the first one, or if it changes a lot. Small changes start at once and can be undone. Every hour the worker looks for missed tasks and moves them to free days. If more than a quarter of the tasks would move, it asks first.
+
+## How the agents work
+
+An orchestrator reads the goal and the log and picks one of six specialists. The specialist asks for tools. Both are answers of Gemini, and both are only proposals. `agents/graph.py` decides:
+
+- Each specialist has a fixed list of tools. Anything else is refused.
+- A tool that fails is tried three times. After a change, the code reads the database again and reports a failure if the change is not there.
+- A plan that needs approval pauses the run. It goes on after the answer, also when the worker was restarted in between.
+- A run stops after 40 steps, 25 tools, 10 minutes of work or 150,000 tokens, or when it repeats itself. The student can let it go on.
+- What the student reads at the end is made from the log of the tools, not from the words of the AI.
+
+Finished tests start an update by themselves if they changed what matters most.
+
+To measure how well Gemini leads the agents in 40 situations, run `uv run python -m evaluation.agents` in `backend` with a key.
 
 ## Privacy between students
 

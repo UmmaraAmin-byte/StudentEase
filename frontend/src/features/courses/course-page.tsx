@@ -72,6 +72,9 @@ export function CoursePage() {
       </dl>
 
       <nav aria-label="Course" className="mt-6 flex flex-wrap gap-3">
+        <Link to={`/courses/${courseId}/plan`} className={buttonClass()}>
+          Study plan
+        </Link>
         <Link to={`/courses/${courseId}/topics`} className={buttonClass('secondary')}>
           Topics
         </Link>
@@ -84,6 +87,9 @@ export function CoursePage() {
         <Link to={`/courses/${courseId}/progress`} className={buttonClass('secondary')}>
           Progress
         </Link>
+        <Link to={`/courses/${courseId}/agents`} className={buttonClass('secondary')}>
+          AI agents
+        </Link>
       </nav>
 
       <CourseMaterials courseId={courseId} />
@@ -95,7 +101,7 @@ export function CoursePage() {
         open={open === 'delete'}
         onClose={() => setOpen(null)}
         title="Delete this course?"
-        description={`“${title}” with its exam settings and all its documents will be deleted. This cannot be undone.`}
+        description={`“${title}” with its exam settings, documents, tests and study plan will be deleted. This cannot be undone.`}
         action="Delete course"
         busy={remove.isPending}
         error={remove.error}

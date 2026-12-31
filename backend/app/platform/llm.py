@@ -3,6 +3,7 @@
 import base64
 import time
 import uuid
+from collections.abc import Callable
 from typing import Any
 
 import httpx
@@ -47,7 +48,12 @@ def read_handwriting(jpeg: bytes) -> list[Line]:
 
 
 def ask[T: BaseModel](
-    user_id: uuid.UUID, instruction: str, material: str, answer: type[T], waiting: bool = False
+    user_id: uuid.UUID,
+    instruction: str,
+    material: str,
+    answer: type[T],
+    waiting: bool = False,
+    on_tokens: Callable[[int], None] = lambda _: None,
 ) -> T:
     """Ask about course material and get a checked answer of the given shape.
 
@@ -62,7 +68,11 @@ def ask[T: BaseModel](
     if used > get_settings().llm_requests_per_day:
         raise DailyLimitReached("daily limit")
     return _generate(
-        f"{instruction}\n\n{_DATA_RULE}", {"text": material}, answer, _QUICK if waiting else _WAITS
+        f"{instruction}\n\n{_DATA_RULE}",
+        {"text": material},
+        answer,
+        _QUICK if waiting else _WAITS,
+        on_tokens,
     )
 
 
@@ -77,7 +87,11 @@ _QUICK = (4,)
 
 
 def _generate[T: BaseModel](
-    instruction: str, part: dict[str, Any], answer: type[T], waits: tuple[int, ...] = _WAITS
+    instruction: str,
+    part: dict[str, Any],
+    answer: type[T],
+    waits: tuple[int, ...] = _WAITS,
+    on_tokens: Callable[[int], None] = lambda _: None,
 ) -> T:
     settings = get_settings()
     body = {
@@ -99,7 +113,9 @@ def _generate[T: BaseModel](
                 timeout=60 if waits == _QUICK else 120,
             )
             response.raise_for_status()
-            parts = response.json()["candidates"][0]["content"]["parts"]
+            reply = response.json()
+            on_tokens(int(reply.get("usageMetadata", {}).get("totalTokenCount", 0)))
+            parts = reply["candidates"][0]["content"]["parts"]
             text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
             return answer.model_validate_json(text)
         except httpx.HTTPStatusError as error:

@@ -2,6 +2,7 @@ import enum
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
+from typing import Any
 
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
@@ -141,6 +142,67 @@ class Confidence(enum.StrEnum):
     high = "high"
     medium = "medium"
     low = "low"
+
+
+class Activity(enum.StrEnum):
+    read = "read"
+    practice = "practice"
+    revise = "revise"
+    mock = "mock"
+
+
+class PlanStatus(enum.StrEnum):
+    draft = "draft"
+    active = "active"
+    replaced = "replaced"
+    declined = "declined"
+
+
+class TaskStatus(enum.StrEnum):
+    todo = "todo"
+    done = "done"
+    skipped = "skipped"
+
+
+class RunStatus(enum.StrEnum):
+    queued = "queued"
+    running = "running"
+    waiting_approval = "waiting_approval"
+    waiting_student = "waiting_student"
+    finished = "finished"
+    stopped = "stopped"  # a limit was reached. It can be resumed.
+    failed = "failed"
+    cancelled = "cancelled"
+
+
+class Trigger(enum.StrEnum):
+    student = "student"
+    assessment = "assessment"
+
+
+class CallStatus(enum.StrEnum):
+    running = "running"
+    done = "done"
+    failed = "failed"
+    refused = "refused"  # a rule did not allow it
+    declined = "declined"  # the student said no
+
+
+class ApprovalStatus(enum.StrEnum):
+    pending = "pending"
+    approved = "approved"
+    declined = "declined"
+    expired = "expired"
+
+
+class NoticeType(enum.StrEnum):
+    approval = "approval"
+    question = "question"
+    run_finished = "run_finished"
+    tasks_moved = "tasks_moved"
+    plan_outdated = "plan_outdated"
+    exam_soon = "exam_soon"
+    tasks_today = "tasks_today"
 
 
 def _text_enum(cls: type[enum.StrEnum], name: str) -> Enum:
@@ -591,6 +653,8 @@ class Assessment(Record, Base):
     started_at: Mapped[datetime | None]
     deadline_at: Mapped[datetime | None]
     submitted_at: Mapped[datetime | None]
+    # The agent step that made it. A repeated step finds the test instead of making another.
+    tool_call_id: Mapped[uuid.UUID | None] = mapped_column(unique=True)
 
 
 class AssessmentItem(Record, Base):
@@ -720,3 +784,175 @@ class TrainingInteraction(Base):
     is_correct: Mapped[bool]
     seconds: Mapped[float]
     days_before: Mapped[int]  # since the answer before it. No date is kept.
+
+
+class AgentRun(Record, Base):
+    """One goal that the agents work on. LangGraph keeps the detailed state under the same ID."""
+
+    __tablename__ = "agent_executions"
+    __table_args__ = (
+        _owned("course_id", "courses"),
+        UniqueConstraint("id", "user_id"),
+        Index("ix_agent_executions_course_id", "course_id"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    course_id: Mapped[uuid.UUID]
+    goal: Mapped[str] = mapped_column(String(600))
+    trigger: Mapped[Trigger] = mapped_column(_text_enum(Trigger, "trigger"))
+    status: Mapped[RunStatus] = mapped_column(_text_enum(RunStatus, "status"))
+    status_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    steps: Mapped[int] = mapped_column(default=0)
+    tokens: Mapped[int] = mapped_column(default=0)
+    # What the agents ask the student, and why a run ended.
+    question: Mapped[str | None] = mapped_column(String(500))
+    answer: Mapped[str | None] = mapped_column(String(1000))
+    note: Mapped[str | None] = mapped_column(String(300))
+    # Built from the rows in agent_tool_calls, never written by the LLM.
+    outcome: Mapped[list[dict[str, str]]] = mapped_column(JSONB, default=list)
+
+
+class ToolCall(Record, Base):
+    """Every request to use a tool, also the refused ones."""
+
+    __tablename__ = "agent_tool_calls"
+    __table_args__ = (
+        _owned("execution_id", "agent_executions"),
+        # The same step of a run can never be carried out twice.
+        UniqueConstraint("execution_id", "position"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    execution_id: Mapped[uuid.UUID]
+    position: Mapped[int]
+    agent: Mapped[str] = mapped_column(String(40))
+    tool: Mapped[str] = mapped_column(String(60))
+    input: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    reason: Mapped[str] = mapped_column(String(300))
+    status: Mapped[CallStatus] = mapped_column(_text_enum(CallStatus, "status"))
+    summary: Mapped[str] = mapped_column(String(1000), default="")
+    result: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    attempts: Mapped[int] = mapped_column(default=0)
+    # True after the change was read back from the database. Empty for tools that change nothing.
+    verified: Mapped[bool | None]
+
+
+class StudyPlan(Record, Base):
+    __tablename__ = "study_plans"
+    __table_args__ = (
+        _owned("course_id", "courses"),
+        UniqueConstraint("id", "user_id"),
+        UniqueConstraint("course_id", "version"),
+        # A course has one plan at a time.
+        Index(
+            "uq_study_plans_active",
+            "course_id",
+            unique=True,
+            postgresql_where="status = 'active'",
+        ),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    course_id: Mapped[uuid.UUID]
+    version: Mapped[int]
+    status: Mapped[PlanStatus] = mapped_column(_text_enum(PlanStatus, "status"))
+    reason: Mapped[str] = mapped_column(String(300))
+    execution_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("agent_executions.id", ondelete="SET NULL")
+    )
+    # What it was made from. A plan is outdated when these are no longer true.
+    exam_on: Mapped[date]
+    daily_minutes: Mapped[int]
+    goal: Mapped[float]
+    mastery: Mapped[dict[str, float | None]] = mapped_column(JSONB)
+    ranking: Mapped[list[str]] = mapped_column(JSONB)
+    left_out: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    # Why it needs the student's approval. Empty for a small change.
+    large_because: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    activated_at: Mapped[datetime | None]
+
+
+class StudyTask(Record, Base):
+    __tablename__ = "study_tasks"
+    __table_args__ = (
+        _owned("plan_id", "study_plans"),
+        _owned("topic_id", "topics"),
+        UniqueConstraint("id", "user_id"),
+        Index("ix_study_tasks_plan_due", "plan_id", "due_on"),
+        Index("ix_study_tasks_user_due", "user_id", "due_on"),
+        Index("ix_study_tasks_topic_id", "topic_id"),
+        CheckConstraint("minutes BETWEEN 5 AND 240", name="minutes_range"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    plan_id: Mapped[uuid.UUID]
+    topic_id: Mapped[uuid.UUID | None]
+    activity: Mapped[Activity] = mapped_column(_text_enum(Activity, "activity"))
+    due_on: Mapped[date]
+    minutes: Mapped[int]
+    status: Mapped[TaskStatus] = mapped_column(_text_enum(TaskStatus, "status"))
+    # The evidence comes from the code, the advice from the Learning Strategy agent.
+    evidence: Mapped[str] = mapped_column(String(300))
+    advice: Mapped[str | None] = mapped_column(String(300))
+    interval_days: Mapped[int | None]
+    # The day it was first planned for, if it was missed and moved.
+    missed_on: Mapped[date | None]
+    done_at: Mapped[datetime | None]
+    # True if new answers show it. False if only the student says so.
+    proven: Mapped[bool] = mapped_column(default=False)
+
+
+class Approval(Record, Base):
+    """A large change that waits for the student. Nothing of it is active before the answer."""
+
+    __tablename__ = "approval_requests"
+    __table_args__ = (
+        _owned("plan_id", "study_plans"),
+        UniqueConstraint("plan_id"),
+        Index("ix_approval_requests_user_id", "user_id"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    plan_id: Mapped[uuid.UUID]
+    execution_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("agent_executions.id", ondelete="SET NULL")
+    )
+    status: Mapped[ApprovalStatus] = mapped_column(_text_enum(ApprovalStatus, "status"))
+    expires_at: Mapped[datetime]
+    decided_at: Mapped[datetime | None]
+
+
+class Notification(Record, Base):
+    __tablename__ = "notifications"
+    __table_args__ = (
+        _owned("course_id", "courses"),
+        Index("ix_notifications_user_created", "user_id", "created_at"),
+        # The daily check can run again without repeating itself.
+        UniqueConstraint("user_id", "key"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    course_id: Mapped[uuid.UUID]
+    type: Mapped[NoticeType] = mapped_column(_text_enum(NoticeType, "type"))
+    key: Mapped[str] = mapped_column(String(120))
+    body: Mapped[str] = mapped_column(String(300))
+    # A page of the web app.
+    path: Mapped[str] = mapped_column(String(200))
+    read_at: Mapped[datetime | None]
+
+
+class Readiness(Record, Base):
+    __tablename__ = "readiness_snapshots"
+    __table_args__ = (
+        _owned("course_id", "courses"),
+        Index("ix_readiness_snapshots_course_created", "course_id", "created_at"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    course_id: Mapped[uuid.UUID]
+    # Empty when too little of the exam has enough answers. Then only the range is shown.
+    score: Mapped[float | None]
+    low: Mapped[float]
+    high: Mapped[float]
+    coverage: Mapped[float]
+    formula_version: Mapped[int]

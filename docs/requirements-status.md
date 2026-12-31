@@ -7,7 +7,7 @@ A requirement is verified only when its test passes. Every requirement not liste
 | FR-01 | Register and log in | Verified | `test_auth.py`, `foundation.spec.ts` |
 | FR-02 | Manage academic profile | Verified | `test_profile_changes_survive_a_new_login` |
 | FR-03 | Create semesters and courses | Verified | `test_academics.py`, `foundation.spec.ts` |
-| FR-04 | Exam date, target grade, exam format | Partial | Saved and checked. The planner that uses them comes in Phase 6. |
+| FR-04 | Exam date, target grade, exam format | Verified | Date and target drive the plan (`test_planning.py`). The format is shown and does not change the plan. |
 | FR-06 | Access only own resources | Verified for current tables | `test_isolation.py`. Sharing is advanced scope. |
 | FR-07 | Separate workspace per course | Verified | `test_search_by_meaning_by_words_and_inside_one_course` |
 | FR-08 to FR-25 | Upload, library, reading, OCR, passages, sources and correction | Verified, except handwriting and formulas below | `test_file_checks.py`, `test_materials.py`, `materials.spec.ts` |
@@ -20,15 +20,23 @@ A requirement is verified only when its test passes. Every requirement not liste
 | FR-44 | Question formats | Partial | Seven of eight are answered and marked. The spoken viva is advanced scope and not started. |
 | FR-47 | Mark written answers by rubric | Partial | Works, is labelled an estimate, needs the student's own words for every mark, and can be challenged once. Agreement with human marks on 100 answers has not been measured. |
 | FR-49 | Name misconceptions | Verified with scripted AI answers | Each wrong option carries the mistake behind it. In written answers a misconception needs the words that show it. |
+| FR-54, 62, 63 | Assess, explain, approve or change the plan | Verified with scripted AI answers | `test_agents.py`, `plan.spec.ts`. The evidence of a task is written by code from stored results. |
+| FR-55, 56, 57, 61 | Free time, priorities, personal plan, revision days | Verified | `test_planning.py`, `test_two_courses_share_the_day` |
+| FR-58 | Update the plan after assessments | Verified with scripted AI answers | `test_a_failed_test_changes_the_next_tasks` |
+| FR-59, 60 | Find and move missed tasks | Verified | `test_plans.py` |
+| AR-01, 03 to 13 | Allowed tools, state, recovery, checks, reasons, log, approval, pause, limits | Verified with scripted AI answers | `test_agents.py`: each of the 13 tools fails once and recovers, a killed worker continues without repeating a step, an endless loop is stopped |
+| AR-02 | Choose the right tools for a goal | Partial | 40 situations with expected tools are ready in `backend/evaluation/agents.py`. They have not been run, because no API key is set. |
 | Handwriting | Read handwritten pages | Partial | Consent, limits, checking and correction are tested with a stand-in for Gemini. Real handwriting has not been tried, because no API key is set. |
 | Formulas | Recognise mathematics | Partial | Only the handwriting reader is asked for formulas. Formulas in printed files are kept as plain characters and may lose their layout. |
 | ML-01 | Train and compare three models | Verified | [Report](../ml/reports/mastery-v1.md), written by one command. On 4,006 unseen students XGBoost reached ROC-AUC 0.732 and Brier 0.203, against 0.229 for the average of the topic. |
 | ML-02 | Split without leaks | Verified | `ml/tests/test_training.py`. A test on later dates with unseen students gave ROC-AUC 0.710. |
 | ML-03 | Versioned, reproducible model | Verified | `ml/tests/test_model.py`: a reloaded model predicts the same, and a changed file is refused |
+| ML-04 | Prediction affects the next study activity | Verified | `test_planning.py`: a lower estimate raises the priority |
 | ML-05 | Classify question difficulty | Partial | Classifiers beat the most common level on public exam questions (71% against 33%, [report](../ml/reports/difficulty.md)). No course questions have been labelled by hand yet, so the app does not use them. |
 | NFR-01 | Secure authentication | Verified for current endpoints | `test_every_private_endpoint_needs_a_login` |
 | NFR-06 | Separate, fast prediction service | Verified on one machine | `test_the_service_is_fast_enough`: 95% of predictions for 500 answers and 40 topics within 200 ms |
 | NFR-07 | Responsive interface | Partial | Browser tests run at 360 px. No accessibility audit yet. |
+| NFR-08 | Agent logs | Verified | `test_every_step_has_a_reason_and_a_row` |
 | NFR-10 | Rate and cost limits | Partial | Login, registration, upload size, handwriting pages and AI requests per day are limited. |
 | NFR-12 | Every prediction names its model | Verified | `test_every_prediction_names_its_model` |
 | NFR-13 | Automated tests | Partial | Grows with each phase |
@@ -41,16 +49,19 @@ A requirement is verified only when its test passes. Every requirement not liste
 | paddleocr and sentence-transformers packages | The same model families through ONNX Runtime | A much smaller install that runs without a graphics card |
 | Approximate vector index (HNSW) | Exact comparison within one course | A course is small enough, and no result is missed |
 | Paid Gemini model | Gemini 3.5 Flash-Lite, which has a free tier. Not yet tried with a real key. | The project has no budget. Students are told that Google may use what they send. |
-| Live progress over a stream | The page asks every 2 seconds while a file is being read | Simpler. Streaming comes with the agent in Phase 6. |
+| Live progress over a stream | The page asks every 2 seconds while a file is being read | Simpler, and it works for the steps of the agents too. |
 | Assistant answers stream in word by word | The answer appears when it is complete | Its quotes must be checked before anything is shown as coming from the documents. |
 | `assessment_results` table | Totals are added up from the answers when they are read | Topic totals always equal the sum of their questions, also after a mark is changed. |
 | Every question format in a quiz | A quiz has the three formats with a key. Written answers are in exams. | A quiz marks at once. Marking each written answer by itself would use up the free AI limit. |
 | ASSISTments for training | EdNet KT1 for training and XES3G5M as a second test | The ASSISTments host could not be reached and its terms forbid copies. EdNet does not allow commercial use. |
 | Random Forest and XGBoost without limits | Both must follow one rule: more right answers never lower a prediction | Otherwise a right answer could lower a student's estimate. It costs 0.0002 of the Brier score for XGBoost. |
 | `is_active` in `model_versions` | The file `ml/models/active` names the active model | The service that loads the model also decides which one it is. |
+| `revision_schedules` table | Revision days are tasks of the plan with their interval | One place for everything that is due |
+| Cost of each agent run | Tokens are counted and limited | The free tier has no price |
 
 ## Known limits
 
+- How well Gemini leads the agents has not been measured. A wrong choice wastes a step, but cannot break a rule.
 - The prediction model learned from people who practise English tests, not from university students. How well it fits a university course has not been measured.
 - Overall ability and question level decide most of a prediction. Two topics of one student look alike until each has several answers.
 - A question's key comes from the AI. The code checks its form and its source, but cannot check that the marked option is really right. Only an estimated mark can be challenged so far.

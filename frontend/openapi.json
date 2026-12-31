@@ -2720,6 +2720,739 @@
     }
    }
   },
+  "/api/v1/courses/{course_id}/readiness": {
+   "get": {
+    "tags": [
+     "progress"
+    ],
+    "summary": "Read Readiness",
+    "description": "Empty while the course has no topics.",
+    "operationId": "read_readiness_api_v1_courses__course_id__readiness_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "course_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Course Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/ReadinessOut"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Response Read Readiness Api V1 Courses  Course Id  Readiness Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/me/notifications": {
+   "get": {
+    "tags": [
+     "progress"
+    ],
+    "summary": "Read Notifications",
+    "operationId": "read_notifications_api_v1_me_notifications_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/NoticeOut"
+         },
+         "type": "array",
+         "title": "Response Read Notifications Api V1 Me Notifications Get"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/me/notifications/read": {
+   "post": {
+    "tags": [
+     "progress"
+    ],
+    "summary": "Read All Notifications",
+    "operationId": "read_all_notifications_api_v1_me_notifications_read_post",
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/notifications/{notice_id}": {
+   "patch": {
+    "tags": [
+     "progress"
+    ],
+    "summary": "Read Notification",
+    "description": "Mark one message as read.",
+    "operationId": "read_notification_api_v1_notifications__notice_id__patch",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "notice_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Notice Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/courses/{course_id}/plan": {
+   "get": {
+    "tags": [
+     "study plan"
+    ],
+    "summary": "Read Plan",
+    "operationId": "read_plan_api_v1_courses__course_id__plan_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "course_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Course Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PlanPage"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/courses/{course_id}/plan/undo": {
+   "post": {
+    "tags": [
+     "study plan"
+    ],
+    "summary": "Undo Plan",
+    "description": "Go back to the plan before, as long as no work was done on the new one.",
+    "operationId": "undo_plan_api_v1_courses__course_id__plan_undo_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "course_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Course Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PlanOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/study-tasks/{task_id}": {
+   "patch": {
+    "tags": [
+     "study plan"
+    ],
+    "summary": "Change Task",
+    "operationId": "change_task_api_v1_study_tasks__task_id__patch",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "task_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Task Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TaskPatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TaskOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/me/today": {
+   "get": {
+    "tags": [
+     "study plan"
+    ],
+    "summary": "Read Today",
+    "description": "The open tasks of all courses that are due today or were missed.",
+    "operationId": "read_today_api_v1_me_today_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/TodayTask"
+         },
+         "type": "array",
+         "title": "Response Read Today Api V1 Me Today Get"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/approvals": {
+   "get": {
+    "tags": [
+     "study plan"
+    ],
+    "summary": "List Approvals",
+    "operationId": "list_approvals_api_v1_approvals_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ApprovalOut"
+         },
+         "type": "array",
+         "title": "Response List Approvals Api V1 Approvals Get"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/approvals/{approval_id}": {
+   "post": {
+    "tags": [
+     "study plan"
+    ],
+    "summary": "Decide",
+    "operationId": "decide_api_v1_approvals__approval_id__post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "approval_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Approval Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ApprovalIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ApprovalOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/courses/{course_id}/agent-runs": {
+   "post": {
+    "tags": [
+     "agents"
+    ],
+    "summary": "Start Run",
+    "operationId": "start_run_api_v1_courses__course_id__agent_runs_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "course_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Course Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RunIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RunOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "agents"
+    ],
+    "summary": "List Runs",
+    "operationId": "list_runs_api_v1_courses__course_id__agent_runs_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "course_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Course Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/RunOut"
+         },
+         "title": "Response List Runs Api V1 Courses  Course Id  Agent Runs Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/agent-runs/{run_id}": {
+   "get": {
+    "tags": [
+     "agents"
+    ],
+    "summary": "Read Run",
+    "operationId": "read_run_api_v1_agent_runs__run_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RunDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/agent-runs/{run_id}/reply": {
+   "post": {
+    "tags": [
+     "agents"
+    ],
+    "summary": "Reply",
+    "operationId": "reply_api_v1_agent_runs__run_id__reply_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReplyIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RunDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/agent-runs/{run_id}/cancel": {
+   "post": {
+    "tags": [
+     "agents"
+    ],
+    "summary": "Cancel",
+    "operationId": "cancel_api_v1_agent_runs__run_id__cancel_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RunDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/agent-runs/{run_id}/resume": {
+   "post": {
+    "tags": [
+     "agents"
+    ],
+    "summary": "Resume",
+    "description": "Go on with a run that hit a limit or a failure.",
+    "operationId": "resume_api_v1_agent_runs__run_id__resume_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RunDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/health": {
    "get": {
     "tags": [
@@ -2748,6 +3481,16 @@
  },
  "components": {
   "schemas": {
+   "Activity": {
+    "type": "string",
+    "enum": [
+     "read",
+     "practice",
+     "revise",
+     "mock"
+    ],
+    "title": "Activity"
+   },
    "AnswerIn": {
     "properties": {
      "text": {
@@ -2769,6 +3512,79 @@
      "response_ms"
     ],
     "title": "AnswerIn"
+   },
+   "ApprovalIn": {
+    "properties": {
+     "approve": {
+      "type": "boolean",
+      "title": "Approve"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "approve"
+    ],
+    "title": "ApprovalIn"
+   },
+   "ApprovalOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "plan_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Plan Id"
+     },
+     "execution_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Execution Id"
+     },
+     "course_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Course Id"
+     },
+     "status": {
+      "$ref": "#/components/schemas/ApprovalStatus"
+     },
+     "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Expires At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "plan_id",
+     "execution_id",
+     "course_id",
+     "status",
+     "expires_at"
+    ],
+    "title": "ApprovalOut"
+   },
+   "ApprovalStatus": {
+    "type": "string",
+    "enum": [
+     "pending",
+     "approved",
+     "declined",
+     "expired"
+    ],
+    "title": "ApprovalStatus"
    },
    "ArchiveOut": {
     "properties": {
@@ -3247,6 +4063,83 @@
      "files"
     ],
     "title": "Body_upload_api_v1_courses__course_id__uploads_post"
+   },
+   "CallOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "position": {
+      "type": "integer",
+      "title": "Position"
+     },
+     "agent": {
+      "type": "string",
+      "title": "Agent"
+     },
+     "tool": {
+      "type": "string",
+      "title": "Tool"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     },
+     "status": {
+      "$ref": "#/components/schemas/CallStatus"
+     },
+     "summary": {
+      "type": "string",
+      "title": "Summary"
+     },
+     "attempts": {
+      "type": "integer",
+      "title": "Attempts"
+     },
+     "verified": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Verified"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "position",
+     "agent",
+     "tool",
+     "reason",
+     "status",
+     "summary",
+     "attempts",
+     "verified",
+     "created_at"
+    ],
+    "title": "CallOut"
+   },
+   "CallStatus": {
+    "type": "string",
+    "enum": [
+     "running",
+     "done",
+     "failed",
+     "refused",
+     "declined"
+    ],
+    "title": "CallStatus"
    },
    "Category": {
     "type": "string",
@@ -4394,6 +5287,83 @@
     ],
     "title": "NextOut"
    },
+   "NoticeOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "type": {
+      "$ref": "#/components/schemas/NoticeType"
+     },
+     "body": {
+      "type": "string",
+      "title": "Body"
+     },
+     "path": {
+      "type": "string",
+      "title": "Path"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "read_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Read At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "type",
+     "body",
+     "path",
+     "created_at",
+     "read_at"
+    ],
+    "title": "NoticeOut"
+   },
+   "NoticeType": {
+    "type": "string",
+    "enum": [
+     "approval",
+     "question",
+     "run_finished",
+     "tasks_moved",
+     "plan_outdated",
+     "exam_soon",
+     "tasks_today"
+    ],
+    "title": "NoticeType"
+   },
+   "OutcomeLine": {
+    "properties": {
+     "status": {
+      "$ref": "#/components/schemas/CallStatus"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     }
+    },
+    "type": "object",
+    "required": [
+     "status",
+     "text"
+    ],
+    "title": "OutcomeLine"
+   },
    "PageOut": {
     "properties": {
      "page_no": {
@@ -4554,6 +5524,174 @@
     ],
     "title": "PassageRef"
    },
+   "PlanOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "status": {
+      "$ref": "#/components/schemas/PlanStatus"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     },
+     "exam_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Exam On"
+     },
+     "goal": {
+      "type": "number",
+      "title": "Goal"
+     },
+     "left_out": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Left Out"
+     },
+     "large_because": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Large Because"
+     },
+     "activated_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Activated At"
+     },
+     "tasks": {
+      "items": {
+       "$ref": "#/components/schemas/TaskOut"
+      },
+      "type": "array",
+      "title": "Tasks"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "version",
+     "status",
+     "reason",
+     "exam_on",
+     "goal",
+     "left_out",
+     "large_because",
+     "activated_at",
+     "tasks"
+    ],
+    "title": "PlanOut"
+   },
+   "PlanPage": {
+    "properties": {
+     "today": {
+      "type": "string",
+      "format": "date",
+      "title": "Today"
+     },
+     "problem": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Problem"
+     },
+     "outdated": {
+      "type": "boolean",
+      "title": "Outdated"
+     },
+     "can_undo": {
+      "type": "boolean",
+      "title": "Can Undo"
+     },
+     "working_run_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Working Run Id"
+     },
+     "active": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PlanOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "proposal": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PlanOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "approval": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ApprovalOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "today",
+     "problem",
+     "outdated",
+     "can_undo",
+     "working_run_id",
+     "active",
+     "proposal",
+     "approval"
+    ],
+    "title": "PlanPage"
+   },
+   "PlanStatus": {
+    "type": "string",
+    "enum": [
+     "draft",
+     "active",
+     "replaced",
+     "declined"
+    ],
+    "title": "PlanStatus"
+   },
    "PointOut": {
     "properties": {
      "point": {
@@ -4662,6 +5800,110 @@
     ],
     "title": "ReadMethod"
    },
+   "ReadinessOut": {
+    "properties": {
+     "score": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Score"
+     },
+     "low": {
+      "type": "number",
+      "title": "Low"
+     },
+     "high": {
+      "type": "number",
+      "title": "High"
+     },
+     "coverage": {
+      "type": "number",
+      "title": "Coverage"
+     },
+     "target": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Target"
+     },
+     "missing": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Missing"
+     },
+     "history": {
+      "items": {
+       "$ref": "#/components/schemas/ReadinessPoint"
+      },
+      "type": "array",
+      "title": "History"
+     }
+    },
+    "type": "object",
+    "required": [
+     "score",
+     "low",
+     "high",
+     "coverage",
+     "target",
+     "missing",
+     "history"
+    ],
+    "title": "ReadinessOut"
+   },
+   "ReadinessPoint": {
+    "properties": {
+     "score": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Score"
+     },
+     "low": {
+      "type": "number",
+      "title": "Low"
+     },
+     "high": {
+      "type": "number",
+      "title": "High"
+     },
+     "coverage": {
+      "type": "number",
+      "title": "Coverage"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "score",
+     "low",
+     "high",
+     "coverage",
+     "created_at"
+    ],
+    "title": "ReadinessPoint"
+   },
    "RegisterIn": {
     "properties": {
      "email": {
@@ -4695,6 +5937,22 @@
      "full_name"
     ],
     "title": "RegisterIn"
+   },
+   "ReplyIn": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Text"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "title": "ReplyIn"
    },
    "ResultOut": {
     "properties": {
@@ -4775,6 +6033,201 @@
      "admin"
     ],
     "title": "Role"
+   },
+   "RunDetail": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "course_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Course Id"
+     },
+     "goal": {
+      "type": "string",
+      "title": "Goal"
+     },
+     "trigger": {
+      "$ref": "#/components/schemas/Trigger"
+     },
+     "status": {
+      "$ref": "#/components/schemas/RunStatus"
+     },
+     "question": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Question"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "status_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Status At"
+     },
+     "outcome": {
+      "items": {
+       "$ref": "#/components/schemas/OutcomeLine"
+      },
+      "type": "array",
+      "title": "Outcome"
+     },
+     "calls": {
+      "items": {
+       "$ref": "#/components/schemas/CallOut"
+      },
+      "type": "array",
+      "title": "Calls"
+     },
+     "approval": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ApprovalOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "course_id",
+     "goal",
+     "trigger",
+     "status",
+     "question",
+     "note",
+     "created_at",
+     "status_at",
+     "outcome",
+     "calls",
+     "approval"
+    ],
+    "title": "RunDetail"
+   },
+   "RunIn": {
+    "properties": {
+     "goal": {
+      "type": "string",
+      "maxLength": 600,
+      "minLength": 1,
+      "title": "Goal"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "goal"
+    ],
+    "title": "RunIn"
+   },
+   "RunOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "course_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Course Id"
+     },
+     "goal": {
+      "type": "string",
+      "title": "Goal"
+     },
+     "trigger": {
+      "$ref": "#/components/schemas/Trigger"
+     },
+     "status": {
+      "$ref": "#/components/schemas/RunStatus"
+     },
+     "question": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Question"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "status_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Status At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "course_id",
+     "goal",
+     "trigger",
+     "status",
+     "question",
+     "note",
+     "created_at",
+     "status_at"
+    ],
+    "title": "RunOut"
+   },
+   "RunStatus": {
+    "type": "string",
+    "enum": [
+     "queued",
+     "running",
+     "waiting_approval",
+     "waiting_student",
+     "finished",
+     "stopped",
+     "failed",
+     "cancelled"
+    ],
+    "title": "RunStatus"
    },
    "SavedOut": {
     "properties": {
@@ -5068,6 +6521,265 @@
     ],
     "title": "Status"
    },
+   "TaskOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "topic_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Topic Id"
+     },
+     "topic": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Topic"
+     },
+     "activity": {
+      "$ref": "#/components/schemas/Activity"
+     },
+     "due_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Due On"
+     },
+     "minutes": {
+      "type": "integer",
+      "title": "Minutes"
+     },
+     "status": {
+      "$ref": "#/components/schemas/TaskStatus"
+     },
+     "evidence": {
+      "type": "string",
+      "title": "Evidence"
+     },
+     "advice": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Advice"
+     },
+     "interval_days": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Interval Days"
+     },
+     "missed_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Missed On"
+     },
+     "proven": {
+      "type": "boolean",
+      "title": "Proven"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "topic_id",
+     "topic",
+     "activity",
+     "due_on",
+     "minutes",
+     "status",
+     "evidence",
+     "advice",
+     "interval_days",
+     "missed_on",
+     "proven"
+    ],
+    "title": "TaskOut"
+   },
+   "TaskPatch": {
+    "properties": {
+     "status": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TaskStatus"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "due_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due On"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "TaskPatch"
+   },
+   "TaskStatus": {
+    "type": "string",
+    "enum": [
+     "todo",
+     "done",
+     "skipped"
+    ],
+    "title": "TaskStatus"
+   },
+   "TodayTask": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "topic_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Topic Id"
+     },
+     "topic": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Topic"
+     },
+     "activity": {
+      "$ref": "#/components/schemas/Activity"
+     },
+     "due_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Due On"
+     },
+     "minutes": {
+      "type": "integer",
+      "title": "Minutes"
+     },
+     "status": {
+      "$ref": "#/components/schemas/TaskStatus"
+     },
+     "evidence": {
+      "type": "string",
+      "title": "Evidence"
+     },
+     "advice": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Advice"
+     },
+     "interval_days": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Interval Days"
+     },
+     "missed_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Missed On"
+     },
+     "proven": {
+      "type": "boolean",
+      "title": "Proven"
+     },
+     "course_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Course Id"
+     },
+     "course": {
+      "type": "string",
+      "title": "Course"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "topic_id",
+     "topic",
+     "activity",
+     "due_on",
+     "minutes",
+     "status",
+     "evidence",
+     "advice",
+     "interval_days",
+     "missed_on",
+     "proven",
+     "course_id",
+     "course"
+    ],
+    "title": "TodayTask"
+   },
    "TokenOut": {
     "properties": {
      "access_token": {
@@ -5298,6 +7010,14 @@
      "max_marks"
     ],
     "title": "TopicResult"
+   },
+   "Trigger": {
+    "type": "string",
+    "enum": [
+     "student",
+     "assessment"
+    ],
+    "title": "Trigger"
    },
    "UserOut": {
     "properties": {

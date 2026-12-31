@@ -2,6 +2,7 @@ import uuid
 
 from fastapi import APIRouter
 
+from app.agents import runs
 from app.api.deps import CurrentUser, Db, Limit, Offset
 from app.api.v1.schemas import (
     CourseIn,
@@ -44,8 +45,10 @@ def update_semester(
 def delete_semester(semester_id: uuid.UUID, user: CurrentUser, db: Db) -> None:
     semester = academics.get_semester(db, user.id, semester_id)
     folders = academics.file_folders(db, user.id, semester.id)
+    finished = runs.ids(db, user.id, Course.semester_id == semester.id)
     db.delete(semester)
     materials.clean_files(db, user.id, folders)
+    runs.forget(finished)
 
 
 @router.get("/courses")
@@ -78,5 +81,8 @@ def update_course(course_id: uuid.UUID, body: CoursePatch, user: CurrentUser, db
 
 @router.delete("/courses/{course_id}", status_code=204)
 def delete_course(course_id: uuid.UUID, user: CurrentUser, db: Db) -> None:
-    db.delete(academics.get_course(db, user.id, course_id))
+    course = academics.get_course(db, user.id, course_id)
+    finished = runs.ids(db, user.id, Course.id == course.id)
+    db.delete(course)
     materials.clean_files(db, user.id, [f"{user.id}/{course_id}/"])
+    runs.forget(finished)

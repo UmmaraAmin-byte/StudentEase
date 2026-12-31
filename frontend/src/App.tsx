@@ -15,6 +15,10 @@ import { ProgressPage } from './features/progress/progress-page'
 import { ProfilePage } from './features/profile/profile-page'
 import { SemestersPage } from './features/semesters/semesters-page'
 import { TopicsPage } from './features/topics/topics-page'
+import { NotificationsPage } from './features/notifications/notifications-page'
+import { AgentsPage } from './features/agents/agents-page'
+import { RunPage } from './features/agents/run-page'
+import { PlanPage } from './features/plan/plan-page'
 import { ApiError } from './lib/api'
 
 const queries = new QueryClient({
@@ -57,6 +61,10 @@ export default function App() {
               <Route path="courses/:courseId/topics" element={<TopicsPage />} />
               <Route path="courses/:courseId/assistant/:conversationId?" element={<AssistantPage />} />
               <Route path="courses/:courseId/progress" element={<ProgressPage />} />
+              <Route path="courses/:courseId/plan" element={<PlanPage />} />
+              <Route path="courses/:courseId/agents" element={<AgentsPage />} />
+              <Route path="courses/:courseId/agents/:runId" element={<RunPage />} />
+              <Route path="notifications" element={<NotificationsPage />} />
               <Route path="courses/:courseId/tests" element={<TestsPage />} />
               <Route path="courses/:courseId/tests/:testId" element={<TestPage />} />
               <Route path="courses/:courseId/materials/:materialId" element={<MaterialPage />} />

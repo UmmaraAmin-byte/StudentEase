@@ -87,6 +87,23 @@ function answer(rule, text) {
       }),
     }
   }
+  // The agents: read the results, make or update the plan, and stop.
+  const log = text.match(/<log>([\s\S]*)<\/log>/)?.[1] ?? ''
+  const planned = /(create|update)_study_plan/.test(log)
+  if (rule.startsWith('You lead')) {
+    const next = planned ? 'finish' : log.includes('get_student_performance') ? 'learning_strategy' : 'performance_intelligence'
+    return { reason: 'It is the next step', next, task: 'Do your part', question: '' }
+  }
+  if (rule.startsWith('You are the')) {
+    const plan = /Active study plan: none/.test(text) ? 'create_study_plan' : 'update_study_plan'
+    const tool = rule.includes('learning strategy') ? plan : 'get_student_performance'
+    const reason = tool === plan ? 'The exam is near' : 'Your results show where to start'
+    return {
+      requests: [
+        { tool, reason, topics: [], query: null, answer: null, test_kind: null, count: null, topic_advice: [] },
+      ],
+    }
+  }
   return { lines: [] }
 }
 

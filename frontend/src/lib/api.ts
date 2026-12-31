@@ -26,6 +26,15 @@ export type QuestionType = components['schemas']['QuestionType']
 export type Mastery = components['schemas']['MasteryOut']
 export type TopicMastery = components['schemas']['TopicMastery']
 export type Consents = components['schemas']['ConsentsOut']
+export type Plan = components['schemas']['PlanOut']
+export type PlanPage = components['schemas']['PlanPage']
+export type StudyTask = components['schemas']['TaskOut']
+export type TodayTask = components['schemas']['TodayTask']
+export type Run = components['schemas']['RunOut']
+export type RunDetail = components['schemas']['RunDetail']
+export type CallStatus = components['schemas']['CallStatus']
+export type Notice = components['schemas']['NoticeOut']
+export type Readiness = components['schemas']['ReadinessOut']
 
 export class ApiError extends Error {
   status: number

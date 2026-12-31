@@ -51,6 +51,7 @@ class Result:
     question: Question
     answer: Answer
     right: bool
+    test_id: uuid.UUID
 
 
 def judge(question: Question, answer: Answer) -> bool | None:
@@ -69,7 +70,7 @@ def judge(question: Question, answer: Answer) -> bool | None:
 
 def results(db: Session, user_id: uuid.UUID, course_id: uuid.UUID) -> list[Result]:
     rows = db.execute(
-        select(Question, Answer)
+        select(Question, Answer, AssessmentItem.assessment_id)
         .join(AssessmentItem, AssessmentItem.question_id == Question.id)
         .join(Answer, Answer.item_id == AssessmentItem.id)
         .where(Question.user_id == user_id, Question.course_id == course_id)
@@ -77,10 +78,10 @@ def results(db: Session, user_id: uuid.UUID, course_id: uuid.UUID) -> list[Resul
         .limit(LONGEST_HISTORY)
     ).all()
     found = []
-    for question, answer in reversed(rows):
+    for question, answer, test_id in reversed(rows):
         right = judge(question, answer)
         if right is not None:
-            found.append(Result(question, answer, right))
+            found.append(Result(question, answer, right, test_id))
     return found
 
 

@@ -2,7 +2,7 @@
 
 import re
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy import select, text
@@ -10,7 +10,9 @@ from sqlalchemy.exc import IntegrityError, ProgrammingError
 from sqlalchemy.orm import Session
 
 from app.db.models import (
+    AgentRun,
     Answer,
+    Approval,
     Assessment,
     AssessmentItem,
     Chunk,
@@ -24,9 +26,14 @@ from app.db.models import (
     Material,
     Message,
     ModelVersion,
+    Notification,
     Page,
     Question,
+    Readiness,
     Semester,
+    StudyPlan,
+    StudyTask,
+    ToolCall,
     Topic,
     TopicConflict,
     TopicRelationship,
@@ -67,6 +74,7 @@ def pair(new_student):  # type: ignore[no-untyped-def]
     ids = uuid.UUID(owner.get("me").json()["id"]), uuid.UUID(course["id"])
     owner.map = add_map(*ids)
     owner.map |= add_test_and_chat(*ids, owner.map["topic_id"])
+    owner.map |= add_plan_and_run(*ids, owner.map["topic_id"])
     return owner, stranger, semester, course
 
 
@@ -147,6 +155,58 @@ def add_test_and_chat(
         return ids
 
 
+def add_plan_and_run(
+    user_id: uuid.UUID, course_id: uuid.UUID, topic_id: uuid.UUID
+) -> dict[str, uuid.UUID]:
+    """A run that waits for an answer to its plan."""
+    base = {"user_id": user_id}
+    day = datetime.now(UTC)
+    with Session(get_engine()) as db:
+        act_as(db, user_id)
+        run = AgentRun(
+            **base, course_id=course_id, goal="G", trigger="student", status="waiting_approval",
+            steps=1, tokens=1, outcome=[],
+        )  # fmt: skip
+        db.add(run)
+        db.flush()
+        plan = StudyPlan(
+            **base, course_id=course_id, version=1, status="draft", reason="r",
+            execution_id=run.id, exam_on=day.date(), daily_minutes=60, goal=0.7, mastery={},
+            ranking=[], large_because=["first"],
+        )  # fmt: skip
+        db.add(plan)
+        db.flush()
+        task = StudyTask(
+            **base, plan_id=plan.id, topic_id=topic_id, activity="read", due_on=day.date(),
+            minutes=30, status="todo", evidence="e",
+        )  # fmt: skip
+        approval = Approval(
+            **base, plan_id=plan.id, execution_id=run.id, status="pending",
+            expires_at=day + timedelta(days=1),
+        )  # fmt: skip
+        notice = Notification(
+            **base, course_id=course_id, type="approval", key="k", body="b", path="/"
+        )
+        call = ToolCall(
+            **base, execution_id=run.id, position=1, agent="a", tool="t", input={}, reason="r",
+            status="running", summary="s", result={}, attempts=1,
+        )  # fmt: skip
+        score = Readiness(
+            **base, course_id=course_id, low=0, high=100, coverage=0, formula_version=1
+        )
+        db.add_all([task, approval, notice, call, score])
+        db.flush()
+        ids = {
+            "run_id": run.id,
+            "task_id": task.id,
+            "approval_id": approval.id,
+            "notice_id": notice.id,
+        }
+        db.commit()
+        return ids
+
+
+PLAN_TABLES = (AgentRun, ToolCall, StudyPlan, StudyTask, Approval, Notification, Readiness)
 MAP_TABLES = (
     CourseMap,
     TopicSource,
@@ -205,6 +265,18 @@ CHANGES = {
     ("GET", "/api/v1/assessments/{assessment_id}/result"): None,
     ("POST", "/api/v1/answers/{answer_id}/review"): {"reason": "Taken"},
     ("GET", "/api/v1/courses/{course_id}/mastery"): None,
+    ("GET", "/api/v1/courses/{course_id}/readiness"): None,
+    ("PATCH", "/api/v1/notifications/{notice_id}"): None,
+    ("GET", "/api/v1/courses/{course_id}/plan"): None,
+    ("POST", "/api/v1/courses/{course_id}/plan/undo"): None,
+    ("PATCH", "/api/v1/study-tasks/{task_id}"): {"status": "skipped"},
+    ("POST", "/api/v1/approvals/{approval_id}"): {"approve": True},
+    ("POST", "/api/v1/courses/{course_id}/agent-runs"): {"goal": "Taken"},
+    ("GET", "/api/v1/courses/{course_id}/agent-runs"): None,
+    ("GET", "/api/v1/agent-runs/{run_id}"): None,
+    ("POST", "/api/v1/agent-runs/{run_id}/reply"): {"text": "Taken"},
+    ("POST", "/api/v1/agent-runs/{run_id}/cancel"): None,
+    ("POST", "/api/v1/agent-runs/{run_id}/resume"): None,
 }
 
 
@@ -231,6 +303,10 @@ def test_a_stranger_gets_not_found(pair, operation) -> None:  # type: ignore[no-
         f"assessments/{owner.map['assessment_id']}/result",
         f"conversations/{owner.map['conversation_id']}/messages",
     )
+    private = ("me/notifications", "approvals", f"agent-runs/{owner.map['run_id']}")
+    private = (*private, f"courses/{course['id']}/plan")
+    others_before = [owner.get(path).json() for path in private]
+    assert others_before[0] and others_before[1] and others_before[3]["proposal"]["tasks"]
     result_before, chat_before = owner.get(test).json(), owner.get(chat).json()
     assert result_before["questions"][0]["marks"] == 1 and chat_before[0]["paragraphs"]
     assert before["items"][0]["status"] == "ready"
@@ -242,6 +318,7 @@ def test_a_stranger_gets_not_found(pair, operation) -> None:  # type: ignore[no-
     assert owner.get(f"courses/{course['id']}/materials").json() == before
     assert owner.get(f"courses/{course['id']}/map").json() == map_before
     assert owner.get(test).json() == result_before and owner.get(chat).json() == chat_before
+    assert [owner.get(path).json() for path in private] == others_before
     assert len(owner.get(f"courses/{course['id']}/conversations").json()) == 1
     assert owner.get("semesters").json()["items"] == [semester]
     assert owner.get(f"courses/{course['id']}").json() == course
@@ -281,6 +358,7 @@ def test_the_database_hides_rows_even_without_a_filter(pair) -> None:  # type: i
                 *MAP_TABLES,
                 *TEST_TABLES,
                 *CHAT_TABLES,
+                *PLAN_TABLES,
             ):
                 assert len(db.scalars(select(table)).all()) == expected
 

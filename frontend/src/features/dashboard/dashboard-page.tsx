@@ -8,6 +8,7 @@ import { cn } from '../../lib/cn'
 import { countdown, daysUntil, formatExam } from '../../lib/dates'
 import { formatNames } from '../courses/course-form'
 import { useCourses } from '../courses/queries'
+import { Today } from './today'
 
 type Exam = { course: Course; days: number }
 
@@ -71,6 +72,8 @@ export function DashboardPage() {
           </Empty>
         </div>
       )}
+
+      <Today />
 
       {exams.length > 0 && (
         <section aria-labelledby="exams" className="mt-10 rounded-2xl border border-line bg-surface">

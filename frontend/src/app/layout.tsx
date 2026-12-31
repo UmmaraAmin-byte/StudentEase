@@ -1,8 +1,10 @@
 import { useMutation } from '@tanstack/react-query'
+import { Bell } from 'lucide-react'
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router'
 
 import { Button } from '../components/ui/button'
 import { cn } from '../lib/cn'
+import { useNotices } from '../features/notifications/queries'
 import { useMe, useSession } from './session'
 
 export function Logo() {
@@ -25,6 +27,27 @@ const links = [
   ['/semesters', 'Semesters'],
   ['/profile', 'Profile'],
 ] as const
+
+function BellLink() {
+  const unread = useNotices().data?.filter((n) => !n.read_at).length ?? 0
+  return (
+    <Link
+      to="/notifications"
+      aria-label={unread ? `Notifications, ${unread} new` : 'Notifications'}
+      className="relative grid size-11 place-items-center rounded-lg hover:bg-page"
+    >
+      <Bell aria-hidden className="size-5" />
+      {unread > 0 && (
+        <span
+          aria-hidden
+          className="absolute top-0.5 right-0 min-w-5 rounded-full bg-brand px-1 text-center text-xs leading-5 font-bold text-white"
+        >
+          {unread}
+        </span>
+      )}
+    </Link>
+  )
+}
 
 export function StudentLayout() {
   const { status, signOut } = useSession()
@@ -64,6 +87,7 @@ export function StudentLayout() {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2">
+            <BellLink />
             <span className="hidden text-muted md:inline">{me.data?.full_name}</span>
             <Button variant="quiet" busy={leave.isPending} onClick={() => leave.mutate()}>
               {leave.isError ? 'Try logging out again' : 'Log out'}
