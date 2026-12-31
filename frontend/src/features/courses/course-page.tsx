@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 
-import { Button } from '../../components/ui/button'
+import { Button, buttonClass } from '../../components/ui/button'
 import { ConfirmDialog, Dialog } from '../../components/ui/dialog'
 import { LoadError, Loading } from '../../components/ui/states'
 import { ApiError } from '../../lib/api'
@@ -70,6 +70,10 @@ export function CoursePage() {
           </div>
         ))}
       </dl>
+
+      <Link to={`/courses/${courseId}/topics`} className={buttonClass('secondary', 'mt-6')}>
+        Topics
+      </Link>
 
       <CourseMaterials courseId={courseId} />
 

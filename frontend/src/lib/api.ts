@@ -10,6 +10,10 @@ export type Material = components['schemas']['MaterialOut']
 export type Category = components['schemas']['Category']
 export type MaterialStatus = components['schemas']['Status']
 export type DocumentPage = components['schemas']['PageOut']
+export type TopicMap = components['schemas']['MapOut']
+export type Topic = components['schemas']['TopicOut']
+export type TopicLink = components['schemas']['LinkRow']
+export type PassageRef = components['schemas']['PassageRef']
 export type Consents = components['schemas']['ConsentsOut']
 
 export class ApiError extends Error {

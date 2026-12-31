@@ -1494,6 +1494,350 @@
     ]
    }
   },
+  "/api/v1/courses/{course_id}/map/build": {
+   "post": {
+    "tags": [
+     "topics"
+    ],
+    "summary": "Build Map",
+    "operationId": "build_map_api_v1_courses__course_id__map_build_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "course_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Course Id"
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MapStatus"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/courses/{course_id}/map": {
+   "get": {
+    "tags": [
+     "topics"
+    ],
+    "summary": "Read Map",
+    "operationId": "read_map_api_v1_courses__course_id__map_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "course_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Course Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MapOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/courses/{course_id}/topics": {
+   "post": {
+    "tags": [
+     "topics"
+    ],
+    "summary": "Add Topic",
+    "operationId": "add_topic_api_v1_courses__course_id__topics_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "course_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Course Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TopicIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TopicOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/topics/{topic_id}": {
+   "patch": {
+    "tags": [
+     "topics"
+    ],
+    "summary": "Change Topic",
+    "operationId": "change_topic_api_v1_topics__topic_id__patch",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "topic_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Topic Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TopicPatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "topics"
+    ],
+    "summary": "Remove Topic",
+    "operationId": "remove_topic_api_v1_topics__topic_id__delete",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "topic_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Topic Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/topic-relationships/{link_id}": {
+   "patch": {
+    "tags": [
+     "topics"
+    ],
+    "summary": "Decide Link",
+    "operationId": "decide_link_api_v1_topic_relationships__link_id__patch",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "link_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Link Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LinkPatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LinkRow"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/topic-conflicts/{conflict_id}": {
+   "delete": {
+    "tags": [
+     "topics"
+    ],
+    "summary": "Dismiss Conflict",
+    "description": "The student has checked it, or it was not a real conflict. It does not come back.",
+    "operationId": "dismiss_conflict_api_v1_topic_conflicts__conflict_id__delete",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "conflict_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Conflict Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/health": {
    "get": {
     "tags": [
@@ -1671,6 +2015,33 @@
     ],
     "title": "Category"
    },
+   "ConflictOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "explanation": {
+      "type": "string",
+      "title": "Explanation"
+     },
+     "first": {
+      "$ref": "#/components/schemas/PassageRef"
+     },
+     "second": {
+      "$ref": "#/components/schemas/PassageRef"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "explanation",
+     "first",
+     "second"
+    ],
+    "title": "ConflictOut"
+   },
    "ConsentsBody": {
     "properties": {
      "handwriting_llm": {
@@ -1680,13 +2051,18 @@
      "model_training": {
       "type": "boolean",
       "title": "Model Training"
+     },
+     "course_llm": {
+      "type": "boolean",
+      "title": "Course Llm"
      }
     },
     "additionalProperties": false,
     "type": "object",
     "required": [
      "handwriting_llm",
-     "model_training"
+     "model_training",
+     "course_llm"
     ],
     "title": "ConsentsBody"
    },
@@ -1700,9 +2076,13 @@
       "type": "boolean",
       "title": "Model Training"
      },
-     "handwriting_available": {
+     "course_llm": {
       "type": "boolean",
-      "title": "Handwriting Available"
+      "title": "Course Llm"
+     },
+     "ai_available": {
+      "type": "boolean",
+      "title": "Ai Available"
      }
     },
     "additionalProperties": false,
@@ -1710,7 +2090,8 @@
     "required": [
      "handwriting_llm",
      "model_training",
-     "handwriting_available"
+     "course_llm",
+     "ai_available"
     ],
     "title": "ConsentsOut"
    },
@@ -1964,6 +2345,16 @@
     "type": "object",
     "title": "CoursePatch"
    },
+   "Coverage": {
+    "type": "string",
+    "enum": [
+     "covered",
+     "thin",
+     "missing",
+     "in_parts"
+    ],
+    "title": "Coverage"
+   },
    "ExamFormat": {
     "type": "string",
     "enum": [
@@ -2001,6 +2392,64 @@
     ],
     "title": "LinkOut"
    },
+   "LinkPatch": {
+    "properties": {
+     "agrees": {
+      "type": "boolean",
+      "title": "Agrees"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "agrees"
+    ],
+    "title": "LinkPatch"
+   },
+   "LinkRow": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "from_topic": {
+      "type": "string",
+      "format": "uuid",
+      "title": "From Topic"
+     },
+     "to_topic": {
+      "type": "string",
+      "format": "uuid",
+      "title": "To Topic"
+     },
+     "status": {
+      "$ref": "#/components/schemas/LinkStatus"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "from_topic",
+     "to_topic",
+     "status",
+     "reason"
+    ],
+    "title": "LinkRow"
+   },
+   "LinkStatus": {
+    "type": "string",
+    "enum": [
+     "inferred",
+     "confirmed",
+     "rejected"
+    ],
+    "title": "LinkStatus"
+   },
    "LoginIn": {
     "properties": {
      "email": {
@@ -2022,6 +2471,120 @@
      "password"
     ],
     "title": "LoginIn"
+   },
+   "MapOut": {
+    "properties": {
+     "status": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Status"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     },
+     "built_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Built At"
+     },
+     "from_syllabus": {
+      "type": "boolean",
+      "title": "From Syllabus"
+     },
+     "outdated": {
+      "type": "boolean",
+      "title": "Outdated"
+     },
+     "topics": {
+      "items": {
+       "$ref": "#/components/schemas/TopicOut"
+      },
+      "type": "array",
+      "title": "Topics"
+     },
+     "links": {
+      "items": {
+       "$ref": "#/components/schemas/LinkRow"
+      },
+      "type": "array",
+      "title": "Links"
+     }
+    },
+    "type": "object",
+    "required": [
+     "status",
+     "error",
+     "built_at",
+     "from_syllabus",
+     "outdated",
+     "topics",
+     "links"
+    ],
+    "title": "MapOut"
+   },
+   "MapStatus": {
+    "properties": {
+     "status": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Status"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     },
+     "built_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Built At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "status",
+     "error",
+     "built_at"
+    ],
+    "title": "MapStatus"
    },
    "MaterialOut": {
     "properties": {
@@ -2261,6 +2824,40 @@
     "type": "object",
     "title": "PagePatch",
     "description": "Leave out `text` to confirm the page as it is."
+   },
+   "PassageRef": {
+    "properties": {
+     "material_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Material Id"
+     },
+     "material_name": {
+      "type": "string",
+      "title": "Material Name"
+     },
+     "page_no": {
+      "type": "integer",
+      "title": "Page No"
+     },
+     "page_label": {
+      "type": "string",
+      "title": "Page Label"
+     },
+     "quote": {
+      "type": "string",
+      "title": "Quote"
+     }
+    },
+    "type": "object",
+    "required": [
+     "material_id",
+     "material_name",
+     "page_no",
+     "page_label",
+     "quote"
+    ],
+    "title": "PassageRef"
    },
    "ReadMethod": {
     "type": "string",
@@ -2511,6 +3108,45 @@
     "type": "object",
     "title": "SemesterPatch"
    },
+   "SourceOut": {
+    "properties": {
+     "material_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Material Id"
+     },
+     "material_name": {
+      "type": "string",
+      "title": "Material Name"
+     },
+     "page_no": {
+      "type": "integer",
+      "title": "Page No"
+     },
+     "page_label": {
+      "type": "string",
+      "title": "Page Label"
+     },
+     "quote": {
+      "type": "string",
+      "title": "Quote"
+     },
+     "concept": {
+      "type": "string",
+      "title": "Concept"
+     }
+    },
+    "type": "object",
+    "required": [
+     "material_id",
+     "material_name",
+     "page_no",
+     "page_label",
+     "quote",
+     "concept"
+    ],
+    "title": "SourceOut"
+   },
    "Status": {
     "type": "string",
     "enum": [
@@ -2540,6 +3176,142 @@
      "access_token"
     ],
     "title": "TokenOut"
+   },
+   "TopicIn": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 2,
+      "title": "Name"
+     },
+     "exam_weight": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 100.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Exam Weight"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "title": "TopicIn"
+   },
+   "TopicOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "parent_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Parent Id"
+     },
+     "in_syllabus": {
+      "type": "boolean",
+      "title": "In Syllabus"
+     },
+     "exam_weight": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Exam Weight"
+     },
+     "edited": {
+      "type": "boolean",
+      "title": "Edited"
+     },
+     "coverage": {
+      "$ref": "#/components/schemas/Coverage"
+     },
+     "sources": {
+      "items": {
+       "$ref": "#/components/schemas/SourceOut"
+      },
+      "type": "array",
+      "title": "Sources"
+     },
+     "conflicts": {
+      "items": {
+       "$ref": "#/components/schemas/ConflictOut"
+      },
+      "type": "array",
+      "title": "Conflicts"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "parent_id",
+     "in_syllabus",
+     "exam_weight",
+     "edited",
+     "coverage",
+     "sources",
+     "conflicts"
+    ],
+    "title": "TopicOut"
+   },
+   "TopicPatch": {
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200,
+        "minLength": 2
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "exam_weight": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 100.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Exam Weight"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "TopicPatch"
    },
    "UserOut": {
     "properties": {

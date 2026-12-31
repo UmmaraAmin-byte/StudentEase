@@ -365,6 +365,112 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/courses/{course_id}/map/build": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Build Map */
+        post: operations["build_map_api_v1_courses__course_id__map_build_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/courses/{course_id}/map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Map */
+        get: operations["read_map_api_v1_courses__course_id__map_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/courses/{course_id}/topics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Topic */
+        post: operations["add_topic_api_v1_courses__course_id__topics_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/topics/{topic_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Topic */
+        delete: operations["remove_topic_api_v1_topics__topic_id__delete"];
+        options?: never;
+        head?: never;
+        /** Change Topic */
+        patch: operations["change_topic_api_v1_topics__topic_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/topic-relationships/{link_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Decide Link */
+        patch: operations["decide_link_api_v1_topic_relationships__link_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/topic-conflicts/{conflict_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Dismiss Conflict
+         * @description The student has checked it, or it was not a real conflict. It does not come back.
+         */
+        delete: operations["dismiss_conflict_api_v1_topic_conflicts__conflict_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -435,12 +541,26 @@ export interface components {
          * @enum {string}
          */
         Category: "lecture" | "textbook" | "handwritten" | "assignment" | "lab_manual" | "past_paper" | "syllabus" | "other";
+        /** ConflictOut */
+        ConflictOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Explanation */
+            explanation: string;
+            first: components["schemas"]["PassageRef"];
+            second: components["schemas"]["PassageRef"];
+        };
         /** ConsentsBody */
         ConsentsBody: {
             /** Handwriting Llm */
             handwriting_llm: boolean;
             /** Model Training */
             model_training: boolean;
+            /** Course Llm */
+            course_llm: boolean;
         };
         /** ConsentsOut */
         ConsentsOut: {
@@ -448,8 +568,10 @@ export interface components {
             handwriting_llm: boolean;
             /** Model Training */
             model_training: boolean;
-            /** Handwriting Available */
-            handwriting_available: boolean;
+            /** Course Llm */
+            course_llm: boolean;
+            /** Ai Available */
+            ai_available: boolean;
         };
         /** CourseIn */
         CourseIn: {
@@ -512,6 +634,11 @@ export interface components {
             target_grade?: number | string | null;
         };
         /**
+         * Coverage
+         * @enum {string}
+         */
+        Coverage: "covered" | "thin" | "missing" | "in_parts";
+        /**
          * ExamFormat
          * @enum {string}
          */
@@ -526,6 +653,37 @@ export interface components {
             /** Url */
             url: string;
         };
+        /** LinkPatch */
+        LinkPatch: {
+            /** Agrees */
+            agrees: boolean;
+        };
+        /** LinkRow */
+        LinkRow: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * From Topic
+             * Format: uuid
+             */
+            from_topic: string;
+            /**
+             * To Topic
+             * Format: uuid
+             */
+            to_topic: string;
+            status: components["schemas"]["LinkStatus"];
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * LinkStatus
+         * @enum {string}
+         */
+        LinkStatus: "inferred" | "confirmed" | "rejected";
         /** LoginIn */
         LoginIn: {
             /**
@@ -535,6 +693,30 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+        };
+        /** MapOut */
+        MapOut: {
+            status: components["schemas"]["Status"] | null;
+            /** Error */
+            error: string | null;
+            /** Built At */
+            built_at: string | null;
+            /** From Syllabus */
+            from_syllabus: boolean;
+            /** Outdated */
+            outdated: boolean;
+            /** Topics */
+            topics: components["schemas"]["TopicOut"][];
+            /** Links */
+            links: components["schemas"]["LinkRow"][];
+        };
+        /** MapStatus */
+        MapStatus: {
+            status: components["schemas"]["Status"] | null;
+            /** Error */
+            error: string | null;
+            /** Built At */
+            built_at: string | null;
         };
         /** MaterialOut */
         MaterialOut: {
@@ -614,6 +796,22 @@ export interface components {
         PagePatch: {
             /** Text */
             text?: string | null;
+        };
+        /** PassageRef */
+        PassageRef: {
+            /**
+             * Material Id
+             * Format: uuid
+             */
+            material_id: string;
+            /** Material Name */
+            material_name: string;
+            /** Page No */
+            page_no: number;
+            /** Page Label */
+            page_label: string;
+            /** Quote */
+            quote: string;
         };
         /**
          * ReadMethod
@@ -723,6 +921,24 @@ export interface components {
             /** Ends On */
             ends_on?: string | null;
         };
+        /** SourceOut */
+        SourceOut: {
+            /**
+             * Material Id
+             * Format: uuid
+             */
+            material_id: string;
+            /** Material Name */
+            material_name: string;
+            /** Page No */
+            page_no: number;
+            /** Page Label */
+            page_label: string;
+            /** Quote */
+            quote: string;
+            /** Concept */
+            concept: string;
+        };
         /**
          * Status
          * @enum {string}
@@ -737,6 +953,43 @@ export interface components {
              * @default bearer
              */
             token_type: string;
+        };
+        /** TopicIn */
+        TopicIn: {
+            /** Name */
+            name: string;
+            /** Exam Weight */
+            exam_weight?: number | null;
+        };
+        /** TopicOut */
+        TopicOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Parent Id */
+            parent_id: string | null;
+            /** In Syllabus */
+            in_syllabus: boolean;
+            /** Exam Weight */
+            exam_weight: number | null;
+            /** Edited */
+            edited: boolean;
+            coverage: components["schemas"]["Coverage"];
+            /** Sources */
+            sources: components["schemas"]["SourceOut"][];
+            /** Conflicts */
+            conflicts: components["schemas"]["ConflictOut"][];
+        };
+        /** TopicPatch */
+        TopicPatch: {
+            /** Name */
+            name?: string | null;
+            /** Exam Weight */
+            exam_weight?: number | null;
         };
         /** UserOut */
         UserOut: {
@@ -1727,6 +1980,229 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ConsentsOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    build_map_api_v1_courses__course_id__map_build_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapStatus"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_map_api_v1_courses__course_id__map_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_topic_api_v1_courses__course_id__topics_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TopicIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopicOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_topic_api_v1_topics__topic_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topic_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_topic_api_v1_topics__topic_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topic_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TopicPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_link_api_v1_topic_relationships__link_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                link_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkRow"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dismiss_conflict_api_v1_topic_conflicts__conflict_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conflict_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

@@ -5,7 +5,7 @@ import { useMe } from '../../app/session'
 import { Button } from '../../components/ui/button'
 import { SelectField, TextField } from '../../components/ui/field'
 import { fieldErrors, FormError, LoadError, Loading } from '../../components/ui/states'
-import { api, call, type User } from '../../lib/api'
+import { api, call, type Consents, type User } from '../../lib/api'
 import { formOptional, formText } from '../../lib/form'
 
 const zones = Intl.supportedValuesOf('timeZone')
@@ -76,59 +76,72 @@ function ProfileForm({ user }: { user: User }) {
   )
 }
 
-function HandwritingConsent() {
+const choices = [
+  {
+    key: 'course_llm',
+    label: 'Send passages of my documents to Google Gemini',
+    hint: 'Needed for the topic map, and later for answers and practice questions.',
+  },
+  {
+    key: 'handwriting_llm',
+    label: 'Send my handwritten pages to Google Gemini to read them',
+    hint: 'Only pages that look handwritten are sent. Without this, basic text recognition is used, which often misreads handwriting.',
+  },
+] as const
+
+function AiConsents() {
   const queries = useQueryClient()
   const consents = useQuery({
     queryKey: ['consents'],
     queryFn: () => call(api.GET('/api/v1/me/consents')),
   })
   const save = useMutation({
-    mutationFn: (allowed: boolean) =>
-      call(
-        api.PUT('/api/v1/me/consents', {
-          body: {
-            handwriting_llm: allowed,
-            model_training: consents.data?.model_training ?? false,
-          },
-        }),
-      ),
+    mutationFn: (body: Omit<Consents, 'ai_available'>) => call(api.PUT('/api/v1/me/consents', { body })),
     onSuccess: (saved) => queries.setQueryData(['consents'], saved),
   })
 
   return (
-    <section className="mt-8 max-w-xl rounded-2xl border border-line bg-surface p-6">
-      <h2 className="text-2xl font-bold">Handwriting</h2>
+    <section id="ai" className="mt-8 max-w-xl rounded-2xl border border-line bg-surface p-6">
+      <h2 className="text-2xl font-bold">AI features</h2>
       {consents.error ? (
         <LoadError error={consents.error} onRetry={() => consents.refetch()} />
       ) : consents.data ? (
         <>
+          <p className="mt-2">
+            Google may use what is sent to improve its products, and people at Google may read it. Do
+            not allow this for personal or confidential files. You must be 18 or older. You can turn
+            each one off at any time.
+          </p>
           <FormError error={save.error} />
-          <label className="mt-3 flex min-h-11 items-start gap-3">
-            <input
-              type="checkbox"
-              className="mt-1 size-5 shrink-0 accent-brand"
-              checked={consents.data.handwriting_llm}
-              disabled={save.isPending}
-              onChange={(event) => save.mutate(event.target.checked)}
-            />
-            <span className="font-semibold">Send my handwritten pages to Google Gemini to read them</span>
-          </label>
-          <p className="mt-2 text-muted">
-            Only pages that look handwritten are sent. Without this, basic text recognition is used,
-            which often misreads handwriting. You can turn this off at any time.
-          </p>
-          <p className="mt-2 text-muted">
-            Google may use these pages to improve its products, and people at Google may read them.
-            Do not send personal or confidential notes. You must be 18 or older.
-          </p>
-          {!consents.data.handwriting_available && (
-            <p className="mt-2 font-medium">
-              Handwriting reading is not set up on this server yet, so nothing is sent.
+          {choices.map(({ key, label, hint }) => (
+            <div key={key} className="mt-4">
+              <label className="flex min-h-11 items-start gap-3">
+                <input
+                  type="checkbox"
+                  className="mt-1 size-5 shrink-0 accent-brand"
+                  checked={consents.data[key]}
+                  disabled={save.isPending}
+                  aria-describedby={`${key}-hint`}
+                  onChange={(event) => {
+                    const { ai_available: _, ...given } = consents.data
+                    save.mutate({ ...given, [key]: event.target.checked })
+                  }}
+                />
+                <span className="font-semibold">{label}</span>
+              </label>
+              <p id={`${key}-hint`} className="text-muted">
+                {hint}
+              </p>
+            </div>
+          ))}
+          {!consents.data.ai_available && (
+            <p className="mt-4 font-medium">
+              The AI service is not set up on this server yet, so nothing is sent.
             </p>
           )}
         </>
       ) : (
-        <Loading label="Loading your choice…" />
+        <Loading label="Loading your choices…" />
       )}
     </section>
   )
@@ -144,7 +157,7 @@ export function ProfilePage() {
       ) : me.data ? (
         <>
           <ProfileForm user={me.data} />
-          <HandwritingConsent />
+          <AiConsents />
         </>
       ) : (
         <Loading label="Loading your profile…" />

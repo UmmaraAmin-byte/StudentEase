@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
-// The API, its database and Redis must already be running. Playwright starts the web app.
+// The API, the worker, the database, Redis and storage must already be running. Playwright starts the web app.
 export default defineConfig({
   testDir: 'e2e',
   forbidOnly: !!process.env.CI,
@@ -14,9 +14,13 @@ export default defineConfig({
     { name: 'desktop', use: devices['Desktop Chrome'] },
     { name: 'phone', use: { ...devices['Desktop Chrome'], viewport: { width: 360, height: 740 } } },
   ],
-  webServer: {
-    command: 'npm run build && npm run preview -- --port 4173 --strictPort',
-    url: 'http://localhost:4173',
-    reuseExistingServer: !process.env.CI,
-  },
+  webServer: [
+    {
+      command: 'npm run build && npm run preview -- --port 4173 --strictPort',
+      url: 'http://localhost:4173',
+      reuseExistingServer: !process.env.CI,
+    },
+    // The worker must run with GEMINI_URL=http://127.0.0.1:4180 and any GEMINI_API_KEY.
+    { command: 'node e2e/fake-gemini.mjs', url: 'http://127.0.0.1:4180', reuseExistingServer: !process.env.CI },
+  ],
 })
