@@ -6,6 +6,11 @@ export type User = components['schemas']['UserOut']
 export type Semester = components['schemas']['SemesterOut']
 export type Course = components['schemas']['CourseOut']
 export type ExamFormat = components['schemas']['ExamFormat']
+export type Material = components['schemas']['MaterialOut']
+export type Category = components['schemas']['Category']
+export type MaterialStatus = components['schemas']['Status']
+export type DocumentPage = components['schemas']['PageOut']
+export type Consents = components['schemas']['ConsentsOut']
 
 export class ApiError extends Error {
   status: number

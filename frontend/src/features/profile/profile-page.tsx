@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { FormEvent } from 'react'
 
 import { useMe } from '../../app/session'
@@ -76,6 +76,60 @@ function ProfileForm({ user }: { user: User }) {
   )
 }
 
+function HandwritingConsent() {
+  const queries = useQueryClient()
+  const consents = useQuery({
+    queryKey: ['consents'],
+    queryFn: () => call(api.GET('/api/v1/me/consents')),
+  })
+  const save = useMutation({
+    mutationFn: (allowed: boolean) =>
+      call(
+        api.PUT('/api/v1/me/consents', {
+          body: {
+            handwriting_llm: allowed,
+            model_training: consents.data?.model_training ?? false,
+          },
+        }),
+      ),
+    onSuccess: (saved) => queries.setQueryData(['consents'], saved),
+  })
+
+  return (
+    <section className="mt-8 max-w-xl rounded-2xl border border-line bg-surface p-6">
+      <h2 className="text-2xl font-bold">Handwriting</h2>
+      {consents.error ? (
+        <LoadError error={consents.error} onRetry={() => consents.refetch()} />
+      ) : consents.data ? (
+        <>
+          <FormError error={save.error} />
+          <label className="mt-3 flex min-h-11 items-start gap-3">
+            <input
+              type="checkbox"
+              className="mt-1 size-5 shrink-0 accent-brand"
+              checked={consents.data.handwriting_llm}
+              disabled={save.isPending}
+              onChange={(event) => save.mutate(event.target.checked)}
+            />
+            <span className="font-semibold">Send my handwritten pages to Google Gemini to read them</span>
+          </label>
+          <p className="mt-2 text-muted">
+            Only pages that look handwritten are sent. Without this, basic text recognition is used,
+            which often misreads handwriting. You can turn this off at any time.
+          </p>
+          {!consents.data.handwriting_available && (
+            <p className="mt-2 font-medium">
+              Handwriting reading is not set up on this server yet, so nothing is sent.
+            </p>
+          )}
+        </>
+      ) : (
+        <Loading label="Loading your choice…" />
+      )}
+    </section>
+  )
+}
+
 export function ProfilePage() {
   const me = useMe()
   return (
@@ -84,7 +138,10 @@ export function ProfilePage() {
       {me.error ? (
         <LoadError error={me.error} onRetry={() => me.refetch()} />
       ) : me.data ? (
-        <ProfileForm user={me.data} />
+        <>
+          <ProfileForm user={me.data} />
+          <HandwritingConsent />
+        </>
       ) : (
         <Loading label="Loading your profile…" />
       )}

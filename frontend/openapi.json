@@ -715,6 +715,785 @@
     }
    }
   },
+  "/api/v1/courses/{course_id}/uploads": {
+   "post": {
+    "tags": [
+     "materials"
+    ],
+    "summary": "Upload",
+    "description": "Store the files and start reading them. Each ZIP becomes its own batch.\n\n`paths` optionally gives the folder path of each file, in the same order.",
+    "operationId": "upload_api_v1_courses__course_id__uploads_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "course_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Course Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_upload_api_v1_courses__course_id__uploads_post"
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/BatchOut"
+         },
+         "title": "Response Upload Api V1 Courses  Course Id  Uploads Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/uploads/{batch_id}": {
+   "get": {
+    "tags": [
+     "materials"
+    ],
+    "summary": "Read Upload",
+    "operationId": "read_upload_api_v1_uploads__batch_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "batch_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Batch Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BatchOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/courses/{course_id}/materials": {
+   "get": {
+    "tags": [
+     "materials"
+    ],
+    "summary": "List Materials",
+    "operationId": "list_materials_api_v1_courses__course_id__materials_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "course_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Course Id"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100,
+       "minimum": 1,
+       "default": 50,
+       "title": "Limit"
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0,
+       "title": "Offset"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MaterialPage"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/materials/{material_id}": {
+   "get": {
+    "tags": [
+     "materials"
+    ],
+    "summary": "Read Material",
+    "operationId": "read_material_api_v1_materials__material_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "material_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Material Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MaterialOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "materials"
+    ],
+    "summary": "Update Material",
+    "operationId": "update_material_api_v1_materials__material_id__patch",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "material_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Material Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MaterialPatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MaterialOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "materials"
+    ],
+    "summary": "Delete Material",
+    "operationId": "delete_material_api_v1_materials__material_id__delete",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "material_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Material Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/materials/{material_id}/file": {
+   "put": {
+    "tags": [
+     "materials"
+    ],
+    "summary": "Replace File",
+    "operationId": "replace_file_api_v1_materials__material_id__file_put",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "material_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Material Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_replace_file_api_v1_materials__material_id__file_put"
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MaterialOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/materials/{material_id}/retry": {
+   "post": {
+    "tags": [
+     "materials"
+    ],
+    "summary": "Retry Material",
+    "operationId": "retry_material_api_v1_materials__material_id__retry_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "material_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Material Id"
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MaterialOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/materials/{material_id}/pages/{number}": {
+   "get": {
+    "tags": [
+     "materials"
+    ],
+    "summary": "Read Page",
+    "operationId": "read_page_api_v1_materials__material_id__pages__number__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "material_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Material Id"
+      }
+     },
+     {
+      "name": "number",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Number"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PageOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "materials"
+    ],
+    "summary": "Review Page",
+    "operationId": "review_page_api_v1_materials__material_id__pages__number__patch",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "material_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Material Id"
+      }
+     },
+     {
+      "name": "number",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Number"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PagePatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PageOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/materials/{material_id}/link": {
+   "post": {
+    "tags": [
+     "materials"
+    ],
+    "summary": "Link To File",
+    "description": "A link to the original file that works for a few minutes.",
+    "operationId": "link_to_file_api_v1_materials__material_id__link_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "material_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Material Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LinkOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/files/{token}": {
+   "get": {
+    "tags": [
+     "materials"
+    ],
+    "summary": "Read File",
+    "description": "Public, because a browser opens it directly. The signed token is the permission.",
+    "operationId": "read_file_api_v1_files__token__get",
+    "parameters": [
+     {
+      "name": "token",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/courses/{course_id}/search": {
+   "get": {
+    "tags": [
+     "materials"
+    ],
+    "summary": "Search Course",
+    "operationId": "search_course_api_v1_courses__course_id__search_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "course_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Course Id"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "minLength": 2,
+       "maxLength": 300,
+       "title": "Q"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 20,
+       "minimum": 1,
+       "default": 8,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SearchOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/me/consents": {
+   "get": {
+    "tags": [
+     "materials"
+    ],
+    "summary": "Read Consents",
+    "operationId": "read_consents_api_v1_me_consents_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsentsOut"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   },
+   "put": {
+    "tags": [
+     "materials"
+    ],
+    "summary": "Update Consents",
+    "operationId": "update_consents_api_v1_me_consents_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ConsentsBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsentsOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
   "/api/v1/health": {
    "get": {
     "tags": [
@@ -743,6 +1522,198 @@
  },
  "components": {
   "schemas": {
+   "ArchiveOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "status": {
+      "$ref": "#/components/schemas/Status"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "status",
+     "error"
+    ],
+    "title": "ArchiveOut"
+   },
+   "BatchOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "status": {
+      "$ref": "#/components/schemas/Status"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     },
+     "files": {
+      "items": {
+       "$ref": "#/components/schemas/MaterialOut"
+      },
+      "type": "array",
+      "title": "Files"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "status",
+     "error",
+     "files"
+    ],
+    "title": "BatchOut"
+   },
+   "Body_replace_file_api_v1_materials__material_id__file_put": {
+    "properties": {
+     "file": {
+      "type": "string",
+      "format": "binary",
+      "contentMediaType": "application/octet-stream",
+      "title": "File"
+     }
+    },
+    "type": "object",
+    "required": [
+     "file"
+    ],
+    "title": "Body_replace_file_api_v1_materials__material_id__file_put"
+   },
+   "Body_upload_api_v1_courses__course_id__uploads_post": {
+    "properties": {
+     "files": {
+      "items": {
+       "type": "string",
+       "format": "binary",
+       "contentMediaType": "application/octet-stream"
+      },
+      "type": "array",
+      "title": "Files"
+     },
+     "paths": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Paths"
+     },
+     "category": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Category"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "files"
+    ],
+    "title": "Body_upload_api_v1_courses__course_id__uploads_post"
+   },
+   "Category": {
+    "type": "string",
+    "enum": [
+     "lecture",
+     "textbook",
+     "handwritten",
+     "assignment",
+     "lab_manual",
+     "past_paper",
+     "syllabus",
+     "other"
+    ],
+    "title": "Category"
+   },
+   "ConsentsBody": {
+    "properties": {
+     "handwriting_llm": {
+      "type": "boolean",
+      "title": "Handwriting Llm"
+     },
+     "model_training": {
+      "type": "boolean",
+      "title": "Model Training"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "handwriting_llm",
+     "model_training"
+    ],
+    "title": "ConsentsBody"
+   },
+   "ConsentsOut": {
+    "properties": {
+     "handwriting_llm": {
+      "type": "boolean",
+      "title": "Handwriting Llm"
+     },
+     "model_training": {
+      "type": "boolean",
+      "title": "Model Training"
+     },
+     "handwriting_available": {
+      "type": "boolean",
+      "title": "Handwriting Available"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "handwriting_llm",
+     "model_training",
+     "handwriting_available"
+    ],
+    "title": "ConsentsOut"
+   },
    "CourseIn": {
     "properties": {
      "semester_id": {
@@ -1017,6 +1988,19 @@
     "type": "object",
     "title": "HTTPValidationError"
    },
+   "LinkOut": {
+    "properties": {
+     "url": {
+      "type": "string",
+      "title": "Url"
+     }
+    },
+    "type": "object",
+    "required": [
+     "url"
+    ],
+    "title": "LinkOut"
+   },
    "LoginIn": {
     "properties": {
      "email": {
@@ -1038,6 +2022,255 @@
      "password"
     ],
     "title": "LoginIn"
+   },
+   "MaterialOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "folder": {
+      "type": "string",
+      "title": "Folder"
+     },
+     "category": {
+      "$ref": "#/components/schemas/Category"
+     },
+     "kind": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Kind"
+     },
+     "size": {
+      "type": "integer",
+      "title": "Size"
+     },
+     "status": {
+      "$ref": "#/components/schemas/Status"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     },
+     "page_count": {
+      "type": "integer",
+      "title": "Page Count"
+     },
+     "duplicate_of": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Duplicate Of"
+     },
+     "pages_to_review": {
+      "type": "integer",
+      "title": "Pages To Review",
+      "default": 0
+     },
+     "review_pages": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Review Pages",
+      "default": []
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "folder",
+     "category",
+     "kind",
+     "size",
+     "status",
+     "error",
+     "page_count",
+     "duplicate_of"
+    ],
+    "title": "MaterialOut"
+   },
+   "MaterialPage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/MaterialOut"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "archives": {
+      "items": {
+       "$ref": "#/components/schemas/ArchiveOut"
+      },
+      "type": "array",
+      "title": "Archives"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total",
+     "archives"
+    ],
+    "title": "MaterialPage"
+   },
+   "MaterialPatch": {
+    "properties": {
+     "category": {
+      "$ref": "#/components/schemas/Category"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "category"
+    ],
+    "title": "MaterialPatch"
+   },
+   "PageOut": {
+    "properties": {
+     "page_no": {
+      "type": "integer",
+      "title": "Page No"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "method": {
+      "$ref": "#/components/schemas/ReadMethod"
+     },
+     "confidence": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Confidence"
+     },
+     "unsure": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Unsure"
+     },
+     "needs_review": {
+      "type": "boolean",
+      "title": "Needs Review"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "figures": {
+      "type": "integer",
+      "title": "Figures"
+     },
+     "has_image": {
+      "type": "boolean",
+      "title": "Has Image"
+     },
+     "image_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Image Url"
+     }
+    },
+    "type": "object",
+    "required": [
+     "page_no",
+     "label",
+     "text",
+     "method",
+     "confidence",
+     "unsure",
+     "needs_review",
+     "note",
+     "figures",
+     "has_image"
+    ],
+    "title": "PageOut"
+   },
+   "PagePatch": {
+    "properties": {
+     "text": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 50000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Text"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "PagePatch",
+    "description": "Leave out `text` to confirm the page as it is."
+   },
+   "ReadMethod": {
+    "type": "string",
+    "enum": [
+     "text",
+     "ocr",
+     "handwriting",
+     "corrected"
+    ],
+    "title": "ReadMethod"
    },
    "RegisterIn": {
     "properties": {
@@ -1080,6 +2313,79 @@
      "admin"
     ],
     "title": "Role"
+   },
+   "SearchHit": {
+    "properties": {
+     "chunk_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Chunk Id"
+     },
+     "material_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Material Id"
+     },
+     "material_name": {
+      "type": "string",
+      "title": "Material Name"
+     },
+     "page_no": {
+      "type": "integer",
+      "title": "Page No"
+     },
+     "page_label": {
+      "type": "string",
+      "title": "Page Label"
+     },
+     "needs_review": {
+      "type": "boolean",
+      "title": "Needs Review"
+     },
+     "heading": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Heading"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     }
+    },
+    "type": "object",
+    "required": [
+     "chunk_id",
+     "material_id",
+     "material_name",
+     "page_no",
+     "page_label",
+     "needs_review",
+     "heading",
+     "text"
+    ],
+    "title": "SearchHit"
+   },
+   "SearchOut": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/SearchHit"
+      },
+      "type": "array",
+      "title": "Items"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items"
+    ],
+    "title": "SearchOut"
    },
    "SemesterIn": {
     "properties": {
@@ -1204,6 +2510,18 @@
     "additionalProperties": false,
     "type": "object",
     "title": "SemesterPatch"
+   },
+   "Status": {
+    "type": "string",
+    "enum": [
+     "queued",
+     "processing",
+     "ready",
+     "failed",
+     "rejected",
+     "duplicate"
+    ],
+    "title": "Status"
    },
    "TokenOut": {
     "properties": {

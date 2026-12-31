@@ -7,6 +7,7 @@ import { LoginPage, RegisterPage } from './features/auth/auth-pages'
 import { CoursePage } from './features/courses/course-page'
 import { DashboardPage } from './features/dashboard/dashboard-page'
 import { LandingPage } from './features/landing/landing-page'
+import { MaterialPage } from './features/materials/material-page'
 import { ProfilePage } from './features/profile/profile-page'
 import { SemestersPage } from './features/semesters/semesters-page'
 import { ApiError } from './lib/api'
@@ -48,6 +49,7 @@ export default function App() {
               <Route path="dashboard" element={<DashboardPage />} />
               <Route path="semesters" element={<SemestersPage />} />
               <Route path="courses/:courseId" element={<CoursePage />} />
+              <Route path="courses/:courseId/materials/:materialId" element={<MaterialPage />} />
               <Route path="profile" element={<ProfilePage />} />
             </Route>
             <Route path="*" element={<NotFound />} />

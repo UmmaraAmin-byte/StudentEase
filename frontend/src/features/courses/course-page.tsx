@@ -6,6 +6,7 @@ import { ConfirmDialog, Dialog } from '../../components/ui/dialog'
 import { LoadError, Loading } from '../../components/ui/states'
 import { ApiError } from '../../lib/api'
 import { countdown, daysUntil, formatExam } from '../../lib/dates'
+import { CourseMaterials } from '../materials/course-materials'
 import { useSemesters } from '../semesters/queries'
 import { CourseForm, formatNames } from './course-form'
 import { useCourse, useDeleteCourse } from './queries'
@@ -70,6 +71,8 @@ export function CoursePage() {
         ))}
       </dl>
 
+      <CourseMaterials courseId={courseId} />
+
       <Dialog open={open === 'edit'} onClose={() => setOpen(null)} title="Edit course">
         <CourseForm course={course.data} semesters={semesters.data} onSaved={() => setOpen(null)} />
       </Dialog>
@@ -77,7 +80,7 @@ export function CoursePage() {
         open={open === 'delete'}
         onClose={() => setOpen(null)}
         title="Delete this course?"
-        description={`“${title}” and its exam settings will be deleted. This cannot be undone.`}
+        description={`“${title}” with its exam settings and all its documents will be deleted. This cannot be undone.`}
         action="Delete course"
         busy={remove.isPending}
         error={remove.error}

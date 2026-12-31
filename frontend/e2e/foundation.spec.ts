@@ -1,46 +1,6 @@
-import { expect, type Page, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 
-const PASSWORD = 'correct horse battery'
-
-async function register(page: Page) {
-  const email = `${crypto.randomUUID()}@example.com`
-  await page.goto('/')
-  await page.getByRole('link', { name: 'Create an account' }).click()
-  await page.getByLabel('Full name').fill('Sample Student')
-  await page.getByLabel('Email').fill(email)
-  await page.getByLabel('Password').fill(PASSWORD)
-  await page.getByRole('button', { name: 'Create account' }).click()
-  await expect(page.getByRole('heading', { name: 'No upcoming exams' })).toBeVisible()
-  return email
-}
-
-async function addSemester(page: Page) {
-  await page.getByRole('link', { name: 'Semesters', exact: true }).click()
-  await page.getByRole('button', { name: 'Add semester' }).click()
-  const dialog = page.getByRole('dialog')
-  await dialog.getByLabel('Name').fill('Fall 2026')
-  await dialog.getByLabel('Starts').fill('2026-09-01')
-  await dialog.getByLabel('Ends').fill('2027-01-31')
-  await dialog.getByRole('button', { name: 'Add semester' }).click()
-  await expect(page.getByRole('heading', { name: 'Fall 2026' })).toBeVisible()
-}
-
-function inDays(days: number) {
-  const d = new Date(Date.now() + days * 86_400_000)
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T09:00`
-}
-
-async function addCourse(page: Page, title: string, exam: string) {
-  await page.getByRole('link', { name: 'Semesters', exact: true }).click()
-  await page.getByRole('button', { name: 'Add course' }).click()
-  const dialog = page.getByRole('dialog')
-  await dialog.getByLabel('Course title').fill(title)
-  await dialog.getByLabel('Exam date and time (optional)').fill(exam)
-  await dialog.getByLabel('Exam format').selectOption('mixed')
-  await dialog.getByLabel('Target grade, % (optional)').fill('85')
-  await dialog.getByRole('button', { name: 'Add course' }).click()
-}
+import { addCourse, addSemester, inDays, noSidewaysScroll, PASSWORD, register } from './helpers'
 
 test('a student registers, adds a course, changes it and deletes it', async ({ page }) => {
   await register(page)
@@ -60,10 +20,7 @@ test('a student registers, adds a course, changes it and deletes it', async ({ p
   await page.getByRole('link', { name: 'Dashboard' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Software Quality: 4 days left')
   await expect(page.getByRole('listitem').filter({ hasText: 'Machine Learning' })).toContainText('20 days left')
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  )
-  expect(overflow).toBe(0)
+  await noSidewaysScroll(page)
 
   await page.getByRole('link', { name: /Software Quality/ }).click()
   await page.getByRole('button', { name: 'Edit course' }).click()
