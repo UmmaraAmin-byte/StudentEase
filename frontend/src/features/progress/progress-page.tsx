@@ -1,18 +1,31 @@
+import { useEffect } from 'react'
 import { Link, useParams } from 'react-router'
 
-import { buttonClass } from '../../components/ui/button'
+import { Button, buttonClass } from '../../components/ui/button'
 import { Empty, LoadError, Loading } from '../../components/ui/states'
 import { useCourse } from '../courses/queries'
 import { MasteryList } from './mastery-list'
-import { useMastery } from './queries'
+import { NextTasks, PastTests } from './next-and-past'
+import { useMastery, useReadiness } from './queries'
+import { ReadinessReport } from './readiness'
 
 export function ProgressPage() {
   const { courseId = '' } = useParams()
   const course = useCourse(courseId)
   const mastery = useMastery(courseId)
-  const error = course.error ?? mastery.error
-  if (error) return <LoadError error={error} onRetry={() => (course.error ? course : mastery).refetch()} />
-  if (!course.data || !mastery.data) return <Loading label="Loading your progress…" />
+  const readiness = useReadiness(courseId)
+  const outdated = mastery.data?.outdated
+  const { refetch } = readiness
+  // The score is saved together with the new estimates.
+  useEffect(() => {
+    if (outdated === false) void refetch()
+  }, [outdated, refetch])
+  const error = course.error ?? mastery.error ?? readiness.error
+  if (error)
+    return (
+      <LoadError error={error} onRetry={() => [course, mastery, readiness].forEach((q) => q.error && q.refetch())} />
+    )
+  if (!course.data || !mastery.data || readiness.data === undefined) return <Loading label="Loading your progress…" />
   const answered = mastery.data.topics.some((t) => t.now)
 
   return (
@@ -20,7 +33,16 @@ export function ProgressPage() {
       <Link to={`/courses/${courseId}`} className="font-semibold text-brand underline wrap-anywhere">
         Back to {course.data.title}
       </Link>
-      <h1 className="mt-3 mb-8 text-4xl font-extrabold tracking-tight">Progress</h1>
+      <div className="mt-3 mb-8 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-4xl font-extrabold tracking-tight wrap-anywhere">
+          Progress<span className="hidden print:inline">: {course.data.title}</span>
+        </h1>
+        {answered && (
+          <Button variant="secondary" className="print:hidden" onClick={() => window.print()}>
+            Print or save as PDF
+          </Button>
+        )}
+      </div>
       {mastery.data.outdated && (
         <p role="status" className="mb-6">
           Your newest answers are not in these estimates yet. They are added in the background.
@@ -41,7 +63,12 @@ export function ProgressPage() {
           </Link>
         </Empty>
       ) : (
-        <MasteryList courseId={courseId} mastery={mastery.data} />
+        <>
+          {readiness.data && <ReadinessReport readiness={readiness.data} />}
+          <MasteryList courseId={courseId} mastery={mastery.data} />
+          <NextTasks courseId={courseId} />
+          <PastTests courseId={courseId} />
+        </>
       )}
       {mastery.data.model && (
         <p className="mt-10 max-w-prose text-sm text-muted">

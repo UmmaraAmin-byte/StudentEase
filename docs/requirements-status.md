@@ -8,6 +8,7 @@ A requirement is verified only when its test passes. Every requirement not liste
 | FR-02 | Manage academic profile | Verified | `test_profile_changes_survive_a_new_login` |
 | FR-03 | Create semesters and courses | Verified | `test_academics.py`, `foundation.spec.ts` |
 | FR-04 | Exam date, target grade, exam format | Verified | Date and target drive the plan (`test_planning.py`). The format is shown and does not change the plan. |
+| FR-05 | View preparation history | Verified | `test_account.py`, the History page in `assessment.spec.ts` |
 | FR-06 | Access only own resources | Verified for current tables | `test_isolation.py`. Sharing is advanced scope. |
 | FR-07 | Separate workspace per course | Verified | `test_search_by_meaning_by_words_and_inside_one_course` |
 | FR-08 to FR-25 | Upload, library, reading, OCR, passages, sources and correction | Verified, except handwriting and formulas below | `test_file_checks.py`, `test_materials.py`, `materials.spec.ts` |
@@ -24,6 +25,7 @@ A requirement is verified only when its test passes. Every requirement not liste
 | FR-55, 56, 57, 61 | Free time, priorities, personal plan, revision days | Verified | `test_planning.py`, `test_two_courses_share_the_day` |
 | FR-58 | Update the plan after assessments | Verified with scripted AI answers | `test_a_failed_test_changes_the_next_tasks` |
 | FR-59, 60 | Find and move missed tasks | Verified | `test_plans.py` |
+| FR-64 to 72 | Readiness, strong and weak topics, tests, next tasks, score over time, its parts and its range | Verified | `test_the_parts_of_the_score_add_up`, `test_readiness_by_hand`, `assessment.spec.ts`. The score is an estimate of knowledge. How well it predicts real exam grades is unknown. |
 | AR-01, 03 to 13 | Allowed tools, state, recovery, checks, reasons, log, approval, pause, limits | Verified with scripted AI answers | `test_agents.py`: each of the 13 tools fails once and recovers, a killed worker continues without repeating a step, an endless loop is stopped |
 | AR-02 | Choose the right tools for a goal | Partial | 40 situations with expected tools are ready in `backend/evaluation/agents.py`. They have not been run, because no API key is set. |
 | Handwriting | Read handwritten pages | Partial | Consent, limits, checking and correction are tested with a stand-in for Gemini. Real handwriting has not been tried, because no API key is set. |
@@ -38,6 +40,7 @@ A requirement is verified only when its test passes. Every requirement not liste
 | NFR-07 | Responsive interface | Partial | Browser tests run at 360 px. No accessibility audit yet. |
 | NFR-08 | Agent logs | Verified | `test_every_step_has_a_reason_and_a_row` |
 | NFR-10 | Rate and cost limits | Partial | Login, registration, upload size, handwriting pages and AI requests per day are limited. |
+| NFR-11 | Data deletion and export | Verified for the live system | `test_account.py`, `account.spec.ts`. Every table with an owner is checked. For backups see the README. |
 | NFR-12 | Every prediction names its model | Verified | `test_every_prediction_names_its_model` |
 | NFR-13 | Automated tests | Partial | Grows with each phase |
 | NFR-15 | No leaks between students | Verified for current tables | `test_isolation.py` |

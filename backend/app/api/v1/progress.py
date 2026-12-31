@@ -4,10 +4,12 @@ from fastapi import APIRouter
 
 from app.api.deps import CurrentUser, Db
 from app.api.v1.schemas import (
+    CourseReadiness,
     MasteryOut,
     MasteryPoint,
     NoticeOut,
     ReadinessOut,
+    ReadinessPart,
     ReadinessPoint,
     TopicMastery,
 )
@@ -53,9 +55,45 @@ def read_readiness(course_id: uuid.UUID, user: CurrentUser, db: Db) -> Readiness
         high=report.high,
         coverage=report.coverage,
         target=float(course.target_grade) if course.target_grade else None,
+        parts=[
+            ReadinessPart(
+                topic_id=p.topic.id,
+                name=p.topic.name,
+                share=p.share,
+                probability=p.probability,
+                points=p.points,
+            )
+            for p in report.parts
+        ],
         missing=[t.name for t in report.missing],
         history=[ReadinessPoint.model_validate(r) for r in past],
     )
+
+
+@router.get("/me/readiness")
+def read_all_readiness(user: CurrentUser, db: Db) -> list[CourseReadiness]:
+    """Every course with topics, the next exam first."""
+    courses, _ = academics.list_courses(db, user.id, None, limit=100, offset=0)
+    found = []
+    for course in courses:
+        report = readiness.calculate(mastery.read(db, user.id, course.id))
+        if report is None:
+            continue
+        known = [p for p in report.parts if p.probability is not None]
+        known.sort(key=lambda p: p.probability or 0)
+        found.append(
+            CourseReadiness(
+                course_id=course.id,
+                course=course.title,
+                score=report.score,
+                low=report.low,
+                high=report.high,
+                target=float(course.target_grade) if course.target_grade else None,
+                weakest=known[0].topic.name if known else None,
+                strongest=known[-1].topic.name if len(known) > 1 else None,
+            )
+        )
+    return found
 
 
 @router.get("/me/notifications")

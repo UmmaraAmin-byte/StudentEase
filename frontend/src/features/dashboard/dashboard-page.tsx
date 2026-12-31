@@ -8,6 +8,7 @@ import { cn } from '../../lib/cn'
 import { countdown, daysUntil, formatExam } from '../../lib/dates'
 import { formatNames } from '../courses/course-form'
 import { useCourses } from '../courses/queries'
+import { ReadinessList } from './readiness-list'
 import { Today } from './today'
 
 type Exam = { course: Course; days: number }
@@ -102,6 +103,8 @@ export function DashboardPage() {
           </ol>
         </section>
       )}
+
+      <ReadinessList />
 
       {undated.length > 0 && (
         <section aria-labelledby="undated" className="mt-10">

@@ -1,5 +1,6 @@
 """Private file storage. Any S3-compatible service works."""
 
+import uuid
 from functools import lru_cache
 from typing import TYPE_CHECKING, BinaryIO
 
@@ -57,6 +58,14 @@ def download(key: str, path: str) -> None:
 def delete_prefix(prefix: str) -> None:
     if prefix.count("/") < 2:
         raise ValueError("Refusing to delete a whole student or everything")
+    _delete(prefix)
+
+
+def delete_student(user_id: uuid.UUID) -> None:
+    _delete(f"{uuid.UUID(str(user_id))}/")
+
+
+def _delete(prefix: str) -> None:
     bucket = get_settings().s3_bucket
     pages = _client().get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=prefix)
     for page in pages:

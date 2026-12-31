@@ -83,11 +83,55 @@ export interface paths {
         get: operations["read_me_api_v1_me_get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete Me
+         * @description Delete the account and everything in it. Needs the password again.
+         */
+        delete: operations["delete_me_api_v1_me_delete"];
         options?: never;
         head?: never;
         /** Update Me */
         patch: operations["update_me_api_v1_me_patch"];
+        trace?: never;
+    };
+    "/api/v1/me/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Export
+         * @description A ZIP file with every record and every uploaded file of the student.
+         */
+        post: operations["export_api_v1_me_export_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read History
+         * @description The last 100 things done in all courses.
+         */
+        get: operations["read_history_api_v1_me_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/semesters": {
@@ -704,6 +748,26 @@ export interface paths {
          * @description Empty while the course has no topics.
          */
         get: operations["read_readiness_api_v1_courses__course_id__readiness_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/readiness": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read All Readiness
+         * @description Every course with topics, the next exam first.
+         */
+        get: operations["read_all_readiness_api_v1_me_readiness_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1348,16 +1412,62 @@ export interface components {
             /** Target Grade */
             target_grade?: number | string | null;
         };
+        /** CourseReadiness */
+        CourseReadiness: {
+            /**
+             * Course Id
+             * Format: uuid
+             */
+            course_id: string;
+            /** Course */
+            course: string;
+            /** Score */
+            score: number | null;
+            /** Low */
+            low: number;
+            /** High */
+            high: number;
+            /** Target */
+            target: number | null;
+            /** Weakest */
+            weakest: string | null;
+            /** Strongest */
+            strongest: string | null;
+        };
         /**
          * Coverage
          * @enum {string}
          */
         Coverage: "covered" | "thin" | "missing" | "in_parts";
+        /** DeleteIn */
+        DeleteIn: {
+            /** Password */
+            password: string;
+        };
         /**
          * Depth
          * @enum {string}
          */
         Depth: "simple" | "standard" | "advanced";
+        /** EventOut */
+        EventOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "test" | "plan" | "task" | "document";
+            /** Course */
+            course: string;
+            /** Text */
+            text: string;
+            /** Path */
+            path: string;
+        };
         /**
          * ExamFormat
          * @enum {string}
@@ -1785,8 +1895,26 @@ export interface components {
             target: number | null;
             /** Missing */
             missing: string[];
+            /** Parts */
+            parts: components["schemas"]["ReadinessPart"][];
             /** History */
             history: components["schemas"]["ReadinessPoint"][];
+        };
+        /** ReadinessPart */
+        ReadinessPart: {
+            /**
+             * Topic Id
+             * Format: uuid
+             */
+            topic_id: string;
+            /** Name */
+            name: string;
+            /** Share */
+            share: number;
+            /** Probability */
+            probability: number | null;
+            /** Points */
+            points: number | null;
         };
         /** ReadinessPoint */
         ReadinessPoint: {
@@ -2417,6 +2545,37 @@ export interface operations {
             };
         };
     };
+    delete_me_api_v1_me_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     update_me_api_v1_me_patch: {
         parameters: {
             query?: never;
@@ -2446,6 +2605,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_api_v1_me_export_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    read_history_api_v1_me_history_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"][];
                 };
             };
         };
@@ -4014,6 +4211,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_all_readiness_api_v1_me_readiness_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseReadiness"][];
                 };
             };
         };

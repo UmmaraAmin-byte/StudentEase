@@ -2,7 +2,7 @@ import enum
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Annotated
+from typing import Annotated, Literal
 from zoneinfo import available_timezones
 
 from pydantic import (
@@ -656,6 +656,15 @@ class ReadinessPoint(Output):
     created_at: datetime
 
 
+class ReadinessPart(Output):
+    topic_id: uuid.UUID
+    name: str
+    share: float  # of the exam, 0 to 1
+    # Empty without enough answers. Then the topic gives no points and is not in the score.
+    probability: float | None
+    points: float | None
+
+
 class ReadinessOut(Output):
     # Empty while too little of the exam has enough answers. Then only the range is meant.
     score: float | None
@@ -664,6 +673,8 @@ class ReadinessOut(Output):
     coverage: float
     target: float | None
     missing: list[str]
+    # How the score is made up, the largest share first. The points add up to the score.
+    parts: list[ReadinessPart]
     history: list[ReadinessPoint]
 
 
@@ -674,3 +685,29 @@ class NoticeOut(Output):
     path: str
     created_at: datetime
     read_at: datetime | None
+
+
+class CourseReadiness(Output):
+    course_id: uuid.UUID
+    course: str
+    score: float | None
+    low: float
+    high: float
+    target: float | None
+    weakest: str | None
+    strongest: str | None
+
+
+# --- History and the account -----------------------------------------------------------
+
+
+class EventOut(Output):
+    at: datetime
+    kind: Literal["test", "plan", "task", "document"]
+    course: str
+    text: str
+    path: str
+
+
+class DeleteIn(Input):
+    password: str = Field(max_length=200)

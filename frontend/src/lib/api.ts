@@ -35,6 +35,8 @@ export type RunDetail = components['schemas']['RunDetail']
 export type CallStatus = components['schemas']['CallStatus']
 export type Notice = components['schemas']['NoticeOut']
 export type Readiness = components['schemas']['ReadinessOut']
+export type CourseReadiness = components['schemas']['CourseReadiness']
+export type HistoryEvent = components['schemas']['EventOut']
 
 export class ApiError extends Error {
   status: number

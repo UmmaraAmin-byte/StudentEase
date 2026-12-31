@@ -2,7 +2,7 @@
 
 An academic preparation platform. It reads a student's course material, estimates what they know with a trained model, and lets agents plan their exam preparation. The repository is named StudentEase.
 
-**Status: Phase 6 of 8.** Working now: accounts, courses, the exam dashboard, document upload, text recognition, correction, search, a topic map of each course, an assistant that answers with sources, practice quizzes that adapt, timed mock exams with marks and feedback, a trained model that estimates what a student knows about each topic, and six agents that make and update a study plan which the student approves. See [requirements status](docs/requirements-status.md).
+**Status: Phase 7 of 8.** Working now: accounts, courses, the exam dashboard, document upload, text recognition, correction, search, a topic map of each course, an assistant that answers with sources, practice quizzes that adapt, timed mock exams with marks and feedback, a trained model that estimates what a student knows about each topic, and six agents that make and update a study plan which the student approves. See [requirements status](docs/requirements-status.md).
 
 ## Run with Docker
 
@@ -144,6 +144,14 @@ An orchestrator reads the goal and the log and picks one of six specialists. The
 Finished tests start an update by themselves if they changed what matters most.
 
 To measure how well Gemini leads the agents in 40 situations, run `uv run python -m evaluation.agents` in `backend` with a key.
+
+## How readiness is calculated
+
+The score is the average estimate of the topics, weighted by their share of the exam. Topics with fewer than 5 answers are left out and named. If the rest covers less than 60% of the exam, there is no score yet. The range comes from the ranges of the topics. The Progress page shows the points of each topic and can be printed or saved as a PDF.
+
+## Taking data away, and deleting it
+
+In the profile, a student can download a ZIP file with every record and document, and delete the account. Deletion removes the records at once and the files in the background, usually within seconds. Backups must not be kept longer than 30 days.
 
 ## Privacy between students
 

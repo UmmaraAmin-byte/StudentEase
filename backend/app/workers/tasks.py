@@ -470,6 +470,15 @@ def check_plans(self, user_id: str) -> None:  # type: ignore[no-untyped-def]
         raise self.retry(exc=error, countdown=60) from error
 
 
+@celery_app.task(bind=True, max_retries=8)
+def delete_student_files(self, user_id: str) -> None:  # type: ignore[no-untyped-def]
+    try:
+        storage.delete_student(uuid.UUID(user_id))
+    except TEMPORARY as error:
+        wait = min(3600, 30 * 4**self.request.retries)
+        raise self.retry(exc=error, countdown=wait) from error
+
+
 @celery_app.task(bind=True, max_retries=5)
 def delete_files(self, prefix: str) -> None:  # type: ignore[no-untyped-def]
     try:

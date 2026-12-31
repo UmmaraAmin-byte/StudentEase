@@ -303,10 +303,16 @@ def test_a_stranger_gets_not_found(pair, operation) -> None:  # type: ignore[no-
         f"assessments/{owner.map['assessment_id']}/result",
         f"conversations/{owner.map['conversation_id']}/messages",
     )
-    private = ("me/notifications", "approvals", f"agent-runs/{owner.map['run_id']}")
+    private = (
+        "me/history",
+        "me/readiness",
+        "me/notifications",
+        "approvals",
+        f"agent-runs/{owner.map['run_id']}",
+    )
     private = (*private, f"courses/{course['id']}/plan")
     others_before = [owner.get(path).json() for path in private]
-    assert others_before[0] and others_before[1] and others_before[3]["proposal"]["tasks"]
+    assert all(others_before) and others_before[5]["proposal"]["tasks"]
     result_before, chat_before = owner.get(test).json(), owner.get(chat).json()
     assert result_before["questions"][0]["marks"] == 1 and chat_before[0]["paragraphs"]
     assert before["items"][0]["status"] == "ready"

@@ -19,11 +19,20 @@ FEWEST_COVERED = 0.6
 
 
 @dataclass
+class Part:
+    topic: Topic
+    share: float
+    probability: float | None
+    points: float | None
+
+
+@dataclass
 class Report:
     score: float | None
     low: float
     high: float
     coverage: float
+    parts: list[Part]
     missing: list[Topic]  # not enough answers yet, the largest share of the exam first
 
 
@@ -58,6 +67,17 @@ def calculate(views: Sequence[mastery.View]) -> Report | None:
         low=average("low", over, 0.0),
         high=average("high", over, 1.0),
         coverage=min(1.0, coverage),
+        parts=[
+            Part(
+                by_id[t].topic,
+                s,
+                by_id[t].now.probability if t in known else None,  # type: ignore[union-attr]
+                100 * s * by_id[t].now.probability / coverage  # type: ignore[union-attr]
+                if t in known and enough
+                else None,
+            )
+            for t, s in sorted(share.items(), key=lambda x: -x[1])
+        ],
         missing=[by_id[t].topic for t in missing],
     )
 

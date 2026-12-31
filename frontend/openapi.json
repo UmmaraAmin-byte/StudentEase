@@ -203,6 +203,44 @@
      }
     ]
    },
+   "delete": {
+    "tags": [
+     "profile"
+    ],
+    "summary": "Delete Me",
+    "description": "Delete the account and everything in it. Needs the password again.",
+    "operationId": "delete_me_api_v1_me_delete",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DeleteIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   },
    "patch": {
     "tags": [
      "profile"
@@ -236,6 +274,57 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/me/export": {
+   "post": {
+    "tags": [
+     "profile"
+    ],
+    "summary": "Export",
+    "description": "A ZIP file with every record and every uploaded file of the student.",
+    "operationId": "export_api_v1_me_export_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/me/history": {
+   "get": {
+    "tags": [
+     "profile"
+    ],
+    "summary": "Read History",
+    "description": "The last 100 things done in all courses.",
+    "operationId": "read_history_api_v1_me_history_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/EventOut"
+         },
+         "type": "array",
+         "title": "Response Read History Api V1 Me History Get"
         }
        }
       }
@@ -2777,6 +2866,37 @@
     }
    }
   },
+  "/api/v1/me/readiness": {
+   "get": {
+    "tags": [
+     "progress"
+    ],
+    "summary": "Read All Readiness",
+    "description": "Every course with topics, the next exam first.",
+    "operationId": "read_all_readiness_api_v1_me_readiness_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/CourseReadiness"
+         },
+         "type": "array",
+         "title": "Response Read All Readiness Api V1 Me Readiness Get"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
   "/api/v1/me/notifications": {
    "get": {
     "tags": [
@@ -4572,6 +4692,83 @@
     "type": "object",
     "title": "CoursePatch"
    },
+   "CourseReadiness": {
+    "properties": {
+     "course_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Course Id"
+     },
+     "course": {
+      "type": "string",
+      "title": "Course"
+     },
+     "score": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Score"
+     },
+     "low": {
+      "type": "number",
+      "title": "Low"
+     },
+     "high": {
+      "type": "number",
+      "title": "High"
+     },
+     "target": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Target"
+     },
+     "weakest": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Weakest"
+     },
+     "strongest": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Strongest"
+     }
+    },
+    "type": "object",
+    "required": [
+     "course_id",
+     "course",
+     "score",
+     "low",
+     "high",
+     "target",
+     "weakest",
+     "strongest"
+    ],
+    "title": "CourseReadiness"
+   },
    "Coverage": {
     "type": "string",
     "enum": [
@@ -4582,6 +4779,21 @@
     ],
     "title": "Coverage"
    },
+   "DeleteIn": {
+    "properties": {
+     "password": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Password"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "password"
+    ],
+    "title": "DeleteIn"
+   },
    "Depth": {
     "type": "string",
     "enum": [
@@ -4590,6 +4802,46 @@
      "advanced"
     ],
     "title": "Depth"
+   },
+   "EventOut": {
+    "properties": {
+     "at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "At"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "test",
+       "plan",
+       "task",
+       "document"
+      ],
+      "title": "Kind"
+     },
+     "course": {
+      "type": "string",
+      "title": "Course"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "path": {
+      "type": "string",
+      "title": "Path"
+     }
+    },
+    "type": "object",
+    "required": [
+     "at",
+     "kind",
+     "course",
+     "text",
+     "path"
+    ],
+    "title": "EventOut"
    },
    "ExamFormat": {
     "type": "string",
@@ -5843,6 +6095,13 @@
       "type": "array",
       "title": "Missing"
      },
+     "parts": {
+      "items": {
+       "$ref": "#/components/schemas/ReadinessPart"
+      },
+      "type": "array",
+      "title": "Parts"
+     },
      "history": {
       "items": {
        "$ref": "#/components/schemas/ReadinessPoint"
@@ -5859,9 +6118,58 @@
      "coverage",
      "target",
      "missing",
+     "parts",
      "history"
     ],
     "title": "ReadinessOut"
+   },
+   "ReadinessPart": {
+    "properties": {
+     "topic_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Topic Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "share": {
+      "type": "number",
+      "title": "Share"
+     },
+     "probability": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Probability"
+     },
+     "points": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Points"
+     }
+    },
+    "type": "object",
+    "required": [
+     "topic_id",
+     "name",
+     "share",
+     "probability",
+     "points"
+    ],
+    "title": "ReadinessPart"
    },
    "ReadinessPoint": {
     "properties": {

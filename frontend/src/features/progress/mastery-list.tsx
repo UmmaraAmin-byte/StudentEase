@@ -4,6 +4,7 @@ import { buttonClass } from '../../components/ui/button'
 import type { Mastery, TopicMastery } from '../../lib/api'
 import { formatShortDay } from '../../lib/dates'
 import { plural } from '../tests/names'
+import { RangeBar } from './range-bar'
 
 const pct = (p: number) => Math.round(p * 100)
 
@@ -76,9 +77,8 @@ function Known({ courseId, topic }: { courseId: string; topic: TopicMastery }) {
         </span>
         <Practise courseId={courseId} topic={topic} />
       </div>
-      <div aria-hidden className="relative mt-1 h-3 rounded-full bg-page">
-        <div className="absolute inset-y-0 rounded-full bg-brand/30" style={{ left: `${low}%`, right: `${100 - high}%` }} />
-        <div className="absolute -inset-y-0.5 w-1 -translate-x-1/2 rounded-full bg-brand" style={{ left: `${mid}%` }} />
+      <div className="mt-1">
+        <RangeBar low={low} mid={mid} high={high} />
       </div>
       <p className="mt-2 text-sm text-muted">
         From {plural(now.answers_used, 'answer')}
@@ -92,7 +92,7 @@ const Practise = ({ courseId, topic }: { courseId: string; topic: TopicMastery }
   <Link
     to={`/courses/${courseId}/tests?topic=${topic.topic_id}`}
     aria-label={`Practise ${topic.name}`}
-    className={buttonClass('quiet')}
+    className={buttonClass('quiet', 'print:hidden')}
   >
     Practise
   </Link>

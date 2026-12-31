@@ -6,6 +6,7 @@ import { Button } from '../../components/ui/button'
 import { SelectField, TextField } from '../../components/ui/field'
 import { fieldErrors, FormError, LoadError, Loading } from '../../components/ui/states'
 import { api, call, type Consents, type User } from '../../lib/api'
+import { Account } from './account'
 import { formOptional, formText } from '../../lib/form'
 
 const zones = Intl.supportedValuesOf('timeZone')
@@ -163,6 +164,7 @@ export function ProfilePage() {
         <>
           <ProfileForm user={me.data} />
           <AiConsents />
+          <Account />
         </>
       ) : (
         <Loading label="Loading your profile…" />
