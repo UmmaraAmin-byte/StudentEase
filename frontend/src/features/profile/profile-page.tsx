@@ -117,6 +117,10 @@ function HandwritingConsent() {
             Only pages that look handwritten are sent. Without this, basic text recognition is used,
             which often misreads handwriting. You can turn this off at any time.
           </p>
+          <p className="mt-2 text-muted">
+            Google may use these pages to improve its products, and people at Google may read them.
+            Do not send personal or confidential notes. You must be 18 or older.
+          </p>
           {!consents.data.handwriting_available && (
             <p className="mt-2 font-medium">
               Handwriting reading is not set up on this server yet, so nothing is sent.

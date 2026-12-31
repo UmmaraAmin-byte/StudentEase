@@ -34,10 +34,10 @@ class Settings(BaseSettings):
     # Leave empty to turn virus scanning off, for example on a laptop.
     clamav_host: str = ""
 
-    # Leave empty to turn off handwriting reading. Use a key from a paid project, because
-    # Google may use free-tier content to improve its products.
+    # Leave empty to turn off handwriting reading. With a free key, Google may use what is sent
+    # and people there may read it. The student is told this before they allow it.
     gemini_api_key: SecretStr = SecretStr("")
-    gemini_model: str = "gemini-3.8-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
     handwriting_pages_per_day: int = 100
 
 

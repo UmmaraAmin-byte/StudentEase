@@ -25,6 +25,7 @@ A requirement is verified only when its test passes. Every requirement not liste
 | --- | --- | --- |
 | paddleocr and sentence-transformers packages | The same model families through ONNX Runtime | A much smaller install that runs without a graphics card |
 | Approximate vector index (HNSW) | Exact comparison within one course | A course is small enough, and no result is missed |
+| Paid Gemini model | Gemini 3.5 Flash-Lite, which has a free tier. Not yet tried with a real key. | The project has no budget. Students are told that Google may use what they send. |
 | Live progress over a stream | The page asks every 2 seconds while a file is being read | Simpler. Streaming comes with the agent in Phase 6. |
 
 ## Known limits
