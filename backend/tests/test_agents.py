@@ -662,3 +662,26 @@ def test_the_evaluation_expects_only_what_is_allowed() -> None:
         assert case.tools <= allowed, case.goal
         assert bool(case.tools) == bool(agents), case.goal
         assert all(case.tools & ALLOWED[a] for a in agents), case.goal
+
+
+def test_deleting_a_course_during_a_run_leaves_nothing(student, ready, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    real = tools.RUN[Tool.search_academic_sources]
+    seen: list[str] = []
+
+    def deleted_meanwhile(context: tools.Context, ask: minds.Request) -> tools.Outcome:
+        done = real(context, ask)
+        context.db.rollback()
+        seen.append(str(context.run_id))
+        assert student.delete(f"courses/{ready}").status_code == 204
+        return done
+
+    monkeypatch.setitem(tools.RUN, Tool.search_academic_sources, deleted_meanwhile)
+    llm.httpx.post.script = [
+        go("material_intelligence"),
+        [use("search_academic_sources", query="unit")],
+    ]
+    student.post(f"courses/{ready}/agent-runs", json={"goal": "x"})
+    with Session(get_engine()) as db:
+        for table in ("checkpoints", "checkpoint_blobs", "checkpoint_writes"):
+            count = text(f"SELECT count(*) FROM {table} WHERE thread_id = :id")
+            assert db.scalar(count, {"id": seen[0]}) == 0

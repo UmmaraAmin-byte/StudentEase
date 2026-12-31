@@ -9,6 +9,7 @@ from datetime import UTC, datetime, timedelta
 from langgraph.checkpoint.postgres import PostgresSaver
 from langgraph.types import Command
 from sqlalchemy import ColumnElement, select
+from sqlalchemy.exc import NoResultFound
 from sqlalchemy.orm import Session
 
 from app.agents.graph import MOST_CALLS, MOST_STEPS, Cancelled, State, Team
@@ -258,6 +259,13 @@ def work(user_id: uuid.UUID, run_id: uuid.UUID) -> None:
         except llm.LlmUnavailable as error:
             log.warning("The agents stopped: %s", error)
             save(RunStatus.failed, "The AI service is busy or its free limit is used up.")
+            return
+        except NoResultFound:
+            # The student deleted the course or the account meanwhile. Nothing may stay behind.
+            with session() as db:
+                if db.get(AgentRun, run_id):
+                    raise
+            saver.delete_thread(str(run_id))
             return
         after = graph.get_state(config)
         if after.next == ("approval",):
