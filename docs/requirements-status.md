@@ -11,11 +11,13 @@ A requirement is verified only when its test passes. Every requirement not liste
 | FR-06 | Access only own resources | Verified for current tables | `test_isolation.py`. Sharing is advanced scope. |
 | FR-07 | Separate workspace per course | Verified | `test_search_by_meaning_by_words_and_inside_one_course` |
 | FR-08 to FR-25 | Upload, library, reading, OCR, passages, sources and correction | Verified, except handwriting and formulas below | `test_file_checks.py`, `test_materials.py`, `materials.spec.ts` |
+| FR-26, 27, 29, 32 | Topics, concepts, learning order and conflicts | Partial | `test_topics.py` checks everything the code does with the answers. The quality of the answers has not been measured, because no API key is set. The target is F1 0.80 against hand-made lists for 3 courses. |
+| FR-28, 30, 31, 33 | Sources, several files per topic, gaps, map and list | Verified with scripted AI answers | `test_topics.py`, `topics.spec.ts` |
 | Handwriting | Read handwritten pages | Partial | Consent, limits, checking and correction are tested with a stand-in for Gemini. Real handwriting has not been tried, because no API key is set. |
 | Formulas | Recognise mathematics | Partial | Only the handwriting reader is asked for formulas. Formulas in printed files are kept as plain characters and may lose their layout. |
 | NFR-01 | Secure authentication | Verified for current endpoints | `test_every_private_endpoint_needs_a_login` |
 | NFR-07 | Responsive interface | Partial | Browser tests run at 360 px. No accessibility audit yet. |
-| NFR-10 | Rate and cost limits | Partial | Login, registration, upload size and handwriting pages per day are limited. |
+| NFR-10 | Rate and cost limits | Partial | Login, registration, upload size, handwriting pages and AI requests per day are limited. |
 | NFR-13 | Automated tests | Partial | Grows with each phase |
 | NFR-15 | No leaks between students | Verified for current tables | `test_isolation.py` |
 

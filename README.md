@@ -2,7 +2,7 @@
 
 An academic preparation platform. The finished product will read a student's course material, estimate what they know with a trained model, and let an agent plan their exam preparation. The repository is named StudentEase.
 
-**Status: Phase 2 of 8.** Working now: accounts, courses, the exam dashboard, document upload, text recognition, correction and search inside a course. There is no trained model or agent yet. See [requirements status](docs/requirements-status.md).
+**Status: Phase 3 of 8.** Working now: accounts, courses, the exam dashboard, document upload, text recognition, correction, search, and a topic map of each course. There is no trained model or agent yet. See [requirements status](docs/requirements-status.md).
 
 ## Run with Docker
 
@@ -15,7 +15,7 @@ Open http://localhost:8080. The first build downloads about 1 GB, including Libr
 
 Two parts are optional and set in `.env`:
 
-- **Handwriting:** set `GEMINI_API_KEY`. Pages are sent to Google only for students who allow it in their profile. Without a key, basic text recognition is used and the page is marked for checking.
+- **AI features:** set `GEMINI_API_KEY`. A free key from [Google AI Studio](https://aistudio.google.com/apikey) works. It builds the topic map and reads handwriting, only for students who allow it in their profile. With a free key, Google may use what is sent and people there may read it, so do not use it for confidential files. Without a key, students can still add topics by hand, and handwriting gets basic text recognition.
 - **Virus scanning:** set `CLAMAV_HOST=clamav` and start with `docker compose --profile scan up`. While the scanner is on but not answering, uploads are refused.
 
 ## Develop
@@ -58,7 +58,9 @@ uv run ruff check . && uv run mypy
 cd ../frontend
 npm run lint && npm test
 npx playwright install chromium   # once
-npm run e2e               # needs the API on port 8000 and the worker
+# needs the API on port 8000 and the worker, both started with
+# GEMINI_URL=http://127.0.0.1:4180 GEMINI_API_KEY=stand-in
+npm run e2e
 ```
 
 ## Layout
@@ -83,6 +85,15 @@ npm run e2e               # needs the API on port 8000 and the worker
 3. Word and PowerPoint files become PDFs first. Pages with no text go through text recognition (PP-OCR).
 4. Each page is cut into passages. A passage belongs to one page, so a search result can always name its source.
 5. Search combines meaning (bge-small-en-v1.5 vectors) and words (PostgreSQL full text).
+
+## How the topic map is built
+
+1. Topics come from the syllabus. Without one, they come from the headings of the other documents.
+2. For each topic, search finds the best passages, and Gemini says which of them explain it, whether any disagree, and which topics come first.
+3. The code checks every answer. A quote that is not in the passage is dropped, and a link that would make a circle is refused.
+4. Missing material is counted from the stored passages, so deleting a lecture shows the gap at once.
+
+The student's own changes are kept when the map is built again. A map of 30 topics takes about 8 requests.
 
 Text inside a document is treated as material only. It is never followed as an instruction.
 
