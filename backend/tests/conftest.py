@@ -25,6 +25,7 @@ from sqlalchemy import text
 from app.db.session import get_engine
 from app.main import app
 from app.platform.rate_limit import get_redis
+from app.services import mastery
 from app.workers.tasks import celery_app
 
 # Jobs run at once in the test process, through the same code as in a worker.
@@ -46,8 +47,42 @@ def _schema() -> None:
 def _clean() -> Iterator[None]:
     yield
     with get_engine().begin() as conn:
-        conn.execute(text("TRUNCATE users CASCADE"))
+        conn.execute(text("TRUNCATE users, model_versions, training_interactions CASCADE"))
     get_redis().flushdb()
+
+
+class Predictor:
+    """Stands in for the ML service, which has its own tests: the smoothed share of right answers."""
+
+    name = "test-model"
+
+    def __init__(self) -> None:
+        self.requests: list[dict] = []
+        self.down = False
+
+    def __call__(self, method: str, path: str, body: dict | None = None) -> dict:
+        if self.down:
+            raise mastery.PredictionUnavailable("ConnectError")
+        if path == "/model":
+            return {"name": self.name, "fingerprint": self.name, "metrics": {"brier": 0.2}}
+        self.requests.append(body)
+        topics = []
+        for topic in body["topics"]:
+            answers = [a["right"] for a in body["answers"] if a["topic"] == topic]
+            p = (sum(answers) + 1) / (len(answers) + 2)
+            low, high = max(0, p - 0.1), min(1, p + 0.1)
+            topics.append(
+                {"topic": topic, "probability": p, "low": low, "high": high,
+                 "answers": len(answers)}
+            )  # fmt: skip
+        return {"model": self.name, "topics": topics}
+
+
+@pytest.fixture(autouse=True)
+def predictor(monkeypatch: pytest.MonkeyPatch) -> Predictor:
+    fake = Predictor()
+    monkeypatch.setattr(mastery, "_call", fake)
+    return fake
 
 
 class Student(TestClient):

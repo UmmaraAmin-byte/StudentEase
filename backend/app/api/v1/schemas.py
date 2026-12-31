@@ -494,3 +494,28 @@ class ResultOut(Output):
 
 class ReviewIn(Input):
     reason: Annotated[str, _name(1000)]
+
+
+class MasteryPoint(Output):
+    probability: float
+    low: float
+    high: float
+    answers_used: int
+    predicted_at: datetime
+
+
+class TopicMastery(Output):
+    topic_id: uuid.UUID
+    name: str
+    # False means that `now` is too weak to be shown as a number.
+    enough: bool
+    now: MasteryPoint | None
+    history: list[MasteryPoint]
+
+
+class MasteryOut(Output):
+    # True while the newest answers are not in the predictions yet.
+    outdated: bool
+    model: str | None
+    answers_needed: int
+    topics: list[TopicMastery]

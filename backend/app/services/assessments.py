@@ -467,6 +467,7 @@ def finish(db: Session, row: Assessment) -> None:
             waiting = waiting or view.answer.marks is None
     set_stage(row, Stage.marking if waiting else Stage.finished, row.note)
     db.flush()
+    update_mastery_later(db, row)
     if waiting:
         row.note = None
         _queue(db, row, "mark_assessment", "Marking could not start. Try again.")
@@ -513,7 +514,20 @@ def mark_rest(db: Session, user_id: uuid.UUID, assessment_id: uuid.UUID) -> None
         row.note = "Some answers could not be marked. Try again."
     else:
         set_stage(row, Stage.finished)
+        update_mastery_later(db, row)
     db.flush()
+
+
+def update_mastery_later(db: Session, row: Assessment) -> None:
+    """A new prediction must never hold up or undo the student's result."""
+    db.commit()
+    act_as(db, row.user_id)
+    from app.workers import tasks
+
+    try:
+        tasks.update_mastery.delay(str(row.user_id), str(row.course_id))
+    except tasks.QUEUE_ERRORS:
+        log.exception("The job queue is not reachable")
 
 
 def remove(db: Session, row: Assessment) -> None:
@@ -566,5 +580,6 @@ def review(db: Session, user_id: uuid.UUID, answer_id: uuid.UUID, reason: str) -
     db.add(view.review)
     mark.put_on(given)
     db.flush()
+    update_mastery_later(db, row)
     view.answer = given
     return view

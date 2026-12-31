@@ -2,7 +2,7 @@
 
 An academic preparation platform. The finished product will read a student's course material, estimate what they know with a trained model, and let an agent plan their exam preparation. The repository is named StudentEase.
 
-**Status: Phase 4 of 8.** Working now: accounts, courses, the exam dashboard, document upload, text recognition, correction, search, a topic map of each course, an assistant that answers with sources, practice quizzes that adapt, and timed mock exams with marks and feedback. There is no trained model or agent yet. See [requirements status](docs/requirements-status.md).
+**Status: Phase 5 of 8.** Working now: accounts, courses, the exam dashboard, document upload, text recognition, correction, search, a topic map of each course, an assistant that answers with sources, practice quizzes that adapt, timed mock exams with marks and feedback, and a trained model that estimates what a student knows about each topic. There is no agent yet. See [requirements status](docs/requirements-status.md).
 
 ## Run with Docker
 
@@ -35,7 +35,10 @@ uv run uvicorn app.main:app --reload
 # in a second terminal, in backend. It reads the uploaded files and needs LibreOffice installed.
 uv run celery -A app.workers.tasks worker --concurrency 2
 
-cd ../frontend            # in a third terminal
+# in a third terminal, in ml. It predicts what a student knows.
+uv run uvicorn service.app:app --port 8100
+
+cd ../frontend            # in a fourth terminal
 npm install
 npm run dev               # http://localhost:5173
 ```
@@ -55,10 +58,12 @@ export S3_ACCESS_KEY=examready S3_SECRET_KEY=YOUR_S3_SECRET_KEY
 uv run pytest             # wipes the examready_test database only. Needs LibreOffice.
 uv run ruff check . && uv run mypy
 
+cd ../ml && uv run pytest
+
 cd ../frontend
 npm run lint && npm test
 npx playwright install chromium   # once
-# needs the API on port 8000 and the worker, both started with
+# needs the prediction service, and the API on port 8000 and the worker, both started with
 # GEMINI_URL=http://127.0.0.1:4180 GEMINI_API_KEY=stand-in
 npm run e2e
 ```
@@ -74,6 +79,7 @@ npm run e2e
 | `backend/app/ingestion` | File checks, ZIP unpacking, reading, passages, search vectors |
 | `backend/app/workers` | Background jobs |
 | `backend/migrations` | Database changes |
+| `ml` | The prediction model: training, reports and its own small service. See [its README](ml/README.md). |
 | `frontend/src/features` | One folder per part of the web app |
 | `frontend/e2e` | Browser tests |
 | `infra` | Setup scripts |
@@ -105,6 +111,12 @@ Text inside a document is treated as material only. It is never followed as an i
 - **Marks** for questions with a key need no AI. Written answers are estimated point by point, and a point counts only with the student's own words as evidence.
 
 A quiz of 10 questions takes 2 or 3 AI requests to prepare. Marking takes one request for every 4 written answers.
+
+## How mastery is estimated
+
+After each test the worker sends the results of the course, without the student's ID, to the prediction service. It returns the chance of answering a medium question on each topic right, with a range. With fewer than 5 answers on a topic, the app says so and shows no number. If the service is down, the last estimate stays with its date and the job tries again.
+
+An answer counts if it has a key, or if it was marked by AI with high confidence. A question that was never opened does not count.
 
 ## Privacy between students
 

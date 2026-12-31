@@ -3,7 +3,7 @@ from sqlalchemy import text
 
 from app import errors
 from app.api.deps import Db
-from app.api.v1 import academics, assessments, assistant, auth, materials, me, topics
+from app.api.v1 import academics, assessments, assistant, auth, materials, me, progress, topics
 from app.platform.rate_limit import get_redis
 
 PREFIX = "/api/v1"
@@ -16,7 +16,7 @@ app = FastAPI(
     redoc_url=None,
 )
 errors.install(app)
-for module in (auth, me, academics, materials, topics, assistant, assessments):
+for module in (auth, me, academics, materials, topics, assistant, assessments, progress):
     app.include_router(module.router, prefix=PREFIX)
 
 

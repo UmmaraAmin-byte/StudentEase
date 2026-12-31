@@ -22,9 +22,15 @@ A requirement is verified only when its test passes. Every requirement not liste
 | FR-49 | Name misconceptions | Verified with scripted AI answers | Each wrong option carries the mistake behind it. In written answers a misconception needs the words that show it. |
 | Handwriting | Read handwritten pages | Partial | Consent, limits, checking and correction are tested with a stand-in for Gemini. Real handwriting has not been tried, because no API key is set. |
 | Formulas | Recognise mathematics | Partial | Only the handwriting reader is asked for formulas. Formulas in printed files are kept as plain characters and may lose their layout. |
+| ML-01 | Train and compare three models | Verified | [Report](../ml/reports/mastery-v1.md), written by one command. On 4,006 unseen students XGBoost reached ROC-AUC 0.732 and Brier 0.203, against 0.229 for the average of the topic. |
+| ML-02 | Split without leaks | Verified | `ml/tests/test_training.py`. A test on later dates with unseen students gave ROC-AUC 0.710. |
+| ML-03 | Versioned, reproducible model | Verified | `ml/tests/test_model.py`: a reloaded model predicts the same, and a changed file is refused |
+| ML-05 | Classify question difficulty | Partial | Classifiers beat the most common level on public exam questions (71% against 33%, [report](../ml/reports/difficulty.md)). No course questions have been labelled by hand yet, so the app does not use them. |
 | NFR-01 | Secure authentication | Verified for current endpoints | `test_every_private_endpoint_needs_a_login` |
+| NFR-06 | Separate, fast prediction service | Verified on one machine | `test_the_service_is_fast_enough`: 95% of predictions for 500 answers and 40 topics within 200 ms |
 | NFR-07 | Responsive interface | Partial | Browser tests run at 360 px. No accessibility audit yet. |
 | NFR-10 | Rate and cost limits | Partial | Login, registration, upload size, handwriting pages and AI requests per day are limited. |
+| NFR-12 | Every prediction names its model | Verified | `test_every_prediction_names_its_model` |
 | NFR-13 | Automated tests | Partial | Grows with each phase |
 | NFR-15 | No leaks between students | Verified for current tables | `test_isolation.py` |
 
@@ -39,9 +45,14 @@ A requirement is verified only when its test passes. Every requirement not liste
 | Assistant answers stream in word by word | The answer appears when it is complete | Its quotes must be checked before anything is shown as coming from the documents. |
 | `assessment_results` table | Totals are added up from the answers when they are read | Topic totals always equal the sum of their questions, also after a mark is changed. |
 | Every question format in a quiz | A quiz has the three formats with a key. Written answers are in exams. | A quiz marks at once. Marking each written answer by itself would use up the free AI limit. |
+| ASSISTments for training | EdNet KT1 for training and XES3G5M as a second test | The ASSISTments host could not be reached and its terms forbid copies. EdNet does not allow commercial use. |
+| Random Forest and XGBoost without limits | Both must follow one rule: more right answers never lower a prediction | Otherwise a right answer could lower a student's estimate. It costs 0.0002 of the Brier score for XGBoost. |
+| `is_active` in `model_versions` | The file `ml/models/active` names the active model | The service that loads the model also decides which one it is. |
 
 ## Known limits
 
+- The prediction model learned from people who practise English tests, not from university students. How well it fits a university course has not been measured.
+- Overall ability and question level decide most of a prediction. Two topics of one student look alike until each has several answers.
 - A question's key comes from the AI. The code checks its form and its source, but cannot check that the marked option is really right. Only an estimated mark can be challenged so far.
 - The minutes for each question format are our own estimate, set in `services/assessments.py`.
 - Course material is expected to be in English. The search model and word search are English only.

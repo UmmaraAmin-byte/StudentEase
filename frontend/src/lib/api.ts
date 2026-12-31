@@ -23,6 +23,8 @@ export type NewAssessment = components['schemas']['AssessmentIn']
 export type Question = components['schemas']['QuestionOut']
 export type MarkedQuestion = components['schemas']['MarkedOut']
 export type QuestionType = components['schemas']['QuestionType']
+export type Mastery = components['schemas']['MasteryOut']
+export type TopicMastery = components['schemas']['TopicMastery']
 export type Consents = components['schemas']['ConsentsOut']
 
 export class ApiError extends Error {

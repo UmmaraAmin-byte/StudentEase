@@ -1,10 +1,10 @@
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from app.db.models import Consent, Purpose
+from app.db.models import Consent, Purpose, TrainingInteraction
 from app.errors import AppError
 from app.platform import llm
 
@@ -33,6 +33,10 @@ def update(db: Session, user_id: uuid.UUID, wanted: dict[Purpose, bool]) -> None
                 )
             ).one()
             row.withdrawn_at = datetime.now(UTC)
+            if purpose == Purpose.model_training:
+                db.execute(
+                    delete(TrainingInteraction).where(TrainingInteraction.student_key == row.id)
+                )
     db.flush()
 
 

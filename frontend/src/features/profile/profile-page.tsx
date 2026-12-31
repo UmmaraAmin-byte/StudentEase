@@ -87,6 +87,11 @@ const choices = [
     label: 'Send my handwritten pages to Google Gemini to read them',
     hint: 'Only pages that look handwritten are sent. Without this, basic text recognition is used, which often misreads handwriting.',
   },
+  {
+    key: 'model_training',
+    label: 'Use my results to improve the predictions',
+    hint: 'Nothing of this goes to Google. Only whether an answer was right, its time, format and level are copied, without your name, the question or your words. Turn it off to delete the copies.',
+  },
 ] as const
 
 function AiConsents() {

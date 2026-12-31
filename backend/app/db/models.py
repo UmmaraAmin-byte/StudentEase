@@ -649,3 +649,74 @@ class GradeReview(Record, Base):
     reason: Mapped[str] = mapped_column(String(1000))
     old_marks: Mapped[float]
     new_marks: Mapped[float]
+
+
+class ModelVersion(Record, Base):
+    """A model that gave at least one stored prediction. It holds nothing about students."""
+
+    __tablename__ = "model_versions"
+
+    name: Mapped[str] = mapped_column(String(80))
+    fingerprint: Mapped[str] = mapped_column(String(64), unique=True)
+    metrics: Mapped[dict[str, float]] = mapped_column(JSONB)
+
+
+class Mastery(Record, Base):
+    """The chance of answering a medium question on the topic right. Recalculated, never edited."""
+
+    __tablename__ = "student_topic_mastery"
+    __table_args__ = (
+        _owned("topic_id", "topics"),
+        UniqueConstraint("topic_id"),
+        CheckConstraint(
+            "0 <= low AND low <= probability AND probability <= high AND high <= 1", name="in_order"
+        ),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    topic_id: Mapped[uuid.UUID]
+    probability: Mapped[float]
+    low: Mapped[float]
+    high: Mapped[float]
+    answers_used: Mapped[int]
+    model_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("model_versions.id"))
+    predicted_at: Mapped[datetime]
+
+
+class MasteryHistory(Record, Base):
+    """One row each time a new answer on the topic changed the prediction."""
+
+    __tablename__ = "mastery_history"
+    __table_args__ = (
+        _owned("topic_id", "topics"),
+        Index("ix_mastery_history_topic_predicted", "topic_id", "predicted_at"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    topic_id: Mapped[uuid.UUID]
+    probability: Mapped[float]
+    low: Mapped[float]
+    high: Mapped[float]
+    answers_used: Mapped[int]
+    model_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("model_versions.id"))
+    predicted_at: Mapped[datetime]
+
+
+class TrainingInteraction(Base):
+    """An answer that the student allowed for training. It has no text and no user ID.
+
+    `student_key` is the ID of the permission. While the permission exists, it is what lets the
+    student take their answers back.
+    """
+
+    __tablename__ = "training_interactions"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    student_key: Mapped[uuid.UUID] = mapped_column(index=True)
+    position: Mapped[int]
+    topic_key: Mapped[str] = mapped_column(String(16))
+    type: Mapped[str] = mapped_column(String(20))
+    level: Mapped[str] = mapped_column(String(20))
+    is_correct: Mapped[bool]
+    seconds: Mapped[float]
+    days_before: Mapped[int]  # since the answer before it. No date is kept.

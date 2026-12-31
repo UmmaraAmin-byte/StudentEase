@@ -2672,6 +2672,54 @@
     }
    }
   },
+  "/api/v1/courses/{course_id}/mastery": {
+   "get": {
+    "tags": [
+     "progress"
+    ],
+    "summary": "Read Mastery",
+    "operationId": "read_mastery_api_v1_courses__course_id__mastery_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "course_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Course Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MasteryOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/health": {
    "get": {
     "tags": [
@@ -4058,6 +4106,78 @@
     ],
     "title": "MarkedOut"
    },
+   "MasteryOut": {
+    "properties": {
+     "outdated": {
+      "type": "boolean",
+      "title": "Outdated"
+     },
+     "model": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model"
+     },
+     "answers_needed": {
+      "type": "integer",
+      "title": "Answers Needed"
+     },
+     "topics": {
+      "items": {
+       "$ref": "#/components/schemas/TopicMastery"
+      },
+      "type": "array",
+      "title": "Topics"
+     }
+    },
+    "type": "object",
+    "required": [
+     "outdated",
+     "model",
+     "answers_needed",
+     "topics"
+    ],
+    "title": "MasteryOut"
+   },
+   "MasteryPoint": {
+    "properties": {
+     "probability": {
+      "type": "number",
+      "title": "Probability"
+     },
+     "low": {
+      "type": "number",
+      "title": "Low"
+     },
+     "high": {
+      "type": "number",
+      "title": "High"
+     },
+     "answers_used": {
+      "type": "integer",
+      "title": "Answers Used"
+     },
+     "predicted_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Predicted At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "probability",
+     "low",
+     "high",
+     "answers_used",
+     "predicted_at"
+    ],
+    "title": "MasteryPoint"
+   },
    "MaterialOut": {
     "properties": {
      "id": {
@@ -4994,6 +5114,49 @@
      "name"
     ],
     "title": "TopicIn"
+   },
+   "TopicMastery": {
+    "properties": {
+     "topic_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Topic Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "enough": {
+      "type": "boolean",
+      "title": "Enough"
+     },
+     "now": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/MasteryPoint"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "history": {
+      "items": {
+       "$ref": "#/components/schemas/MasteryPoint"
+      },
+      "type": "array",
+      "title": "History"
+     }
+    },
+    "type": "object",
+    "required": [
+     "topic_id",
+     "name",
+     "enough",
+     "now",
+     "history"
+    ],
+    "title": "TopicMastery"
    },
    "TopicOut": {
     "properties": {

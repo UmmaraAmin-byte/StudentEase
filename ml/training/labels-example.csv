@@ -1,0 +1,4 @@
+question,options,level
+"What does a unit test check?","One part alone; The whole system; The user's needs; The price",easy
+"Which tests are needed for full branch coverage of an if statement with one condition?","One; Two; Three; Four",medium
+"Why can full branch coverage still miss a fault in a compound condition?","",difficult

@@ -36,7 +36,15 @@ from app.ingestion.filetypes import BadFile
 from app.ingestion.pages import Block, ExtractedPage, Extraction, page_text, parse_text
 from app.platform import llm, storage
 from app.platform.rate_limit import get_redis
-from app.services import assessments, consents, documents, materials, topic_builder, topics
+from app.services import (
+    assessments,
+    consents,
+    documents,
+    mastery,
+    materials,
+    topic_builder,
+    topics,
+)
 
 log = logging.getLogger("examready")
 QUEUE_ERRORS = (QueueError, redis.RedisError)
@@ -398,6 +406,21 @@ def end_assessment(self, user_id: str, assessment_id: str) -> None:  # type: ign
             db.commit()
     except TEMPORARY as error:
         raise self.retry(exc=error, countdown=30) from error
+
+
+@celery_app.task(bind=True, max_retries=5)
+def update_mastery(self, user_id: str, course_id: str) -> None:  # type: ignore[no-untyped-def]
+    """Can run again at any time: it always starts from the saved answers."""
+    try:
+        with _own_session(user_id) as db:
+            mastery.share_for_training(db, uuid.UUID(user_id))
+            db.commit()
+        with _own_session(user_id) as db:
+            mastery.update(db, uuid.UUID(user_id), uuid.UUID(course_id))
+            db.commit()
+    except (*TEMPORARY, mastery.PredictionUnavailable) as error:
+        # Until it works again, the student sees the last value with its date.
+        raise self.retry(exc=error, countdown=30 * 4**self.request.retries) from error
 
 
 @celery_app.task(bind=True, max_retries=5)

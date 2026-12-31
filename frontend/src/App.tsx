@@ -11,6 +11,7 @@ import { CoursePage } from './features/courses/course-page'
 import { DashboardPage } from './features/dashboard/dashboard-page'
 import { LandingPage } from './features/landing/landing-page'
 import { MaterialPage } from './features/materials/material-page'
+import { ProgressPage } from './features/progress/progress-page'
 import { ProfilePage } from './features/profile/profile-page'
 import { SemestersPage } from './features/semesters/semesters-page'
 import { TopicsPage } from './features/topics/topics-page'
@@ -55,6 +56,7 @@ export default function App() {
               <Route path="courses/:courseId" element={<CoursePage />} />
               <Route path="courses/:courseId/topics" element={<TopicsPage />} />
               <Route path="courses/:courseId/assistant/:conversationId?" element={<AssistantPage />} />
+              <Route path="courses/:courseId/progress" element={<ProgressPage />} />
               <Route path="courses/:courseId/tests" element={<TestsPage />} />
               <Route path="courses/:courseId/tests/:testId" element={<TestPage />} />
               <Route path="courses/:courseId/materials/:materialId" element={<MaterialPage />} />

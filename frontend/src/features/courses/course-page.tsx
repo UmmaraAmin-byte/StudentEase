@@ -81,6 +81,9 @@ export function CoursePage() {
         <Link to={`/courses/${courseId}/assistant`} className={buttonClass('secondary')}>
           Ask a question
         </Link>
+        <Link to={`/courses/${courseId}/progress`} className={buttonClass('secondary')}>
+          Progress
+        </Link>
       </nav>
 
       <CourseMaterials courseId={courseId} />

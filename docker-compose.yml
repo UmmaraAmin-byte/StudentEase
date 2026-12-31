@@ -34,6 +34,12 @@ services:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8333/healthz"]
       interval: 3s
       retries: 20
+  ml:
+    build: ml
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8100/model')"]
+      interval: 5s
+      retries: 20
   api:
     build: { context: backend, target: api }
     environment: &app
@@ -44,12 +50,14 @@ services:
       S3_ENDPOINT: http://s3:8333
       S3_ACCESS_KEY: examready
       S3_SECRET_KEY: ${S3_SECRET_KEY}
+      ML_URL: http://ml:8100
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       CLAMAV_HOST: ${CLAMAV_HOST:-}
     depends_on: &ready
       db: { condition: service_healthy }
       redis: { condition: service_healthy }
       s3: { condition: service_healthy }
+      ml: { condition: service_healthy }
   worker:
     build: { context: backend, target: worker }
     environment: *app

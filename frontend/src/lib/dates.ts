@@ -32,6 +32,9 @@ export function formatDay(day: string): string {
   })
 }
 
+export const formatShortDay = (iso: string) =>
+  new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
+
 /** The value a datetime-local field expects, in local time. */
 export function toLocalInput(iso: string | null): string {
   if (!iso) return ''

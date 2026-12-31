@@ -2,6 +2,7 @@
 
 import re
 import uuid
+from datetime import UTC, datetime
 
 import pytest
 from sqlalchemy import select, text
@@ -18,8 +19,11 @@ from app.db.models import (
     Course,
     CourseMap,
     GradeReview,
+    Mastery,
+    MasteryHistory,
     Material,
     Message,
+    ModelVersion,
     Page,
     Question,
     Semester,
@@ -88,7 +92,13 @@ def add_map(user_id: uuid.UUID, course_id: uuid.UUID) -> dict[str, uuid.UUID]:
             user_id=user_id, topic_id=a, chunk_a=chunk, chunk_b=chunk, **quotes
         )
         source = TopicSource(user_id=user_id, topic_id=a, chunk_id=chunk, concept="c", quote="q")
-        db.add_all([link, conflict, source])
+        model = ModelVersion(name="m", fingerprint=str(user_id), metrics={})
+        db.add(model)
+        db.flush()
+        guess = {"probability": 0.5, "low": 0.4, "high": 0.6, "answers_used": 1}
+        guess |= {"user_id": user_id, "topic_id": a, "model_id": model.id}
+        guess |= {"predicted_at": datetime.now(UTC)}
+        db.add_all([link, conflict, source, Mastery(**guess), MasteryHistory(**guess)])
         db.flush()
         ids = {"topic_id": a, "link_id": link.id, "conflict_id": conflict.id}
         db.commit()
@@ -137,7 +147,14 @@ def add_test_and_chat(
         return ids
 
 
-MAP_TABLES = (CourseMap, TopicSource, TopicRelationship, TopicConflict)
+MAP_TABLES = (
+    CourseMap,
+    TopicSource,
+    TopicRelationship,
+    TopicConflict,
+    Mastery,
+    MasteryHistory,
+)
 TEST_TABLES = (Assessment, AssessmentItem, Question, Answer, GradeReview)
 CHAT_TABLES = (Conversation, Message, Citation)
 FILE = object()  # send a file instead of JSON
@@ -187,6 +204,7 @@ CHANGES = {
     ("POST", "/api/v1/assessments/{assessment_id}/submit"): None,
     ("GET", "/api/v1/assessments/{assessment_id}/result"): None,
     ("POST", "/api/v1/answers/{answer_id}/review"): {"reason": "Taken"},
+    ("GET", "/api/v1/courses/{course_id}/mastery"): None,
 }
 
 

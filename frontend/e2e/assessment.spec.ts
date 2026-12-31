@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 import { courseWithTopics, noSidewaysScroll } from './helpers'
 
 test('a student asks, practises and takes a timed exam', async ({ page }) => {
-  test.setTimeout(90_000)
+  test.setTimeout(150_000)
   const shot = (name: string) => page.screenshot({ path: test.info().outputPath(name), fullPage: true })
   await courseWithTopics(page)
   await page.getByRole('link', { name: 'Back to Software Quality' }).click()
@@ -79,4 +79,23 @@ test('a student asks, practises and takes a timed exam', async ({ page }) => {
   await expect(page.getByText('Checked again: 1 before, 2 now.')).toBeVisible()
   await noSidewaysScroll(page)
   await shot('result.png')
+
+  // The trained model's estimate, from the real prediction service
+  await page.getByRole('link', { name: 'All tests' }).click()
+  await page.getByLabel('Questions', { exact: true }).fill('8')
+  await page.getByRole('button', { name: 'Prepare test' }).click()
+  await page.getByRole('button', { name: 'Start' }).click({ timeout: 30_000 })
+  for (let n = 1; n <= 8; n++) {
+    await expect(page.getByText(`Question ${n} of 8`)).toBeVisible()
+    await page.getByLabel('The right one').check()
+    await page.getByRole('button', { name: 'Check answer' }).click()
+    await page.getByRole('button', { name: n < 8 ? 'Next question' : 'See result' }).click()
+  }
+  await page.getByRole('link', { name: 'All tests' }).click()
+  await page.getByRole('link', { name: 'Back to Software Quality' }).click()
+  await page.getByRole('link', { name: 'Progress' }).click()
+  await expect(page.getByRole('heading', { name: 'What you know, weakest first' })).toBeVisible({ timeout: 40_000 })
+  await expect(page.getByText(/^\(\d+ to \d+%\)$/).first()).toBeVisible()
+  await noSidewaysScroll(page)
+  await shot('progress.png')
 })

@@ -675,6 +675,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/courses/{course_id}/mastery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Mastery */
+        get: operations["read_mastery_api_v1_courses__course_id__mastery_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -1129,6 +1146,33 @@ export interface components {
             source: components["schemas"]["PassageRef"] | null;
             review: components["schemas"]["ReviewOut"] | null;
         };
+        /** MasteryOut */
+        MasteryOut: {
+            /** Outdated */
+            outdated: boolean;
+            /** Model */
+            model: string | null;
+            /** Answers Needed */
+            answers_needed: number;
+            /** Topics */
+            topics: components["schemas"]["TopicMastery"][];
+        };
+        /** MasteryPoint */
+        MasteryPoint: {
+            /** Probability */
+            probability: number;
+            /** Low */
+            low: number;
+            /** High */
+            high: number;
+            /** Answers Used */
+            answers_used: number;
+            /**
+             * Predicted At
+             * Format: date-time
+             */
+            predicted_at: string;
+        };
         /** MaterialOut */
         MaterialOut: {
             /**
@@ -1481,6 +1525,21 @@ export interface components {
             name: string;
             /** Exam Weight */
             exam_weight?: number | null;
+        };
+        /** TopicMastery */
+        TopicMastery: {
+            /**
+             * Topic Id
+             * Format: uuid
+             */
+            topic_id: string;
+            /** Name */
+            name: string;
+            /** Enough */
+            enough: boolean;
+            now: components["schemas"]["MasteryPoint"] | null;
+            /** History */
+            history: components["schemas"]["MasteryPoint"][];
         };
         /** TopicOut */
         TopicOut: {
@@ -3256,6 +3315,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MarkedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_mastery_api_v1_courses__course_id__mastery_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MasteryOut"];
                 };
             };
             /** @description Validation Error */
