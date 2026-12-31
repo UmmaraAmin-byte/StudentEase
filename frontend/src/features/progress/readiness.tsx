@@ -43,7 +43,7 @@ export function ReadinessReport({ readiness: r }: { readiness: Readiness }) {
           Each topic gives points: its share of the exam times your estimated chance to answer right.
           Topics without enough answers are left out, and the rest is scaled to 100.
         </p>
-        <div className="mt-3 overflow-x-auto">
+        <div role="region" aria-label="Parts of the score" tabIndex={0} className="mt-3 overflow-x-auto">
           <table className="w-full max-w-2xl text-left tabular-nums">
             <thead className="text-sm text-muted">
               <tr>

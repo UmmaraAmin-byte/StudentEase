@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { courseWithTopics, noSidewaysScroll } from './helpers'
+import { courseWithTopics, pageIsSound } from './helpers'
 
 test('a student asks, practises and takes a timed exam', async ({ page }) => {
   test.setTimeout(150_000)
@@ -21,7 +21,7 @@ test('a student asks, practises and takes a timed exam', async ({ page }) => {
   await page.reload()
   await expect(page.getByLabel('Explain it')).toHaveValue('simple')
   await expect(page.getByText('Your documents do not answer this question.')).toBeVisible()
-  await noSidewaysScroll(page)
+  await pageIsSound(page)
   await shot('assistant.png')
   await page.getByRole('link', { name: 'lecture 1.txt, Part 1' }).first().click()
   await expect(page.getByText('Unit testing checks one part alone.').first()).toBeVisible()
@@ -31,7 +31,7 @@ test('a student asks, practises and takes a timed exam', async ({ page }) => {
   await page.getByRole('link', { name: 'Back to Software Quality' }).click()
   await page.getByRole('link', { name: 'Practice tests' }).click()
   await expect(page.getByRole('heading', { name: 'New test' })).toBeVisible()
-  await noSidewaysScroll(page)
+  await pageIsSound(page)
   await shot('new-test.png')
   await page.getByLabel('Questions', { exact: true }).fill('3')
   await page.getByRole('button', { name: 'Prepare test' }).click()
@@ -67,7 +67,7 @@ test('a student asks, practises and takes a timed exam', async ({ page }) => {
   await page.reload()
   await expect(written).toHaveValue('One part of the program')
   await expect(page.getByLabel('The right one').first()).toBeChecked()
-  await noSidewaysScroll(page)
+  await pageIsSound(page)
   await shot('exam.png')
   await page.getByRole('button', { name: 'Hand in' }).first().click()
   await page.getByRole('dialog').getByRole('button', { name: 'Hand in' }).click()
@@ -77,7 +77,7 @@ test('a student asks, practises and takes a timed exam', async ({ page }) => {
   await page.getByLabel('Why should the mark be different?').fill('I also said when')
   await page.getByRole('button', { name: 'Mark again' }).click()
   await expect(page.getByText('Checked again: 1 before, 2 now.')).toBeVisible()
-  await noSidewaysScroll(page)
+  await pageIsSound(page)
   await shot('result.png')
 
   // The trained model's estimate, from the real prediction service
@@ -101,7 +101,7 @@ test('a student asks, practises and takes a timed exam', async ({ page }) => {
   await expect(page.getByText(/^of 100, likely between \d+ and \d+$/)).toBeVisible()
   await page.getByText('How the score is made').click()
   await expect(page.getByRole('row', { name: /^Regression testing 33% Unknown None/ })).toBeVisible()
-  await noSidewaysScroll(page)
+  await pageIsSound(page)
   await shot('progress.png')
 
   // A second score makes a line
@@ -120,15 +120,15 @@ test('a student asks, practises and takes a timed exam', async ({ page }) => {
   await expect(chart).toBeVisible({ timeout: 40_000 })
   await chart.hover({ position: { x: 60, y: 60 } })
   await expect(page.getByText(/: \d+, likely \d+ to \d+$/)).toBeVisible()
-  await noSidewaysScroll(page)
+  await pageIsSound(page)
   await shot('chart.png')
 
   await page.getByRole('link', { name: 'Dashboard' }).click()
   await expect(page.getByRole('heading', { name: 'How ready you are' })).toBeVisible()
-  await noSidewaysScroll(page)
+  await pageIsSound(page)
   await shot('dashboard.png')
   await page.getByRole('link', { name: 'History' }).click()
   await expect(page.getByText('Finished a quiz: 100%')).toBeVisible()
-  await noSidewaysScroll(page)
+  await pageIsSound(page)
   await shot('history.png')
 })

@@ -91,5 +91,7 @@ jobs:
         run: |
           unzip -p frontend/e2e/samples/SQE.zip "SQE/Past Papers/2025.docx" > /tmp/sample.docx
           ./infra/smoke.sh /tmp/sample.docx
+      - name: Back up, lose everything and restore
+        run: ./infra/restore-test.sh
       - if: failure()
         run: docker compose logs --tail 100

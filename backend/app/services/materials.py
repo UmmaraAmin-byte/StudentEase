@@ -208,6 +208,19 @@ def _drop_pages(db: Session, material: Material) -> None:
     material.page_count = 0
 
 
+def end_stuck(db: Session, user_id: uuid.UUID) -> None:
+    """A worker that died cannot say so. After a while the student must be able to try again."""
+    db.execute(
+        update(Material)
+        .where(
+            Material.user_id == user_id,
+            Material.status == Status.processing,
+            Material.status_at < datetime.now(UTC) - STUCK_AFTER,
+        )
+        .values(status=Status.failed, status_at=func.now(), error="Processing stopped. Try again.")
+    )
+
+
 def retry(db: Session, material: Material) -> None:
     stuck = (
         material.status in (Status.queued, Status.processing)

@@ -1,6 +1,6 @@
 # Requirements status
 
-A requirement is verified only when its test passes. Every requirement not listed here is not started. IDs match the approved design.
+A requirement is verified only when its test passes. "Verified with scripted AI answers" means the code was tested with prepared answers in place of Gemini. IDs match the approved design.
 
 | ID | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
@@ -9,7 +9,7 @@ A requirement is verified only when its test passes. Every requirement not liste
 | FR-03 | Create semesters and courses | Verified | `test_academics.py`, `foundation.spec.ts` |
 | FR-04 | Exam date, target grade, exam format | Verified | Date and target drive the plan (`test_planning.py`). The format is shown and does not change the plan. |
 | FR-05 | View preparation history | Verified | `test_account.py`, the History page in `assessment.spec.ts` |
-| FR-06 | Access only own resources | Verified for current tables | `test_isolation.py`. Sharing is advanced scope. |
+| FR-06 | Access only own resources | Verified | `test_isolation.py`. Sharing is advanced scope. |
 | FR-07 | Separate workspace per course | Verified | `test_search_by_meaning_by_words_and_inside_one_course` |
 | FR-08 to FR-25 | Upload, library, reading, OCR, passages, sources and correction | Verified, except handwriting and formulas below | `test_file_checks.py`, `test_materials.py`, `materials.spec.ts` |
 | FR-26, 27, 29, 32 | Topics, concepts, learning order and conflicts | Partial | `test_topics.py` checks everything the code does with the answers. The quality of the answers has not been measured, because no API key is set. The target is F1 0.80 against hand-made lists for 3 courses. |
@@ -35,15 +35,33 @@ A requirement is verified only when its test passes. Every requirement not liste
 | ML-03 | Versioned, reproducible model | Verified | `ml/tests/test_model.py`: a reloaded model predicts the same, and a changed file is refused |
 | ML-04 | Prediction affects the next study activity | Verified | `test_planning.py`: a lower estimate raises the priority |
 | ML-05 | Classify question difficulty | Partial | Classifiers beat the most common level on public exam questions (71% against 33%, [report](../ml/reports/difficulty.md)). No course questions have been labelled by hand yet, so the app does not use them. |
-| NFR-01 | Secure authentication | Verified for current endpoints | `test_every_private_endpoint_needs_a_login` |
+| NFR-01 | Secure authentication | Verified | `test_every_private_endpoint_needs_a_login` |
+| NFR-02 | Private storage | Verified | `test_file_links_expire_and_cannot_be_forged` |
+| NFR-03 | Background processing | Partial | Files are read in the background. The 2 seconds for the answer to an upload have not been measured under load. |
+| NFR-04 | Reliable status and recovery | Verified | `test_a_temporary_failure_is_tried_again`, `test_a_file_does_not_hang_when_the_worker_dies` |
+| NFR-05 | Citations | Verified with scripted AI answers | A paragraph whose quote is not in its passage is never shown as coming from the documents (`test_assistant.py`) |
 | NFR-06 | Separate, fast prediction service | Verified on one machine | `test_the_service_is_fast_enough`: 95% of predictions for 500 answers and 40 topics within 200 ms |
-| NFR-07 | Responsive interface | Partial | Browser tests run at 360 px. No accessibility audit yet. |
+| NFR-07 | Responsive, accessible interface | Verified by automatic checks | The browser tests run at 1280 and 360 px and check each main page with axe for WCAG 2.2 AA. No person has tested it with a screen reader. |
 | NFR-08 | Agent logs | Verified | `test_every_step_has_a_reason_and_a_row` |
-| NFR-10 | Rate and cost limits | Partial | Login, registration, upload size, handwriting pages and AI requests per day are limited. |
-| NFR-11 | Data deletion and export | Verified for the live system | `test_account.py`, `account.spec.ts`. Every table with an owner is checked. For backups see the README. |
+| NFR-09 | Protection from orders inside documents | Verified for the rules in the code | `test_attacks.py`: 30 attack texts, and an AI that obeys them, change nothing |
+| NFR-10 | Rate and cost limits | Verified | Login, registration, export, upload size, handwriting pages, tokens of an agent run, and AI requests per day, which are counted before each request. |
+| NFR-11 | Data deletion and export | Verified | `test_account.py`, `account.spec.ts`. Every table with an owner is checked. `infra/backup.sh` deletes backups after 14 days. |
 | NFR-12 | Every prediction names its model | Verified | `test_every_prediction_names_its_model` |
-| NFR-13 | Automated tests | Partial | Grows with each phase |
-| NFR-15 | No leaks between students | Verified for current tables | `test_isolation.py` |
+| NFR-13 | Automated tests | Verified | The checks on GitHub fail below 80% line coverage of the backend. The browser tests cover the main journeys. |
+| NFR-14 | Backup and recovery | Verified in Docker | `infra/restore-test.sh` runs on every push: it saves, deletes everything, restores and compares. Someone must schedule the daily backup on the real server. |
+| NFR-15 | No leaks between students | Verified | `test_isolation.py` |
+
+Not built, because the design lists them as advanced scope: the spoken viva, and sharing with other students.
+
+## Measurements that need a Gemini key
+
+These parts work with prepared answers, but nobody has measured how good the real AI is at them:
+
+1. Topics and concepts against topics listed by hand (target F1 0.80)
+2. 20 questions that the documents do not answer
+3. Marks of 100 written answers against a person
+4. 40 situations for the agents: `uv run python -m evaluation.agents` in `backend`
+5. Handwriting and formulas
 
 ## Differences from the approved design
 

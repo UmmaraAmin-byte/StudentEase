@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { courseWithTopics, noSidewaysScroll } from './helpers'
+import { courseWithTopics, pageIsSound } from './helpers'
 
 test('agents propose a plan, and the student approves, changes and follows it', async ({ page }) => {
   test.setTimeout(120_000)
@@ -15,7 +15,7 @@ test('agents propose a plan, and the student approves, changes and follows it', 
   await expect(page.getByText('Read your results')).toBeVisible()
   await expect(page.getByText('Why: The exam is near')).toBeVisible()
   await expect(page.getByText('Waits for you')).toBeVisible()
-  await noSidewaysScroll(page)
+  await pageIsSound(page)
   await shot('run.png')
 
   // Nothing starts before the approval, and the proposal can be changed
@@ -25,7 +25,7 @@ test('agents propose a plan, and the student approves, changes and follows it', 
   await expect(page.getByRole('checkbox')).toHaveCount(0)
   await page.getByRole('button', { name: /^Skip: / }).first().click()
   await expect(page.getByText('Skipped')).toBeVisible()
-  await noSidewaysScroll(page)
+  await pageIsSound(page)
   await shot('proposal.png')
   await page.getByRole('button', { name: 'Approve and start' }).click()
   await expect(page.getByRole('heading', { name: /^Your plan until/ })).toBeVisible()
@@ -40,7 +40,7 @@ test('agents propose a plan, and the student approves, changes and follows it', 
   await day.fill((await day.getAttribute('min'))!)
   await page.getByRole('button', { name: 'Move task' }).click()
   await expect(page.getByText(/no free study time/).or(page.getByLabel('New day'))).toBeVisible()
-  await noSidewaysScroll(page)
+  await pageIsSound(page)
   await shot('plan.png')
 
   // The run is finished, and the messages lead back to it
@@ -54,6 +54,6 @@ test('agents propose a plan, and the student approves, changes and follows it', 
   // The work of today is on the dashboard
   await page.getByRole('link', { name: 'Dashboard' }).click()
   await expect(page.getByRole('heading', { name: 'Today’s tasks' })).toBeVisible()
-  await noSidewaysScroll(page)
+  await pageIsSound(page)
   await shot('dashboard.png')
 })

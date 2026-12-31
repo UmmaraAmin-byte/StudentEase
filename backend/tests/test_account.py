@@ -9,6 +9,7 @@ import pytest
 from sqlalchemy import inspect, select, text
 from sqlalchemy.orm import Session
 
+from app import files_backup
 from app.db.models import Base, TrainingInteraction, User
 from app.db.session import act_as, get_engine
 from app.platform import storage
@@ -132,3 +133,22 @@ def test_deleting_leaves_nothing_of_the_student(student, new_student, busy) -> N
     assert len(storage.list_keys(f"{other_id}/")) == 1
     assert other.get("me").status_code == 200
     storage.delete_student(uuid.UUID(other_id))
+
+
+def test_files_survive_a_backup() -> None:
+    """Saves the whole test storage as a stream, loses one student's files and puts them back."""
+    owner = uuid.uuid4()
+    names = {
+        f"{owner}/{owner}/a/original": b"one",
+        f"{owner}/{owner}/b/pages/1.png": b"2" * 300_000,
+    }
+    for name, body in names.items():
+        storage.put(name, body)
+    saved = io.BytesIO()
+    files_backup.save(saved)
+    storage.delete_student(owner)
+    assert storage.list_keys(f"{owner}/") == []
+    saved.seek(0)
+    files_backup.load(saved)
+    assert {k: storage.open_stream(k).read() for k in storage.list_keys(f"{owner}/")} == names
+    storage.delete_student(owner)

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { courseWithTopics, noSidewaysScroll } from './helpers'
+import { courseWithTopics, pageIsSound } from './helpers'
 
 test('a student builds, reads and corrects the topic map', async ({ page }) => {
   test.setTimeout(60_000)
@@ -12,7 +12,7 @@ test('a student builds, reads and corrects the topic map', async ({ page }) => {
   await first.focus()
   await page.keyboard.press('Tab')
   await expect(page.getByRole('button', { name: /^Integration testing/ })).toBeFocused()
-  await noSidewaysScroll(page)
+  await pageIsSound(page)
   await page.screenshot({ path: test.info().outputPath('map.png'), fullPage: true })
   await page.keyboard.press('Enter')
   const dialog = page.getByRole('dialog')
@@ -30,7 +30,7 @@ test('a student builds, reads and corrects the topic map', async ({ page }) => {
   await page.getByRole('button', { name: 'List', exact: true }).click()
   await expect(page.getByRole('listitem').filter({ hasText: 'Regression testing' })).toContainText('No material')
   await expect(page.getByRole('listitem').filter({ hasText: 'Integration testing' })).toContainText('40% of exam')
-  await noSidewaysScroll(page)
+  await pageIsSound(page)
 
   await page.getByRole('button', { name: 'Add topic' }).click()
   await dialog.getByLabel('Topic name').fill('Mutation testing')

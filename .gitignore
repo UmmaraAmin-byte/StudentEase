@@ -18,3 +18,4 @@ backend/models/
 # Training data. See ml/README.md.
 ml/data/
 celerybeat-schedule*
+backups/

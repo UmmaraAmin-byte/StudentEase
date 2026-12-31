@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { addCourse, addSemester, inDays, noSidewaysScroll, PASSWORD, register } from './helpers'
+import { addCourse, addSemester, inDays, pageIsSound, PASSWORD, register } from './helpers'
 
 test('a student registers, adds a course, changes it and deletes it', async ({ page }) => {
   await register(page)
@@ -20,7 +20,7 @@ test('a student registers, adds a course, changes it and deletes it', async ({ p
   await page.getByRole('link', { name: 'Dashboard' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Software Quality: 4 days left')
   await expect(page.getByRole('listitem').filter({ hasText: 'Machine Learning' })).toContainText('20 days left')
-  await noSidewaysScroll(page)
+  await pageIsSound(page)
 
   await page.getByRole('link', { name: /Software Quality/ }).click()
   await page.getByRole('button', { name: 'Edit course' }).click()

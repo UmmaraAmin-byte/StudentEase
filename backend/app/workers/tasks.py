@@ -65,7 +65,10 @@ celery_app.conf.update(
     # Longer than the longest job, or Redis would hand a running job to a second worker.
     broker_transport_options={"visibility_timeout": 3600, "socket_timeout": 5},
     task_publish_retry=False,
-    beat_schedule={"plans": {"task": "app.workers.tasks.check_all_plans", "schedule": 3600.0}},
+    beat_schedule={
+        "plans": {"task": "app.workers.tasks.check_all_plans", "schedule": 3600.0},
+        "stuck": {"task": "app.workers.tasks.end_stuck_files", "schedule": 120.0},
+    },
     beat_schedule_filename=str(Path(tempfile.gettempdir()) / "examready-beat"),
 )
 
@@ -449,6 +452,15 @@ def run_agents(self, user_id: str, run_id: str) -> None:  # type: ignore[no-unty
         run = runs.get(db, uuid.UUID(user_id), uuid.UUID(run_id), lock=True)
         runs.set_status(run, RunStatus.failed, "Something went wrong on our side. Try again.")
         db.commit()
+
+
+@celery_app.task
+def end_stuck_files() -> None:
+    with Session(get_engine()) as db:
+        for user_id in plans.everyone(db):
+            act_as(db, user_id)
+            materials.end_stuck(db, user_id)
+            db.commit()
 
 
 @celery_app.task

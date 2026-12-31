@@ -2,7 +2,7 @@
 
 An academic preparation platform. It reads a student's course material, estimates what they know with a trained model, and lets agents plan their exam preparation. The repository is named StudentEase.
 
-**Status: Phase 7 of 8.** Working now: accounts, courses, the exam dashboard, document upload, text recognition, correction, search, a topic map of each course, an assistant that answers with sources, practice quizzes that adapt, timed mock exams with marks and feedback, a trained model that estimates what a student knows about each topic, and six agents that make and update a study plan which the student approves. See [requirements status](docs/requirements-status.md).
+**Status: all 8 phases are built.** It has: accounts, courses, the exam dashboard, document upload, text recognition, correction, search, a topic map of each course, an assistant that answers with sources, practice quizzes that adapt, timed mock exams with marks and feedback, a trained model that estimates what a student knows about each topic, and six agents that make and update a study plan which the student approves. See [requirements status](docs/requirements-status.md).
 
 ## Run with Docker
 
@@ -48,6 +48,19 @@ The worker does not run on Windows itself. Use WSL, or keep to Docker there.
 The API documentation is then at http://localhost:8000/api/v1/docs.
 
 After changing an endpoint, run `infra/api-types.sh` so the web app's types match.
+
+## Back up and restore
+
+```sh
+infra/backup.sh                    # writes backups/DATE with the database and all files
+infra/restore.sh backups/DATE      # replaces everything with that backup
+```
+
+Run the first one every day, for example with cron: `0 2 * * * /path/to/StudentEase/infra/backup.sh`. Copy the folder to another computer too. It holds private documents, so protect it like the server. Backups older than 14 days are deleted. If you restore one, accounts deleted since then come back and must be deleted again.
+
+## Put it on a server
+
+Set `COOKIE_SECURE=true`, and put a web server with HTTPS in front of port 8080. Only the web container needs to be reachable. Keep `.env` private. The free Gemini tier allows about 500 requests a day for all students together, so it fits a small group only.
 
 ## Test
 

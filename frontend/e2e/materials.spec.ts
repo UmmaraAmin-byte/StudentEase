@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { addCourse, addSemester, inDays, noSidewaysScroll, register } from './helpers'
+import { addCourse, addSemester, inDays, pageIsSound, register } from './helpers'
 
 // These tests need the worker running, because the files are really read.
 const READ = { timeout: 45_000 }
@@ -18,7 +18,7 @@ test('a student uploads a ZIP, searches it and opens the page', async ({ page })
   await expect(page.getByText('This file type is not supported')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Lecture 1.pdf' })).toBeVisible(READ)
   await expect(page.getByRole('link', { name: '2025.docx' })).toBeVisible(READ)
-  await noSidewaysScroll(page)
+  await pageIsSound(page)
   await page.screenshot({ path: test.info().outputPath('library.png'), fullPage: true })
 
   await page.getByRole('searchbox').fill('checking that old features still work')
@@ -28,7 +28,7 @@ test('a student uploads a ZIP, searches it and opens the page', async ({ page })
   await expect(page.getByRole('cell', { name: 'One part alone' })).toBeVisible()
   const picture = page.getByAltText('Page 2 as it looks in the original')
   await expect.poll(() => picture.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(100)
-  await noSidewaysScroll(page)
+  await pageIsSound(page)
   await page.screenshot({ path: test.info().outputPath('page.png'), fullPage: true })
 
   await page.getByRole('link', { name: 'Back to the course' }).click()

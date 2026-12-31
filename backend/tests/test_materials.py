@@ -8,7 +8,7 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
-from app.db.models import Chunk
+from app.db.models import Chunk, Material, Status
 from app.db.session import act_as, get_engine
 from app.platform import llm, storage
 from app.workers import tasks
@@ -451,3 +451,20 @@ def test_the_file_reader_has_no_secrets_and_a_time_limit(
     m = upload(student, course, "a.txt", b"hello")
     assert set(seen) == {"PATH", "HOME", "LANG"}
     assert m["status"] == "rejected" and "too long" in m["error"]
+
+
+def test_a_file_does_not_hang_when_the_worker_dies(student: Student, course: str) -> None:
+    sent = student.upload_one(course, "a.txt", b"Some words about testing.")
+    me = student.get("me").json()["id"]
+    for minutes, expected in ((29, "processing"), (31, "failed")):
+        with Session(get_engine()) as db:
+            act_as(db, uuid.UUID(me))
+            row = db.get(Material, uuid.UUID(sent["id"]))
+            assert row
+            row.status = Status.processing
+            row.status_at = datetime.now(UTC) - timedelta(minutes=minutes)
+            db.commit()
+        tasks.end_stuck_files.delay()
+        assert fresh(student, sent)["status"] == expected
+    assert student.post(f"materials/{sent['id']}/retry").status_code in (200, 202)
+    assert fresh(student, sent)["status"] == "ready"

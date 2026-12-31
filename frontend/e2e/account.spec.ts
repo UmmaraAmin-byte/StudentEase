@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test'
 
-import { addSemester, noSidewaysScroll, PASSWORD, register } from './helpers'
+import { addSemester, pageIsSound, PASSWORD, register } from './helpers'
 
 test('a student takes their data away and deletes the account', async ({ page }) => {
   const email = await register(page)
   await addSemester(page)
   await page.getByRole('link', { name: 'Profile' }).click()
-  await noSidewaysScroll(page)
+  await pageIsSound(page)
   const waiting = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Download my data' }).click()
   expect((await waiting).suggestedFilename()).toBe('examready-export.zip')
