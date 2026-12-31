@@ -1,0 +1,15 @@
+.env
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+data/*
+!data/README.md
+*.joblib
+playwright-report/
+test-results/

@@ -1,0 +1,93 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import type { FormEvent } from 'react'
+
+import { useMe } from '../../app/session'
+import { Button } from '../../components/ui/button'
+import { SelectField, TextField } from '../../components/ui/field'
+import { fieldErrors, FormError, LoadError, Loading } from '../../components/ui/states'
+import { api, call, type User } from '../../lib/api'
+import { formOptional, formText } from '../../lib/form'
+
+const zones = Intl.supportedValuesOf('timeZone')
+
+function ProfileForm({ user }: { user: User }) {
+  const queries = useQueryClient()
+  const save = useMutation({
+    mutationFn: (form: FormData) =>
+      call(
+        api.PATCH('/api/v1/me', {
+          body: {
+            full_name: formText(form, 'full_name'),
+            institution: formOptional(form, 'institution'),
+            programme: formOptional(form, 'programme'),
+            daily_minutes: Number(formText(form, 'daily_minutes')),
+            time_zone: formText(form, 'time_zone'),
+          },
+        }),
+      ),
+    onSuccess: (saved) => queries.setQueryData(['me'], saved),
+  })
+  const errors = fieldErrors(save.error)
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    save.mutate(new FormData(event.currentTarget))
+  }
+
+  return (
+    <form
+      onSubmit={submit}
+      onChange={() => save.isSuccess && save.reset()}
+      className="max-w-xl space-y-5 rounded-2xl border border-line bg-surface p-6"
+    >
+      <FormError error={save.error} />
+      <p className="text-muted">
+        Logged in as <span className="font-semibold text-ink wrap-anywhere">{user.email}</span>
+      </p>
+      <TextField label="Full name" name="full_name" autoComplete="name" required maxLength={120} defaultValue={user.full_name} error={errors.full_name} />
+      <TextField label="University or college (optional)" name="institution" maxLength={160} defaultValue={user.institution ?? ''} error={errors.institution} />
+      <TextField label="Programme (optional)" name="programme" maxLength={160} defaultValue={user.programme ?? ''} error={errors.programme} />
+      <TextField
+        label="Study time per day, in minutes"
+        name="daily_minutes"
+        type="number"
+        min={15}
+        max={960}
+        required
+        hint="Between 15 and 960. Study plans will stay within this limit."
+        defaultValue={user.daily_minutes}
+        error={errors.daily_minutes}
+      />
+      <SelectField label="Time zone" name="time_zone" defaultValue={user.time_zone} error={errors.time_zone}>
+        {!zones.includes(user.time_zone) && <option>{user.time_zone}</option>}
+        {zones.map((zone) => (
+          <option key={zone}>{zone}</option>
+        ))}
+      </SelectField>
+      <div className="flex items-center gap-4">
+        <Button type="submit" busy={save.isPending}>
+          Save profile
+        </Button>
+        <p role="status" className="text-muted">
+          {save.isSuccess && 'Profile saved'}
+        </p>
+      </div>
+    </form>
+  )
+}
+
+export function ProfilePage() {
+  const me = useMe()
+  return (
+    <>
+      <h1 className="mb-8 text-4xl font-extrabold tracking-tight">Profile</h1>
+      {me.error ? (
+        <LoadError error={me.error} onRetry={() => me.refetch()} />
+      ) : me.data ? (
+        <ProfileForm user={me.data} />
+      ) : (
+        <Loading label="Loading your profile…" />
+      )}
+    </>
+  )
+}

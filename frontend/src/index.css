@@ -1,0 +1,37 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Figtree Variable', sans-serif;
+  --color-page: #f5f7f9;
+  --color-surface: #ffffff;
+  --color-line: #d5dce3;
+  --color-field: #7c8a98;
+  --color-ink: #17324d;
+  --color-muted: #52667a;
+  --color-brand: #1c5fa8;
+  --color-brand-dark: #154a85;
+  --color-mark: #ffd84d;
+  --color-danger: #b3261e;
+  --color-danger-soft: #fdecea;
+}
+
+@layer base {
+  body {
+    @apply bg-page font-sans text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display text-balance;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand;
+  }
+}
+
+/* A highlighter stroke, used only for the nearest exam. */
+.marked {
+  background: linear-gradient(transparent 45%, var(--color-mark) 45% 92%, transparent 92%);
+  padding-inline: 0.15em;
+}

@@ -1,0 +1,95 @@
+import createClient, { type Middleware } from 'openapi-fetch'
+
+import type { components, paths } from './api-types'
+
+export type User = components['schemas']['UserOut']
+export type Semester = components['schemas']['SemesterOut']
+export type Course = components['schemas']['CourseOut']
+export type ExamFormat = components['schemas']['ExamFormat']
+
+export class ApiError extends Error {
+  status: number
+  fields: Record<string, string>
+  constructor(status: number, message: string, fields: Record<string, string> = {}) {
+    super(message)
+    this.status = status
+    this.fields = fields
+  }
+}
+
+// Kept in memory only. The refresh token sits in a cookie that scripts cannot read.
+let accessToken: string | null = null
+let onSignedOut = () => {}
+
+export function setAccessToken(token: string | null) {
+  accessToken = token
+}
+
+export function whenSignedOut(callback: () => void) {
+  onSignedOut = callback
+}
+
+let refreshing: Promise<boolean> | null = null
+
+/** Renew the session. The lock stops two tabs from using the same refresh token at once. */
+export function refreshSession(): Promise<boolean> {
+  const renew = async () => {
+    const response = await fetch('/api/v1/auth/refresh', { method: 'POST' })
+    if (response.ok) accessToken = (await response.json()).access_token
+    else if (response.status === 401) accessToken = null
+    else throw new ApiError(response.status, 'The server is not responding. Try again in a moment.')
+    return response.ok
+  }
+  refreshing ??= (
+    navigator.locks ? navigator.locks.request('examready-refresh', renew) : renew()
+  ).finally(() => {
+    refreshing = null
+  }) as Promise<boolean>
+  return refreshing
+}
+
+const session: Middleware = {
+  onRequest({ request }) {
+    if (accessToken) request.headers.set('Authorization', `Bearer ${accessToken}`)
+    return request
+  },
+}
+
+async function fetchWithRenewal(request: Request): Promise<Response> {
+  const retry = request.clone()
+  const response = await fetch(request)
+  if (response.status !== 401 || request.url.includes('/auth/')) return response
+  if (!(await refreshSession())) {
+    onSignedOut()
+    return response
+  }
+  retry.headers.set('Authorization', `Bearer ${accessToken}`)
+  return fetch(retry)
+}
+
+export const api = createClient<paths>({
+  baseUrl: window.location.origin,
+  fetch: fetchWithRenewal,
+})
+api.use(session)
+
+type Result<T> = { data?: T; error?: unknown; response: Response }
+
+/** Return the data, or throw an ApiError that a form can show. */
+export async function call<T>(request: Promise<Result<T>>): Promise<T> {
+  let result: Result<T>
+  try {
+    result = await request
+  } catch (error) {
+    if (error instanceof ApiError) throw error
+    throw new ApiError(0, 'Could not reach the server. Check your connection and try again.')
+  }
+  if (result.response.ok) return result.data as T
+  const body = (result.error as { error?: { message?: string; fields?: Record<string, string> } })
+    ?.error
+  throw new ApiError(
+    result.response.status,
+    body?.message ?? 'The server is not responding. Try again in a moment.',
+    body?.fields ?? {},
+  )
+}

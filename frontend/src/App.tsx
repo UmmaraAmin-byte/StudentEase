@@ -1,0 +1,59 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { BrowserRouter, Link, Route, Routes } from 'react-router'
+
+import { PublicOnly, StudentLayout } from './app/layout'
+import { SessionProvider } from './app/session'
+import { LoginPage, RegisterPage } from './features/auth/auth-pages'
+import { CoursePage } from './features/courses/course-page'
+import { DashboardPage } from './features/dashboard/dashboard-page'
+import { LandingPage } from './features/landing/landing-page'
+import { ProfilePage } from './features/profile/profile-page'
+import { SemestersPage } from './features/semesters/semesters-page'
+import { ApiError } from './lib/api'
+
+const queries = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      // Asking again helps with a lost connection, not with a refusal.
+      retry: (count, error) =>
+        count < 2 && (!(error instanceof ApiError) || error.status === 0 || error.status >= 500),
+    },
+  },
+})
+
+function NotFound() {
+  return (
+    <main className="px-4 py-24 text-center">
+      <h1 className="text-3xl font-bold">Page not found</h1>
+      <Link to="/" className="mt-4 inline-block font-semibold text-brand underline">
+        Go to the start page
+      </Link>
+    </main>
+  )
+}
+
+export default function App() {
+  return (
+    <QueryClientProvider client={queries}>
+      <SessionProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route element={<PublicOnly />}>
+              <Route index element={<LandingPage />} />
+              <Route path="login" element={<LoginPage />} />
+              <Route path="register" element={<RegisterPage />} />
+            </Route>
+            <Route element={<StudentLayout />}>
+              <Route path="dashboard" element={<DashboardPage />} />
+              <Route path="semesters" element={<SemestersPage />} />
+              <Route path="courses/:courseId" element={<CoursePage />} />
+              <Route path="profile" element={<ProfilePage />} />
+            </Route>
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+      </SessionProvider>
+    </QueryClientProvider>
+  )
+}

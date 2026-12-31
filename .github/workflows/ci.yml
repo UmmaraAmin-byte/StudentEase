@@ -1,0 +1,55 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env: { POSTGRES_PASSWORD: ci-only }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    env:
+      DATABASE_URL: postgresql+psycopg://examready:local@127.0.0.1:5432/examready
+      REDIS_URL: redis://127.0.0.1:6379/0
+      JWT_SECRET: ci-only-secret-that-protects-nothing
+      COOKIE_SECURE: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - name: Create the app's database role
+        env: { PGHOST: 127.0.0.1, PGPASSWORD: ci-only, APP_DB_PASSWORD: local }
+        run: ./infra/init-db.sh
+      - name: Backend checks
+        working-directory: backend
+        run: |
+          uv sync --locked
+          uv run ruff check .
+          uv run ruff format --check .
+          uv run mypy
+          uv run pytest --cov=app --cov-fail-under=80
+      - name: Frontend checks
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint
+          npm test
+      - name: API types are up to date
+        run: ./infra/api-types.sh && git diff --exit-code frontend
+      - name: Browser tests
+        run: |
+          (cd backend && uv run alembic upgrade head)
+          (cd backend && uv run uvicorn app.main:app --port 8000 &)
+          cd frontend && npx playwright install --with-deps chromium && npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: playwright, path: frontend/test-results, if-no-files-found: ignore }

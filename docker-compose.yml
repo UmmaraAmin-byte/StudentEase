@@ -1,0 +1,39 @@
+name: examready
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env first}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Copy .env.example to .env first}
+    volumes:
+      - db:/var/lib/postgresql/data
+      - ./infra/init-db.sh:/docker-entrypoint-initdb.d/init-db.sh:ro
+    ports: ["127.0.0.1:5432:5432"]
+    healthcheck:
+      # The database check fails until init-db.sh has finished.
+      test: ["CMD", "psql", "-h", "127.0.0.1", "-U", "postgres", "-d", "examready_test", "-c", "SELECT 1"]
+      interval: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+  api:
+    build: backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://examready:${APP_DB_PASSWORD}@db:5432/examready
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:?Copy .env.example to .env first}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+  web:
+    build: frontend
+    ports: ["127.0.0.1:8080:80"]
+    depends_on: [api]
+volumes:
+  db:
