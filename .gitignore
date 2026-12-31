@@ -13,3 +13,4 @@ data/*
 *.joblib
 playwright-report/
 test-results/
+backend/models/
