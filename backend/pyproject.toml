@@ -14,10 +14,25 @@ dependencies = [
   "pyjwt",
   "redis",
   "tzdata",
+  "python-multipart",
+  "boto3",
+  "celery[redis]",
+  "httpx",
+  "pgvector",
+  "numpy",
+  "onnxruntime",
+  "tokenizers",
+  "rapidocr",
+  "opencv-python-headless",
+  "pypdfium2",
+  "pdfplumber",
+  "python-pptx",
+  "openpyxl",
+  "pillow",
 ]
 
 [dependency-groups]
-dev = ["pytest", "pytest-cov", "httpx", "ruff", "mypy"]
+dev = ["pytest", "pytest-cov", "ruff", "mypy", "python-docx", "fpdf2", "boto3-stubs[s3]"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -28,8 +43,16 @@ line-length = 100
 select = ["E", "F", "I", "UP", "B", "S"]
 ignore = ["B008"]
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["S"]
+"tests/*" = ["S", "E501"]
 
 [tool.mypy]
 plugins = ["pydantic.mypy"]
 packages = ["app"]
+
+[[tool.mypy.overrides]]
+module = ["celery.*", "rapidocr.*", "pdfplumber.*", "pgvector.*", "openpyxl.*", "pypdfium2.*", "onnxruntime.*"]
+ignore_missing_imports = true
+
+# The app runs without a screen, so it uses the OpenCV build that needs no display libraries.
+[tool.uv]
+override-dependencies = ["opencv-python; sys_platform == 'never'"]

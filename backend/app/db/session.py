@@ -3,7 +3,7 @@ from collections.abc import Iterator
 from functools import lru_cache
 
 from sqlalchemy import Engine, create_engine, text
-from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.orm import Session
 
 from app.config import get_settings
 
@@ -14,9 +14,13 @@ def get_engine() -> Engine:
 
 
 def get_db() -> Iterator[Session]:
-    """One transaction per request. It is saved only if the request succeeds."""
-    with sessionmaker(get_engine(), expire_on_commit=False).begin() as db:
+    """One transaction per request. It is saved only if the request succeeds.
+
+    Code that starts a background job saves earlier, so the job can see its row.
+    """
+    with Session(get_engine(), expire_on_commit=False) as db:
         yield db
+        db.commit()
 
 
 def act_as(db: Session, user_id: uuid.UUID) -> None:

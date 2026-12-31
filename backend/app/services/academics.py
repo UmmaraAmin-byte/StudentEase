@@ -46,6 +46,12 @@ def save_semester(db: Session, semester: Semester, values: dict[str, Any]) -> Se
     return semester
 
 
+def file_folders(db: Session, user_id: uuid.UUID, semester_id: uuid.UUID) -> list[str]:
+    """Where the files of this semester's courses are stored."""
+    courses = select(Course.id).where(Course.semester_id == semester_id, Course.user_id == user_id)
+    return [f"{user_id}/{course_id}/" for course_id in db.scalars(courses)]
+
+
 def list_courses(
     db: Session, user_id: uuid.UUID, semester_id: uuid.UUID | None, limit: int, offset: int
 ) -> tuple[Sequence[Course], int]:

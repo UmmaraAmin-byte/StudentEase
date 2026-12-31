@@ -9,6 +9,12 @@ os.environ["DATABASE_URL"] = os.environ.get(
 os.environ["REDIS_URL"] = os.environ.get("TEST_REDIS_URL", "redis://127.0.0.1:6379/1")
 os.environ["JWT_SECRET"] = "test-secret-that-is-long-enough-123456"
 os.environ["COOKIE_SECURE"] = "true"
+os.environ["S3_ENDPOINT"] = os.environ.get("TEST_S3_ENDPOINT", "http://127.0.0.1:8333")
+os.environ.setdefault("S3_ACCESS_KEY", "local")
+os.environ.setdefault("S3_SECRET_KEY", "local-secret")
+os.environ["S3_BUCKET"] = "examready-test"
+os.environ["GEMINI_API_KEY"] = ""
+os.environ["CLAMAV_HOST"] = ""
 
 import pytest
 from alembic import command
@@ -19,6 +25,10 @@ from sqlalchemy import text
 from app.db.session import get_engine
 from app.main import app
 from app.platform.rate_limit import get_redis
+from app.workers.tasks import celery_app
+
+# Jobs run at once in the test process, through the same code as in a worker.
+celery_app.conf.task_always_eager = True
 
 PASSWORD = "correct horse battery"
 
@@ -71,6 +81,21 @@ class Student(TestClient):
         )
         assert r.status_code == 201, r.text
         return r.json()
+
+    def new_course(self) -> str:
+        return self.course(self.semester()["id"])["id"]
+
+    def upload(self, course_id: str, *files: tuple[str, bytes], **data: object) -> list[dict]:
+        r = self.post(
+            f"courses/{course_id}/uploads",
+            files=[("files", (name, content)) for name, content in files],
+            data=data,
+        )
+        assert r.status_code == 202, r.text
+        return r.json()
+
+    def upload_one(self, course_id: str, name: str, content: bytes, **data: object) -> dict:
+        return self.upload(course_id, (name, content), **data)[0]["files"][0]
 
 
 @pytest.fixture

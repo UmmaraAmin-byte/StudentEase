@@ -8,6 +8,9 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
+from app.config import get_settings
+from app.platform.security import read_access_token
+
 log = logging.getLogger("examready")
 
 
@@ -34,12 +37,26 @@ def _body(
     )
 
 
+def _refuse_early(request: Request) -> JSONResponse | None:
+    """Files are received before the login is checked, so strangers are stopped here first."""
+    if not request.headers.get("content-type", "").startswith("multipart/"):
+        return None
+    token = request.headers.get("authorization", "").removeprefix("Bearer ")
+    if read_access_token(token) is None:
+        return _body(request, 401, "login_required", "Please log in")
+    length = request.headers.get("content-length", "")
+    # The form around the files needs a little space too.
+    if not length.isdigit() or int(length) > get_settings().max_batch_bytes + 5_000_000:
+        return _body(request, 413, "too_large", "Send at most 500 MB at once")
+    return None
+
+
 def install(app: FastAPI) -> None:
     @app.middleware("http")
     async def add_request_id(request: Request, call_next):  # type: ignore[no-untyped-def]
         request.state.request_id = uuid.uuid4().hex
         try:
-            response = await call_next(request)
+            response = _refuse_early(request) or await call_next(request)
         except Exception:
             # The request body is not logged, because it can hold personal data.
             log.exception("Unhandled error, request_id=%s", request.state.request_id)

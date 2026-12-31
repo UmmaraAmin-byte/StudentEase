@@ -1,4 +1,5 @@
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -17,6 +18,27 @@ class Settings(BaseSettings):
     login_attempts_per_window: int = 10
     register_attempts_per_window: int = 20
     rate_window_seconds: int = 900
+
+    s3_endpoint: str
+    s3_bucket: str = "examready"
+    s3_access_key: str
+    s3_secret_key: SecretStr
+    file_link_minutes: int = 5
+    max_file_bytes: int = 50 * 1024 * 1024
+    max_batch_bytes: int = 500 * 1024 * 1024
+    max_batch_files: int = 500
+    max_zip_ratio: int = 100
+    # Seconds that one file may take to read. It covers a long scanned book.
+    extract_timeout: int = 1500
+    models_dir: Path = Path("models")
+    # Leave empty to turn virus scanning off, for example on a laptop.
+    clamav_host: str = ""
+
+    # Leave empty to turn off handwriting reading. Use a key from a paid project, because
+    # Google may use free-tier content to improve its products.
+    gemini_api_key: SecretStr = SecretStr("")
+    gemini_model: str = "gemini-3.8-flash"
+    handwriting_pages_per_day: int = 100
 
 
 @lru_cache

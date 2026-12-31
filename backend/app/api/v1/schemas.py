@@ -16,7 +16,7 @@ from pydantic import (
     model_validator,
 )
 
-from app.db.models import ExamFormat, Role
+from app.db.models import Category, ExamFormat, ReadMethod, Role, Status
 
 _ZONES = available_timezones()
 
@@ -151,3 +151,93 @@ class CourseOut(Output):
 class CoursePage(Output):
     items: list[CourseOut]
     total: int
+
+
+class ConsentsBody(Input):
+    handwriting_llm: bool
+    model_training: bool
+
+
+class ConsentsOut(ConsentsBody):
+    # False when this server has no LLM key, so the permission has no effect yet.
+    handwriting_available: bool
+
+
+class MaterialOut(Output):
+    id: uuid.UUID
+    name: str
+    folder: str
+    category: Category
+    kind: str | None
+    size: int
+    status: Status
+    error: str | None
+    page_count: int
+    duplicate_of: uuid.UUID | None
+    pages_to_review: int = 0
+    review_pages: list[int] = []
+
+
+class ArchiveOut(Output):
+    id: uuid.UUID
+    name: str
+    status: Status
+    error: str | None
+
+
+class MaterialPage(Output):
+    items: list[MaterialOut]
+    total: int
+    # ZIP files of the last day that are waiting or could not be unpacked.
+    archives: list[ArchiveOut]
+
+
+class MaterialPatch(Input):
+    category: Category
+
+
+class BatchOut(Output):
+    id: uuid.UUID
+    name: str
+    status: Status
+    error: str | None
+    files: list[MaterialOut]
+
+
+class PageOut(Output):
+    page_no: int
+    label: str
+    text: str
+    method: ReadMethod
+    confidence: float | None
+    unsure: list[str]
+    needs_review: bool
+    note: str | None
+    figures: int
+    has_image: bool
+    image_url: str | None = None
+
+
+class PagePatch(Input):
+    """Leave out `text` to confirm the page as it is."""
+
+    text: Annotated[str, Field(max_length=50_000)] | None = None
+
+
+class LinkOut(Output):
+    url: str
+
+
+class SearchHit(Output):
+    chunk_id: uuid.UUID
+    material_id: uuid.UUID
+    material_name: str
+    page_no: int
+    page_label: str
+    needs_review: bool
+    heading: str | None
+    text: str
+
+
+class SearchOut(Output):
+    items: list[SearchHit]

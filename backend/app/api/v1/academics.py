@@ -14,7 +14,7 @@ from app.api.v1.schemas import (
     SemesterPatch,
 )
 from app.db.models import Course, Semester
-from app.services import academics
+from app.services import academics, materials
 
 router = APIRouter(tags=["academics"])
 
@@ -42,7 +42,10 @@ def update_semester(
 
 @router.delete("/semesters/{semester_id}", status_code=204)
 def delete_semester(semester_id: uuid.UUID, user: CurrentUser, db: Db) -> None:
-    db.delete(academics.get_semester(db, user.id, semester_id))
+    semester = academics.get_semester(db, user.id, semester_id)
+    folders = academics.file_folders(db, user.id, semester.id)
+    db.delete(semester)
+    materials.clean_files(db, user.id, folders)
 
 
 @router.get("/courses")
@@ -76,3 +79,4 @@ def update_course(course_id: uuid.UUID, body: CoursePatch, user: CurrentUser, db
 @router.delete("/courses/{course_id}", status_code=204)
 def delete_course(course_id: uuid.UUID, user: CurrentUser, db: Db) -> None:
     db.delete(academics.get_course(db, user.id, course_id))
+    materials.clean_files(db, user.id, [f"{user.id}/{course_id}/"])

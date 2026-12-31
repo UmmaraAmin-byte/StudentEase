@@ -3,8 +3,10 @@ import uuid
 from datetime import date, datetime
 from decimal import Decimal
 
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     CheckConstraint,
+    Computed,
     DateTime,
     Enum,
     ForeignKey,
@@ -13,9 +15,11 @@ from sqlalchemy import (
     MetaData,
     Numeric,
     String,
+    Text,
     UniqueConstraint,
     func,
 )
+from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -43,6 +47,38 @@ class ExamFormat(enum.StrEnum):
     mixed = "mixed"
     practical = "practical"
     oral = "oral"
+
+
+class Category(enum.StrEnum):
+    lecture = "lecture"
+    textbook = "textbook"
+    handwritten = "handwritten"
+    assignment = "assignment"
+    lab_manual = "lab_manual"
+    past_paper = "past_paper"
+    syllabus = "syllabus"
+    other = "other"
+
+
+class Status(enum.StrEnum):
+    queued = "queued"
+    processing = "processing"
+    ready = "ready"
+    failed = "failed"  # worth trying again
+    rejected = "rejected"  # the file itself is not acceptable
+    duplicate = "duplicate"
+
+
+class ReadMethod(enum.StrEnum):
+    text = "text"
+    ocr = "ocr"
+    handwriting = "handwriting"
+    corrected = "corrected"
+
+
+class Purpose(enum.StrEnum):
+    handwriting_llm = "handwriting_llm"
+    model_training = "model_training"
 
 
 def _text_enum(cls: type[enum.StrEnum], name: str) -> Enum:
@@ -107,6 +143,7 @@ class Course(Record, Base):
         ForeignKeyConstraint(
             ["semester_id", "user_id"], ["semesters.id", "semesters.user_id"], ondelete="CASCADE"
         ),
+        UniqueConstraint("id", "user_id"),
         CheckConstraint("target_grade BETWEEN 1 AND 100", name="target_grade_range"),
         Index("ix_courses_user_exam", "user_id", "exam_at"),
         Index("ix_courses_semester_id", "semester_id"),
@@ -120,3 +157,141 @@ class Course(Record, Base):
     exam_format: Mapped[ExamFormat | None] = mapped_column(_text_enum(ExamFormat, "exam_format"))
     # A percentage. The planner divides it by 100.
     target_grade: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
+
+
+class Consent(Record, Base):
+    """One row per permission given. Withdrawing fills in the end date, so history is kept."""
+
+    __tablename__ = "consents"
+    __table_args__ = (
+        Index(
+            "uq_consents_active",
+            "user_id",
+            "purpose",
+            unique=True,
+            postgresql_where="withdrawn_at IS NULL",
+        ),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    purpose: Mapped[Purpose] = mapped_column(_text_enum(Purpose, "purpose"))
+    withdrawn_at: Mapped[datetime | None]
+
+
+class UploadBatch(Record, Base):
+    """The files sent in one upload. A ZIP keeps its key here until it is unpacked."""
+
+    __tablename__ = "upload_batches"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["course_id", "user_id"], ["courses.id", "courses.user_id"], ondelete="CASCADE"
+        ),
+        UniqueConstraint("id", "user_id"),
+        Index("ix_upload_batches_course_id", "course_id"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    course_id: Mapped[uuid.UUID]
+    name: Mapped[str] = mapped_column(String(255))
+    category: Mapped[Category | None] = mapped_column(_text_enum(Category, "category"))
+    zip_key: Mapped[str | None] = mapped_column(String(300))
+    status: Mapped[Status] = mapped_column(_text_enum(Status, "status"))
+    error: Mapped[str | None] = mapped_column(String(300))
+
+
+class Material(Record, Base):
+    __tablename__ = "course_materials"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["course_id", "user_id"], ["courses.id", "courses.user_id"], ondelete="CASCADE"
+        ),
+        UniqueConstraint("id", "user_id"),
+        Index("ix_course_materials_course_sha", "course_id", "sha256"),
+        Index("ix_course_materials_batch_id", "batch_id"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    course_id: Mapped[uuid.UUID]
+    batch_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("upload_batches.id", ondelete="SET NULL")
+    )
+    name: Mapped[str] = mapped_column(String(255))
+    folder: Mapped[str] = mapped_column(String(500), default="")
+    category: Mapped[Category] = mapped_column(_text_enum(Category, "category"))
+    kind: Mapped[str | None] = mapped_column(String(10))
+    size: Mapped[int]
+    sha256: Mapped[str | None] = mapped_column(String(64))
+    # Changes when the file is replaced, so a job for the old file cannot save its result.
+    version: Mapped[uuid.UUID] = mapped_column(default=uuid.uuid4)
+    status: Mapped[Status] = mapped_column(_text_enum(Status, "status"))
+    status_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    error: Mapped[str | None] = mapped_column(String(300))
+    duplicate_of: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("course_materials.id", ondelete="SET NULL")
+    )
+    page_count: Mapped[int] = mapped_column(default=0)
+
+    @property
+    def prefix(self) -> str:
+        return f"{self.user_id}/{self.course_id}/{self.id}/{self.version}/"
+
+
+class Page(Record, Base):
+    __tablename__ = "document_pages"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["material_id", "user_id"],
+            ["course_materials.id", "course_materials.user_id"],
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("id", "user_id"),
+        UniqueConstraint("material_id", "page_no"),
+        CheckConstraint("confidence BETWEEN 0 AND 1", name="confidence_range"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    material_id: Mapped[uuid.UUID]
+    page_no: Mapped[int]
+    label: Mapped[str] = mapped_column(String(120))
+    text: Mapped[str] = mapped_column(Text)
+    method: Mapped[ReadMethod] = mapped_column(_text_enum(ReadMethod, "method"))
+    confidence: Mapped[float | None]
+    # Parts the reader was unsure about, shown to the student for checking.
+    unsure: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    needs_review: Mapped[bool] = mapped_column(default=False)
+    note: Mapped[str | None] = mapped_column(String(300))
+    heading_before: Mapped[str | None] = mapped_column(String(300))
+    figures: Mapped[int] = mapped_column(default=0)
+    has_image: Mapped[bool] = mapped_column(default=False)
+
+
+class Chunk(Record, Base):
+    """A searchable passage. It belongs to exactly one page, so its citation is exact."""
+
+    __tablename__ = "document_chunks"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["page_id", "user_id"],
+            ["document_pages.id", "document_pages.user_id"],
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["course_id", "user_id"], ["courses.id", "courses.user_id"], ondelete="CASCADE"
+        ),
+        Index("ix_document_chunks_course_id", "course_id"),
+        Index("ix_document_chunks_page_id", "page_id"),
+        Index("ix_document_chunks_words", "words", postgresql_using="gin"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    course_id: Mapped[uuid.UUID]
+    page_id: Mapped[uuid.UUID]
+    position: Mapped[int]
+    heading: Mapped[str | None] = mapped_column(String(300))
+    text: Mapped[str] = mapped_column(Text)
+    embedding: Mapped[list[float]] = mapped_column(Vector(384))
+    embedding_model: Mapped[str] = mapped_column(String(80))
+    words: Mapped[str] = mapped_column(
+        TSVECTOR,
+        Computed("to_tsvector('english', coalesce(heading, '') || ' ' || text)", persisted=True),
+    )
