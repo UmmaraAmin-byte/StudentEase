@@ -1,3 +1,4 @@
+import enum
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
@@ -16,7 +17,7 @@ from pydantic import (
     model_validator,
 )
 
-from app.db.models import Category, ExamFormat, ReadMethod, Role, Status
+from app.db.models import Category, ExamFormat, LinkStatus, ReadMethod, Role, Status
 
 _ZONES = available_timezones()
 
@@ -156,11 +157,12 @@ class CoursePage(Output):
 class ConsentsBody(Input):
     handwriting_llm: bool
     model_training: bool
+    course_llm: bool
 
 
 class ConsentsOut(ConsentsBody):
-    # False when this server has no LLM key, so the permission has no effect yet.
-    handwriting_available: bool
+    # False when this server has no LLM key, so these permissions have no effect yet.
+    ai_available: bool
 
 
 class MaterialOut(Output):
@@ -241,3 +243,81 @@ class SearchHit(Output):
 
 class SearchOut(Output):
     items: list[SearchHit]
+
+
+class PassageRef(Output):
+    material_id: uuid.UUID
+    material_name: str
+    page_no: int
+    page_label: str
+    quote: str
+
+
+class SourceOut(PassageRef):
+    concept: str
+
+
+class ConflictOut(Output):
+    id: uuid.UUID
+    explanation: str
+    first: PassageRef
+    second: PassageRef
+
+
+class Coverage(enum.StrEnum):
+    covered = "covered"
+    thin = "thin"
+    missing = "missing"
+    in_parts = "in_parts"
+
+
+class TopicOut(Output):
+    id: uuid.UUID
+    name: str
+    parent_id: uuid.UUID | None
+    in_syllabus: bool
+    exam_weight: float | None
+    edited: bool
+    coverage: Coverage
+    sources: list[SourceOut]
+    conflicts: list[ConflictOut]
+
+
+class LinkRow(Output):
+    id: uuid.UUID
+    from_topic: uuid.UUID
+    to_topic: uuid.UUID
+    status: LinkStatus
+    reason: str
+
+
+class MapStatus(Output):
+    status: Status | None
+    error: str | None
+    built_at: datetime | None
+
+
+class MapOut(MapStatus):
+    from_syllabus: bool
+    # True when documents were added or corrected after the last build.
+    outdated: bool
+    topics: list[TopicOut]
+    links: list[LinkRow]
+
+
+TopicName = Annotated[str, Field(min_length=2, max_length=200)]
+Weight = Annotated[float, Field(ge=0, le=100)]
+
+
+class TopicIn(Input):
+    name: TopicName
+    exam_weight: Weight | None = None
+
+
+class TopicPatch(Input):
+    name: TopicName | None = None
+    exam_weight: Weight | None = None
+
+
+class LinkPatch(Input):
+    agrees: bool

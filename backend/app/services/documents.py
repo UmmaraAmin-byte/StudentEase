@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from sqlalchemy import Text, cast, delete, func, select
 from sqlalchemy.orm import Session
 
-from app.db.models import Chunk, Material, Page, ReadMethod
+from app.db.models import Category, Chunk, Material, Page, ReadMethod
 from app.errors import NotFound
 from app.ingestion import embeddings
 from app.ingestion.chunking import split_page
@@ -81,41 +81,54 @@ class Hit:
     material: Material
 
 
-def search(
-    db: Session, user_id: uuid.UUID, course_id: uuid.UUID, question: str, limit: int
-) -> list[Hit]:
-    """Combine search by meaning with search by words.
+def rank(
+    db: Session, user_id: uuid.UUID, course_id: uuid.UUID, question: str, no_syllabus: bool = False
+) -> list[uuid.UUID]:
+    """Passage IDs, best first. Combines search by meaning with search by words.
 
     Every passage of the course is compared, which is exact. An approximate index is only
     worth its lost results when one course has hundreds of thousands of passages.
     """
-    mine = (Chunk.user_id == user_id, Chunk.course_id == course_id)
+    found = select(Chunk.id).where(Chunk.user_id == user_id, Chunk.course_id == course_id)
+    if no_syllabus:
+        found = (
+            found.join(Page, Page.id == Chunk.page_id)
+            .join(Material, Material.id == Page.material_id)
+            .where(Material.category != Category.syllabus)
+        )
     vector = embeddings.embed_question(question)
-    by_meaning = db.scalars(
-        select(Chunk.id).where(*mine).order_by(Chunk.embedding.cosine_distance(vector)).limit(30)
-    ).all()
+    by_meaning = db.scalars(found.order_by(Chunk.embedding.cosine_distance(vector)).limit(30)).all()
     # Any of the words may match, and more matches rank higher.
     query = func.to_tsquery(
         "english",
         func.replace(cast(func.plainto_tsquery("english", question), Text), "&", "|"),
     )
     by_words = db.scalars(
-        select(Chunk.id)
-        .where(*mine, Chunk.words.op("@@")(query))
+        found.where(Chunk.words.op("@@")(query))
         .order_by(func.ts_rank_cd(Chunk.words, query).desc())
         .limit(30)
     ).all()
     # Reciprocal rank fusion: a passage high in both lists comes first.
     scores: dict[uuid.UUID, float] = {}
     for ranking in (by_meaning, by_words):
-        for rank, chunk_id in enumerate(ranking):
-            scores[chunk_id] = scores.get(chunk_id, 0) + 1 / (60 + rank)
-    best = sorted(scores, key=lambda c: scores[c], reverse=True)[:limit]
+        for place, chunk_id in enumerate(ranking):
+            scores[chunk_id] = scores.get(chunk_id, 0) + 1 / (60 + place)
+    return sorted(scores, key=lambda c: scores[c], reverse=True)
+
+
+def load(db: Session, user_id: uuid.UUID, chunk_ids: Sequence[uuid.UUID]) -> list[Hit]:
+    """Passages with their page and document, in the given order."""
     rows = db.execute(
         select(Chunk, Page, Material)
         .join(Page, Page.id == Chunk.page_id)
         .join(Material, Material.id == Page.material_id)
-        .where(*mine, Chunk.id.in_(best))
+        .where(Chunk.user_id == user_id, Chunk.id.in_(chunk_ids))
     )
     hits = {chunk.id: Hit(chunk, page, material) for chunk, page, material in rows}
-    return [hits[c] for c in best if c in hits]
+    return [hits[c] for c in chunk_ids if c in hits]
+
+
+def search(
+    db: Session, user_id: uuid.UUID, course_id: uuid.UUID, question: str, limit: int
+) -> list[Hit]:
+    return load(db, user_id, rank(db, user_id, course_id, question)[:limit])

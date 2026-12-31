@@ -8,7 +8,19 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError, ProgrammingError
 from sqlalchemy.orm import Session
 
-from app.db.models import Chunk, Course, Material, Page, Semester, UploadBatch
+from app.db.models import (
+    Chunk,
+    Course,
+    CourseMap,
+    Material,
+    Page,
+    Semester,
+    Topic,
+    TopicConflict,
+    TopicRelationship,
+    TopicSource,
+    UploadBatch,
+)
 from app.db.session import act_as, get_engine
 from app.main import app
 from tests.conftest import Student
@@ -40,9 +52,40 @@ def pair(new_student):  # type: ignore[no-untyped-def]
     semester = owner.semester()
     course = owner.course(semester["id"])
     owner.batch = owner.upload(course["id"], ("notes.txt", b"Private notes about testing."))[0]
+    owner.map = add_map(uuid.UUID(owner.get("me").json()["id"]), uuid.UUID(course["id"]))
     return owner, stranger, semester, course
 
 
+def add_map(user_id: uuid.UUID, course_id: uuid.UUID) -> dict[str, uuid.UUID]:
+    """One row in every table of the topic map."""
+    with Session(get_engine()) as db:
+        act_as(db, user_id)
+        chunk = db.scalars(select(Chunk.id)).one()
+        base = {"user_id": user_id, "course_id": course_id}
+        db.add(CourseMap(**base, status="ready"))
+        topics = [
+            Topic(**base, name=n, found_as=n, position=i, in_syllabus=True)
+            for i, n in enumerate("AB")
+        ]
+        db.add_all(topics)
+        db.flush()
+        a, b = (t.id for t in topics)
+        link = TopicRelationship(
+            user_id=user_id, from_topic=a, to_topic=b, status="inferred", reason="r"
+        )
+        quotes = {"quote_a": "x", "quote_b": "y", "explanation": "z"}
+        conflict = TopicConflict(
+            user_id=user_id, topic_id=a, chunk_a=chunk, chunk_b=chunk, **quotes
+        )
+        source = TopicSource(user_id=user_id, topic_id=a, chunk_id=chunk, concept="c", quote="q")
+        db.add_all([link, conflict, source])
+        db.flush()
+        ids = {"topic_id": a, "link_id": link.id, "conflict_id": conflict.id}
+        db.commit()
+        return ids
+
+
+MAP_TABLES = (CourseMap, TopicSource, TopicRelationship, TopicConflict)
 FILE = object()  # send a file instead of JSON
 
 # Every endpoint with an ID in its path must be listed here, or the test below fails.
@@ -64,6 +107,13 @@ CHANGES = {
     ("POST", "/api/v1/materials/{material_id}/link"): None,
     ("GET", "/api/v1/materials/{material_id}/pages/{number}"): None,
     ("PATCH", "/api/v1/materials/{material_id}/pages/{number}"): {"text": "Taken"},
+    ("POST", "/api/v1/courses/{course_id}/map/build"): None,
+    ("GET", "/api/v1/courses/{course_id}/map"): None,
+    ("POST", "/api/v1/courses/{course_id}/topics"): {"name": "Taken"},
+    ("PATCH", "/api/v1/topics/{topic_id}"): {"name": "Taken"},
+    ("DELETE", "/api/v1/topics/{topic_id}"): None,
+    ("PATCH", "/api/v1/topic-relationships/{link_id}"): {"agrees": False},
+    ("DELETE", "/api/v1/topic-conflicts/{conflict_id}"): None,
 }
 
 
@@ -81,8 +131,11 @@ def test_a_stranger_gets_not_found(pair, operation) -> None:  # type: ignore[no-
         batch_id=owner.batch["id"],
         material_id=owner.batch["files"][0]["id"],
         number=1,
+        **owner.map,
     )
     before = owner.get(f"courses/{course['id']}/materials").json()
+    map_before = owner.get(f"courses/{course['id']}/map").json()
+    assert len(map_before["topics"]) == 2 and map_before["links"]
     assert before["items"][0]["status"] == "ready"
     body = CHANGES[operation]
     field = "file" if method == "PUT" else "files"
@@ -90,6 +143,7 @@ def test_a_stranger_gets_not_found(pair, operation) -> None:  # type: ignore[no-
     r = stranger.request(method, f"https://testserver{path}", params={"q": "testing"}, **sent)
     assert r.status_code == 404
     assert owner.get(f"courses/{course['id']}/materials").json() == before
+    assert owner.get(f"courses/{course['id']}/map").json() == map_before
     assert owner.get("semesters").json()["items"] == [semester]
     assert owner.get(f"courses/{course['id']}").json() == course
 
@@ -119,7 +173,7 @@ def test_the_database_hides_rows_even_without_a_filter(pair) -> None:  # type: i
         with Session(get_engine()) as db:
             act_as(db, uuid.UUID(who.get("me").json()["id"]))
             assert len(db.scalars(select(Course)).all()) == expected
-            for table in (Semester, UploadBatch, Material, Page, Chunk):
+            for table in (Semester, UploadBatch, Material, Page, Chunk, *MAP_TABLES):
                 assert len(db.scalars(select(table)).all()) == expected
 
 

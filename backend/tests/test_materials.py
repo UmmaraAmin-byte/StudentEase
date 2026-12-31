@@ -312,7 +312,7 @@ def test_search_by_meaning_by_words_and_inside_one_course(student: Student, cour
 
 
 def allow(student: Student, yes: bool = True) -> None:
-    body = {"handwriting_llm": yes, "model_training": False}
+    body = {"handwriting_llm": yes, "model_training": False, "course_llm": False}
     saved = student.put("me/consents", json=body).json()
     assert saved["handwriting_llm"] is yes and saved["model_training"] is False
 
@@ -339,7 +339,12 @@ def gemini(monkeypatch: pytest.MonkeyPatch) -> list[httpx.Request]:
 
 
 def test_consents_are_off_until_given_and_can_be_withdrawn(student: Student) -> None:
-    off = {"handwriting_llm": False, "model_training": False, "handwriting_available": False}
+    off = {
+        "handwriting_llm": False,
+        "model_training": False,
+        "course_llm": False,
+        "ai_available": False,
+    }
     assert student.get("me/consents").json() == off
     allow(student)
     allow(student)

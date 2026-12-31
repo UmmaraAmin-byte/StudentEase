@@ -79,6 +79,14 @@ class ReadMethod(enum.StrEnum):
 class Purpose(enum.StrEnum):
     handwriting_llm = "handwriting_llm"
     model_training = "model_training"
+    # Passages of the student's documents, for the topic map and later AI features.
+    course_llm = "course_llm"
+
+
+class LinkStatus(enum.StrEnum):
+    inferred = "inferred"  # proposed by the LLM
+    confirmed = "confirmed"  # written in the syllabus, or agreed by the student
+    rejected = "rejected"
 
 
 def _text_enum(cls: type[enum.StrEnum], name: str) -> Enum:
@@ -278,6 +286,7 @@ class Chunk(Record, Base):
         ForeignKeyConstraint(
             ["course_id", "user_id"], ["courses.id", "courses.user_id"], ondelete="CASCADE"
         ),
+        UniqueConstraint("id", "user_id"),
         Index("ix_document_chunks_course_id", "course_id"),
         Index("ix_document_chunks_page_id", "page_id"),
         Index("ix_document_chunks_words", "words", postgresql_using="gin"),
@@ -295,3 +304,118 @@ class Chunk(Record, Base):
         TSVECTOR,
         Computed("to_tsvector('english', coalesce(heading, '') || ' ' || text)", persisted=True),
     )
+
+
+def _owned(column: str, table: str) -> ForeignKeyConstraint:
+    """A link to a parent row that must belong to the same student."""
+    return ForeignKeyConstraint(
+        [column, "user_id"], [f"{table}.id", f"{table}.user_id"], ondelete="CASCADE"
+    )
+
+
+class CourseMap(Record, Base):
+    """The state of the topic map of one course."""
+
+    __tablename__ = "course_maps"
+    __table_args__ = (_owned("course_id", "courses"), UniqueConstraint("course_id"))
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    course_id: Mapped[uuid.UUID]
+    status: Mapped[Status] = mapped_column(_text_enum(Status, "status"))
+    status_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    error: Mapped[str | None] = mapped_column(String(300))
+    built_at: Mapped[datetime | None]
+    from_syllabus: Mapped[bool] = mapped_column(default=False)
+
+
+class Topic(Record, Base):
+    __tablename__ = "topics"
+    __table_args__ = (
+        _owned("course_id", "courses"),
+        UniqueConstraint("id", "user_id"),
+        Index("ix_topics_course_id", "course_id"),
+        CheckConstraint("exam_weight BETWEEN 0 AND 100", name="weight_range"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    course_id: Mapped[uuid.UUID]
+    parent_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("topics.id", ondelete="SET NULL")
+    )
+    name: Mapped[str] = mapped_column(String(200))
+    # The first name in simple form. A new build uses it to recognise a renamed topic.
+    found_as: Mapped[str] = mapped_column(String(200))
+    position: Mapped[int]
+    in_syllabus: Mapped[bool]
+    exam_weight: Mapped[float | None]
+    # Where the topic is named.
+    chunk_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("document_chunks.id", ondelete="SET NULL")
+    )
+    # The student's own changes are kept when the map is built again.
+    edited: Mapped[bool] = mapped_column(default=False)
+    removed: Mapped[bool] = mapped_column(default=False)
+
+
+class TopicSource(Record, Base):
+    """A passage that explains a topic, with the words that show it."""
+
+    __tablename__ = "topic_sources"
+    __table_args__ = (
+        _owned("topic_id", "topics"),
+        _owned("chunk_id", "document_chunks"),
+        UniqueConstraint("topic_id", "chunk_id"),
+        Index("ix_topic_sources_chunk_id", "chunk_id"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    topic_id: Mapped[uuid.UUID]
+    chunk_id: Mapped[uuid.UUID]
+    concept: Mapped[str] = mapped_column(String(200))
+    quote: Mapped[str] = mapped_column(String(600))
+
+
+class TopicRelationship(Record, Base):
+    """`from_topic` should be learned before `to_topic`."""
+
+    __tablename__ = "topic_relationships"
+    __table_args__ = (
+        _owned("from_topic", "topics"),
+        _owned("to_topic", "topics"),
+        UniqueConstraint("from_topic", "to_topic"),
+        Index("ix_topic_relationships_to_topic", "to_topic"),
+        CheckConstraint("from_topic <> to_topic", name="two_topics"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    from_topic: Mapped[uuid.UUID]
+    to_topic: Mapped[uuid.UUID]
+    status: Mapped[LinkStatus] = mapped_column(_text_enum(LinkStatus, "status"))
+    reason: Mapped[str] = mapped_column(String(300))
+    chunk_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("document_chunks.id", ondelete="SET NULL")
+    )
+    decided: Mapped[bool] = mapped_column(default=False)
+
+
+class TopicConflict(Record, Base):
+    """Two passages that seem to disagree. A suggestion for the student to check."""
+
+    __tablename__ = "topic_conflicts"
+    __table_args__ = (
+        _owned("topic_id", "topics"),
+        _owned("chunk_a", "document_chunks"),
+        _owned("chunk_b", "document_chunks"),
+        Index("ix_topic_conflicts_topic_id", "topic_id"),
+        Index("ix_topic_conflicts_chunk_a", "chunk_a"),
+        Index("ix_topic_conflicts_chunk_b", "chunk_b"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    topic_id: Mapped[uuid.UUID]
+    chunk_a: Mapped[uuid.UUID]
+    chunk_b: Mapped[uuid.UUID]
+    quote_a: Mapped[str] = mapped_column(String(600))
+    quote_b: Mapped[str] = mapped_column(String(600))
+    explanation: Mapped[str] = mapped_column(String(500))
+    dismissed: Mapped[bool] = mapped_column(default=False)

@@ -290,7 +290,8 @@ def _consents_out(db: Db, user: CurrentUser) -> ConsentsOut:
     return ConsentsOut(
         handwriting_llm=Purpose.handwriting_llm in given,
         model_training=Purpose.model_training in given,
-        handwriting_available=llm.is_configured(),
+        course_llm=Purpose.course_llm in given,
+        ai_available=llm.is_configured(),
     )
 
 

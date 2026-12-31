@@ -34,7 +34,7 @@ from app.ingestion.filetypes import BadFile
 from app.ingestion.pages import Block, ExtractedPage, Extraction, page_text, parse_text
 from app.platform import llm, storage
 from app.platform.rate_limit import get_redis
-from app.services import consents, documents, materials
+from app.services import consents, documents, materials, topic_builder, topics
 
 log = logging.getLogger("examready")
 QUEUE_ERRORS = (QueueError, redis.RedisError)
@@ -307,6 +307,43 @@ def _within_daily_pages(user_id: str) -> bool:
         pipe.incr(key)
         used = pipe.execute()[1]
     return used <= get_settings().handwriting_pages_per_day
+
+
+@celery_app.task(bind=True, max_retries=2)
+def build_map(self, user_id: str, course_id: str) -> None:  # type: ignore[no-untyped-def]
+    owner, course = uuid.UUID(user_id), uuid.UUID(course_id)
+
+    def finish(status: Status, error: str | None = None) -> None:
+        with _own_session(user_id) as db:
+            row = topics.find_map(db, owner, course)
+            if row:
+                topics.set_status(row, status, error)
+                db.commit()
+
+    try:
+        finish(Status.processing)
+        with _own_session(user_id) as db:
+            draft = topic_builder.build(db, owner, course)
+        with _own_session(user_id) as db:
+            row = topics.find_map(db, owner, course)
+            if row is None:  # the course was deleted
+                return
+            topics.save(db, row, draft)
+            db.commit()
+    except topic_builder.NothingToRead:
+        finish(Status.failed, "No topics were found. Upload a syllabus, or add topics yourself.")
+    except llm.DailyLimitReached:
+        finish(Status.failed, "Today's AI limit is used up. Try again tomorrow.")
+    except llm.LlmUnavailable as error:
+        log.warning("The topic map was not built: %s", error)
+        finish(Status.failed, "The AI service is busy or its free limit is used up. Try later.")
+    except TEMPORARY as error:
+        if self.request.retries < self.max_retries:
+            raise self.retry(exc=error, countdown=30) from error
+        finish(Status.failed, "The map could not be built. Try again.")
+    except Exception:
+        log.exception("The topic map was not built, course=%s", course_id)
+        finish(Status.failed, "The map could not be built. Try again.")
 
 
 @celery_app.task(bind=True, max_retries=5)

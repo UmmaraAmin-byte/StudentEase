@@ -37,8 +37,12 @@ class Settings(BaseSettings):
     # Leave empty to turn off handwriting reading. With a free key, Google may use what is sent
     # and people there may read it. The student is told this before they allow it.
     gemini_api_key: SecretStr = SecretStr("")
+    # The browser tests put a stand-in here, so they need no key.
+    gemini_url: str = "https://generativelanguage.googleapis.com/v1beta"
     gemini_model: str = "gemini-3.5-flash-lite"
     handwriting_pages_per_day: int = 100
+    # Other requests to the LLM by one student. A free key allows about 500 for the whole server.
+    llm_requests_per_day: int = 100
 
 
 @lru_cache
