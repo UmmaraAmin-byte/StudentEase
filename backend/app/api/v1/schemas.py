@@ -17,7 +17,22 @@ from pydantic import (
     model_validator,
 )
 
-from app.db.models import Category, ExamFormat, LinkStatus, ReadMethod, Role, Status
+from app.db.models import (
+    Category,
+    Confidence,
+    Depth,
+    ExamFormat,
+    Level,
+    LinkStatus,
+    MarkedBy,
+    Mode,
+    QuestionType,
+    ReadMethod,
+    Role,
+    Speaker,
+    Stage,
+    Status,
+)
 
 _ZONES = available_timezones()
 
@@ -321,3 +336,161 @@ class TopicPatch(Input):
 
 class LinkPatch(Input):
     agrees: bool
+
+
+class ConversationIn(Input):
+    topic_id: uuid.UUID | None = None
+    depth: Depth = Depth.standard
+
+
+class ConversationPatch(Input):
+    depth: Depth
+
+
+class ConversationOut(Output):
+    id: uuid.UUID
+    title: str
+    depth: Depth
+    topic_id: uuid.UUID | None
+    created_at: datetime
+
+
+class MessageIn(Input):
+    text: Annotated[str, _name(2000)]
+
+
+class ParagraphOut(Output):
+    text: str
+    # Empty if the document was deleted or changed later.
+    sources: list[PassageRef]
+
+
+class MessageOut(Output):
+    id: uuid.UUID
+    speaker: Speaker
+    # For an answer: only what the student's documents support. Empty if they do not answer it.
+    paragraphs: list[ParagraphOut]
+    general: str | None
+
+
+KEYED = {QuestionType.mcq, QuestionType.true_false, QuestionType.blank}
+
+
+class AssessmentIn(Input):
+    """A quiz adapts if `level` is left out. An exam then mixes the levels."""
+
+    mode: Mode
+    # Leave out for all topics that have material.
+    topic_ids: Annotated[list[uuid.UUID], Field(max_length=80)] = []
+    types: Annotated[list[QuestionType], Field(min_length=1, max_length=7)] = [QuestionType.mcq]
+    level: Level | None = None
+    question_count: Annotated[int, Field(ge=3, le=20)] = 10
+    minutes: Annotated[int, Field(ge=5, le=240)] | None = None
+
+    @model_validator(mode="after")
+    def _fits_mode(self):  # type: ignore[no-untyped-def]
+        if self.mode == Mode.mock and self.minutes is None:
+            raise ValueError("Choose how long the exam takes")
+        if self.mode != Mode.mock and self.minutes is not None:
+            raise ValueError("Only an exam has a time limit")
+        if self.mode == Mode.quiz and not set(self.types) <= KEYED:
+            raise ValueError("Written answers are marked at the end, so they need an exam")
+        return self
+
+
+class AssessmentOut(Output):
+    id: uuid.UUID
+    mode: Mode
+    stage: Stage
+    note: str | None
+    level: Level | None
+    types: list[QuestionType]
+    question_count: int
+    minutes: int | None
+    created_at: datetime
+    started_at: datetime | None
+    submitted_at: datetime | None
+    answered: int = 0
+    # Only after the test is finished.
+    marks: float | None = None
+    max_marks: float | None = None
+
+
+class QuestionOut(Output):
+    item_id: uuid.UUID
+    position: int
+    topic: str
+    type: QuestionType
+    level: Level
+    body: str
+    options: list[str]
+    max_marks: int
+    answer: str | None
+
+
+class AssessmentDetail(AssessmentOut):
+    seconds_left: int | None = None
+    # The questions of a running diagnostic test or exam. A quiz gives them one by one.
+    questions: list[QuestionOut] = []
+
+
+class PointOut(Output):
+    point: str
+    marks: float
+    evidence: str
+
+
+class ReviewOut(Output):
+    reason: str
+    old_marks: float
+    new_marks: float
+
+
+class MarkedOut(QuestionOut):
+    answer_id: uuid.UUID
+    marks: float
+    marked_by: MarkedBy
+    confidence: Confidence | None
+    feedback: str | None
+    misconception: str | None
+    points: list[PointOut]
+    correct_answer: str | None
+    explanation: str
+    source: PassageRef | None
+    review: ReviewOut | None
+
+
+class NextOut(Output):
+    # Empty when the quiz is over.
+    question: QuestionOut | None
+
+
+class AnswerIn(Input):
+    text: Annotated[str, Field(max_length=20_000)]
+    response_ms: Annotated[int, Field(ge=0, le=86_400_000)]
+
+
+class SavedOut(Output):
+    # Only in a quiz, where each answer is marked at once.
+    marked: MarkedOut | None
+    finished: bool
+
+
+class TopicResult(Output):
+    topic_id: uuid.UUID
+    name: str
+    questions: int
+    marks: float
+    max_marks: float
+
+
+class ResultOut(Output):
+    assessment: AssessmentOut
+    # True if any mark was estimated by AI.
+    estimated: bool
+    topics: list[TopicResult]
+    questions: list[MarkedOut]
+
+
+class ReviewIn(Input):
+    reason: Annotated[str, _name(1000)]

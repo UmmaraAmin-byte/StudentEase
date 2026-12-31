@@ -4,7 +4,6 @@ The LLM proposes. This code keeps only what it can check: every quote must reall
 passage it names, and the learning order can have no circles.
 """
 
-import re
 import uuid
 from collections import Counter
 from dataclasses import dataclass, field
@@ -16,6 +15,7 @@ from sqlalchemy.orm import Session
 from app.db.models import Category, Chunk, Material, Page, Topic
 from app.platform import llm
 from app.services import documents
+from app.services.passages import Passage, key, plain, show
 
 MAX_TOPICS = 80
 SYLLABUS_CHARS = 40_000  # in one request
@@ -145,42 +145,6 @@ class NothingToRead(Exception):
     pass
 
 
-@dataclass
-class Passage:
-    id: uuid.UUID
-    heading: str | None
-    text: str
-    material_id: uuid.UUID
-    material: str
-
-    @property
-    def words(self) -> str:
-        return key(f"{self.heading or ''} {self.text}")
-
-    def says(self, quote: str) -> bool:
-        return len(key(quote)) >= 3 and f" {key(quote)} " in f" {self.words} "
-
-    def says_number(self, number: float) -> bool:
-        return re.search(rf"(?<![\d.]){number:g}(?![\d.]*\d)", self.text) is not None
-
-
-def key(text: str) -> str:
-    """Letters and digits only, so line breaks, case and punctuation do not matter."""
-    return " ".join(re.findall(r"\w+", text.lower()))
-
-
-def _show(passages: dict[int, Passage]) -> str:
-    return "\n\n".join(
-        # Angle brackets in the text could end the passage early.
-        f'<passage id="{n}">\n{_plain(p.heading or "")}\n{_plain(p.text)}\n</passage>'
-        for n, p in passages.items()
-    )
-
-
-def _plain(text: str) -> str:
-    return text.replace("<", "‹").replace(">", "›")
-
-
 # --- Building --------------------------------------------------------------------------
 
 
@@ -263,7 +227,7 @@ def _find_topics(
     user_id: uuid.UUID, instruction: str, passages: list[Passage], draft: Draft
 ) -> None:
     shown = dict(enumerate(passages, 1))
-    answer = llm.ask(user_id, instruction, _show(shown), TopicList)
+    answer = llm.ask(user_id, instruction, show(shown), TopicList)
     for item in answer.topics:
         name = " ".join(item.name.split())[:200]
         passage = shown.get(item.passage)
@@ -298,9 +262,9 @@ def _find_sources(db: Session, user_id: uuid.UUID, course_id: uuid.UUID, draft: 
             continue
         shown = dict(enumerate(chosen.values(), 1))
         names = "\n".join(
-            f'<topic id="{n}">{_plain(draft.topics[k].name)}</topic>' for n, k in group.items()
+            f'<topic id="{n}">{plain(draft.topics[k].name)}</topic>' for n, k in group.items()
         )
-        answer = llm.ask(user_id, _SOURCES, f"{names}\n\n{_show(shown)}", SourceList)
+        answer = llm.ask(user_id, _SOURCES, f"{names}\n\n{show(shown)}", SourceList)
         seen = set()
         for item in answer.sources:
             at = shown.get(item.passage)
@@ -349,9 +313,9 @@ def _find_order(user_id: uuid.UUID, draft: Draft, syllabus: list[Passage]) -> No
         return
     shown = dict(enumerate(_split(syllabus)[0], 1)) if syllabus else {}
     names = "\n".join(
-        f'<topic id="{n}">{_plain(draft.topics[k].name)}</topic>' for n, k in keys.items()
+        f'<topic id="{n}">{plain(draft.topics[k].name)}</topic>' for n, k in keys.items()
     )
-    answer = llm.ask(user_id, _ORDER, f"{names}\n\n{_show(shown)}", OrderList)
+    answer = llm.ask(user_id, _ORDER, f"{names}\n\n{show(shown)}", OrderList)
     links = []
     for item in answer.links:
         if item.learn_first not in keys or item.then not in keys:

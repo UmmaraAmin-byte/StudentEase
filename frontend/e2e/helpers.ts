@@ -48,3 +48,27 @@ export async function noSidewaysScroll(page: Page) {
   )
   expect(extra).toBe(0)
 }
+
+/** A course with three topics. Two of them have material. */
+export async function courseWithTopics(page: Page) {
+  const file = (name: string, text: string) => ({ name, mimeType: 'text/plain', buffer: Buffer.from(text) })
+  await register(page)
+  await addSemester(page)
+  await addCourse(page, 'Software Quality', inDays(20))
+  await page
+    .getByLabel('Files to upload')
+    .setInputFiles([
+      file('syllabus.txt', 'Unit testing, Integration testing, Regression testing'),
+      file('lecture 1.txt', 'Unit testing checks one part alone.\n\nIntegration testing checks that parts work together.'),
+    ])
+  await page.getByRole('button', { name: 'Upload', exact: true }).click()
+  await expect(page.getByRole('link', { name: 'syllabus.txt' })).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByRole('link', { name: 'lecture 1.txt' })).toBeVisible({ timeout: 30_000 })
+  await page.getByRole('link', { name: 'Topics' }).click()
+  await page.getByRole('link', { name: 'Choose in your profile' }).click()
+  await page.getByLabel('Send passages of my documents').click()
+  await expect(page.getByLabel('Send passages of my documents')).toBeChecked()
+  await page.goBack()
+  await page.getByRole('button', { name: 'Build topic map' }).click()
+  await expect(page.getByText('3 topics, 1 without material')).toBeVisible({ timeout: 30_000 })
+}

@@ -13,7 +13,7 @@ from app.db.models import (
     Chunk,
     CourseMap,
     LinkStatus,
-    Purpose,
+    Question,
     Status,
     Topic,
     TopicConflict,
@@ -22,9 +22,9 @@ from app.db.models import (
 )
 from app.db.session import act_as
 from app.errors import AppError, NotFound
-from app.platform import llm
 from app.services import consents, documents
-from app.services.topic_builder import Draft, key, makes_circle
+from app.services.passages import key
+from app.services.topic_builder import Draft, makes_circle
 
 log = logging.getLogger("examready")
 STUCK_AFTER = timedelta(minutes=30)
@@ -38,10 +38,7 @@ def find_map(db: Session, user_id: uuid.UUID, course_id: uuid.UUID) -> CourseMap
 
 
 def start_build(db: Session, user_id: uuid.UUID, course_id: uuid.UUID) -> CourseMap:
-    if not llm.is_configured():
-        raise AppError(503, "ai_not_set_up", "The AI service is not set up on this server yet")
-    if Purpose.course_llm not in consents.active(db, user_id):
-        raise AppError(409, "consent_needed", "Allow AI features in your profile first")
+    consents.require_ai(db, user_id)
     if not db.scalar(
         select(exists().where(Chunk.course_id == course_id, Chunk.user_id == user_id))
     ):
@@ -85,14 +82,26 @@ def save(db: Session, row: CourseMap, draft: Draft) -> None:
             topic = Topic(user_id=user_id, course_id=course_id, found_as=name_key)
             db.add(topic)
         if not topic.edited:
+            topic.removed = False
             topic.name, topic.exam_weight = new.name, new.weight
             topic.in_syllabus = draft.from_syllabus
             topic.position, topic.chunk_id = position, new.chunk_id
         kept[name_key] = topic
     db.flush()
+    asked = set(
+        db.scalars(
+            select(Question.topic_id).where(
+                Question.user_id == user_id, Question.course_id == course_id
+            )
+        )
+    )
     for name_key, topic in old.items():
         if name_key not in kept and not topic.edited and not topic.removed:
-            db.delete(topic)
+            # Test results still need the name of the topic.
+            if topic.id in asked:
+                topic.removed = True
+            else:
+                db.delete(topic)
     for name_key, new in draft.topics.items():
         if not kept[name_key].edited:
             kept[name_key].parent_id = kept[new.parent].id if new.parent else None

@@ -4,6 +4,9 @@ import { BrowserRouter, Link, Route, Routes } from 'react-router'
 import { PublicOnly, StudentLayout } from './app/layout'
 import { SessionProvider } from './app/session'
 import { LoginPage, RegisterPage } from './features/auth/auth-pages'
+import { AssistantPage } from './features/assistant/assistant-page'
+import { TestPage } from './features/tests/test-page'
+import { TestsPage } from './features/tests/tests-page'
 import { CoursePage } from './features/courses/course-page'
 import { DashboardPage } from './features/dashboard/dashboard-page'
 import { LandingPage } from './features/landing/landing-page'
@@ -51,6 +54,9 @@ export default function App() {
               <Route path="semesters" element={<SemestersPage />} />
               <Route path="courses/:courseId" element={<CoursePage />} />
               <Route path="courses/:courseId/topics" element={<TopicsPage />} />
+              <Route path="courses/:courseId/assistant/:conversationId?" element={<AssistantPage />} />
+              <Route path="courses/:courseId/tests" element={<TestsPage />} />
+              <Route path="courses/:courseId/tests/:testId" element={<TestPage />} />
               <Route path="courses/:courseId/materials/:materialId" element={<MaterialPage />} />
               <Route path="profile" element={<ProfilePage />} />
             </Route>

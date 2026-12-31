@@ -5,6 +5,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.models import Consent, Purpose
+from app.errors import AppError
+from app.platform import llm
 
 
 def active(db: Session, user_id: uuid.UUID) -> set[Purpose]:
@@ -32,3 +34,10 @@ def update(db: Session, user_id: uuid.UUID, wanted: dict[Purpose, bool]) -> None
             ).one()
             row.withdrawn_at = datetime.now(UTC)
     db.flush()
+
+
+def require_ai(db: Session, user_id: uuid.UUID) -> None:
+    if not llm.is_configured():
+        raise AppError(503, "ai_not_set_up", "The AI service is not set up on this server yet")
+    if Purpose.course_llm not in active(db, user_id):
+        raise AppError(409, "consent_needed", "Allow AI features in your profile first")

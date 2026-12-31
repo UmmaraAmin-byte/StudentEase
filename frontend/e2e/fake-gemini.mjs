@@ -31,6 +31,62 @@ function answer(rule, text) {
       ],
     }
   }
+  const quoted = (p) => p.trim().split('\n').at(-1)
+  if (rule.startsWith('You help a student')) {
+    const question = text.match(/<question>([\s\S]*)<\/question>/)[1]
+    const known = passages.find(([, , p]) => names.some((n) => question.includes(n) && p.includes(`${n} checks`)))
+    if (!known) return { answered: false, paragraphs: [], general: null }
+    const cite = { passage: +known[1], quote: quoted(known[2]) }
+    return {
+      answered: true,
+      paragraphs: [{ text: 'It is explained in your lecture.', citations: [cite] }],
+      general: 'For example, testing one function of a calculator.',
+    }
+  }
+  if (rule.startsWith('Write exam questions')) {
+    const orders = [...text.matchAll(/<order id="(\d+)" type="(\w+)" level="(\w+)">(.*?)<\/order>/g)]
+    return {
+      questions: orders.map(([, id, type, level, topic]) => {
+        const [, passage, content] = passages.find(([, , p]) => p.includes(`${topic} checks`)) ?? passages[0]
+        return {
+          order: +id,
+          question: `Sample ${level} question ${Math.random().toString(36).slice(2, 7)} about ${topic}`,
+          options:
+            type === 'mcq'
+              ? ['The right one', 'Wrong one', 'Another wrong one', 'A third wrong one'].map((t, i) => ({
+                  text: t,
+                  correct: i === 0,
+                  misconception: i ? 'Mixes up a part and the whole' : '',
+                }))
+              : [],
+          is_true: type === 'true_false' ? true : null,
+          accepted: [],
+          marking_points: type === 'short' ? ['Says what is tested', 'Says when'] : [],
+          explanation: 'Because the lecture says so.',
+          passage: +passage,
+          quote: quoted(content),
+        }
+      }),
+    }
+  }
+  if (rule.startsWith('You mark')) {
+    const answers = [...text.matchAll(/<answer id="(\d+)">([\s\S]*?)<\/answer>/g)]
+    const again = text.includes('<reason>')
+    return {
+      marks: answers.map(([, id, body]) => {
+        const words = body.match(/<student_answer>([\s\S]*?)<\/student_answer>/)[1]
+        const points = [...body.matchAll(/<point id="(\d+)">/g)].map(([, n]) => +n)
+        return {
+          answer: +id,
+          points: points.map((n) => ({ point: n, marks: n === 1 || again ? 1 : 0, evidence: n === 1 || again ? words : '' })),
+          feedback: 'You said what is tested. Add when it is done.',
+          misconception: null,
+          misconception_evidence: null,
+          confidence: 'medium',
+        }
+      }),
+    }
+  }
   return { lines: [] }
 }
 

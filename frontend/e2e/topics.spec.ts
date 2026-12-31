@@ -1,30 +1,10 @@
 import { expect, test } from '@playwright/test'
 
-import { addCourse, addSemester, inDays, noSidewaysScroll, register } from './helpers'
-
-const file = (name: string, text: string) => ({ name, mimeType: 'text/plain', buffer: Buffer.from(text) })
+import { courseWithTopics, noSidewaysScroll } from './helpers'
 
 test('a student builds, reads and corrects the topic map', async ({ page }) => {
-  await register(page)
-  await addSemester(page)
-  await addCourse(page, 'Software Quality', inDays(20))
-  await page
-    .getByLabel('Files to upload')
-    .setInputFiles([
-      file('syllabus.txt', 'Unit testing, Integration testing, Regression testing'),
-      file('lecture 1.txt', 'Unit testing checks one part alone.\n\nIntegration testing checks that parts work together.'),
-    ])
-  await page.getByRole('button', { name: 'Upload', exact: true }).click()
-  await expect(page.getByRole('link', { name: 'syllabus.txt' })).toBeVisible({ timeout: 30_000 })
-  await expect(page.getByRole('link', { name: 'lecture 1.txt' })).toBeVisible({ timeout: 30_000 })
-
-  await page.getByRole('link', { name: 'Topics' }).click()
-  await page.getByRole('link', { name: 'Choose in your profile' }).click()
-  await page.getByLabel('Send passages of my documents to Google Gemini').click()
-  await expect(page.getByLabel('Send passages of my documents to Google Gemini')).toBeChecked()
-  await page.goBack()
-  await page.getByRole('button', { name: 'Build topic map' }).click()
-  await expect(page.getByText('3 topics, 1 without material')).toBeVisible({ timeout: 30_000 })
+  test.setTimeout(60_000)
+  await courseWithTopics(page)
 
   // The map works with the keyboard, in learning order.
   await page.getByRole('button', { name: 'Map', exact: true }).click()

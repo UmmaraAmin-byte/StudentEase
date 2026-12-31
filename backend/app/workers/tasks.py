@@ -24,17 +24,19 @@ from app.db.models import (
     Page,
     Purpose,
     ReadMethod,
+    Stage,
     Status,
     UploadBatch,
 )
 from app.db.session import act_as, get_engine
+from app.errors import AppError
 from app.ingestion import archives
 from app.ingestion.chunking import split_page
 from app.ingestion.filetypes import BadFile
 from app.ingestion.pages import Block, ExtractedPage, Extraction, page_text, parse_text
 from app.platform import llm, storage
 from app.platform.rate_limit import get_redis
-from app.services import consents, documents, materials, topic_builder, topics
+from app.services import assessments, consents, documents, materials, topic_builder, topics
 
 log = logging.getLogger("examready")
 QUEUE_ERRORS = (QueueError, redis.RedisError)
@@ -344,6 +346,58 @@ def build_map(self, user_id: str, course_id: str) -> None:  # type: ignore[no-un
     except Exception:
         log.exception("The topic map was not built, course=%s", course_id)
         finish(Status.failed, "The map could not be built. Try again.")
+
+
+def _run_test_job(self, user_id: str, assessment_id: str, job, stage: Stage | None) -> None:  # type: ignore[no-untyped-def]
+    """Run one step of a test. If it cannot be finished, the student sees why and can try again."""
+    owner, assessment = uuid.UUID(user_id), uuid.UUID(assessment_id)
+    try:
+        with _own_session(user_id) as db:
+            job(db, owner, assessment)
+            db.commit()
+        return
+    except AppError as problem:
+        note = problem.message
+    except llm.DailyLimitReached:
+        note = "Today's AI limit is used up. Try again tomorrow."
+    except llm.LlmUnavailable as error:
+        log.warning("The AI service did not answer, test=%s: %s", assessment_id, error)
+        note = "The AI service is busy or its free limit is used up. Try again later."
+    except TEMPORARY as error:
+        if self.request.retries < self.max_retries:
+            raise self.retry(exc=error, countdown=30) from error
+        note = "Something went wrong on our side. Try again."
+    except Exception:
+        log.exception("A test job failed, test=%s", assessment_id)
+        note = "Something went wrong on our side. Try again."
+    with _own_session(user_id) as db:
+        row = assessments.find(db, owner, assessment, lock=True)
+        if row:
+            assessments.set_stage(row, stage or row.stage, note)
+        db.commit()
+
+
+@celery_app.task(bind=True, max_retries=2)
+def prepare_assessment(self, user_id: str, assessment_id: str) -> None:  # type: ignore[no-untyped-def]
+    _run_test_job(self, user_id, assessment_id, assessments.prepare, Stage.failed)
+
+
+@celery_app.task(bind=True, max_retries=2)
+def mark_assessment(self, user_id: str, assessment_id: str) -> None:  # type: ignore[no-untyped-def]
+    _run_test_job(self, user_id, assessment_id, assessments.mark_rest, None)
+
+
+@celery_app.task(bind=True, max_retries=5)
+def end_assessment(self, user_id: str, assessment_id: str) -> None:  # type: ignore[no-untyped-def]
+    """Ends an exam at its deadline, even if the browser is closed."""
+    try:
+        with _own_session(user_id) as db:
+            row = assessments.find(db, uuid.UUID(user_id), uuid.UUID(assessment_id), lock=True)
+            if row:
+                assessments.end_if_over(db, row)
+            db.commit()
+    except TEMPORARY as error:
+        raise self.retry(exc=error, countdown=30) from error
 
 
 @celery_app.task(bind=True, max_retries=5)

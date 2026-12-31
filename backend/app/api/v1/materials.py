@@ -30,7 +30,7 @@ from app.errors import AppError, NotFound
 from app.ingestion.archives import clean_path
 from app.ingestion.filetypes import CONTENT_TYPES, BadFile, detect
 from app.platform import llm, storage
-from app.services import academics, consents, documents, materials
+from app.services import academics, consents, documents, materials, sources
 
 router = APIRouter(tags=["materials"])
 
@@ -159,6 +159,7 @@ def delete_material(material_id: uuid.UUID, user: CurrentUser, db: Db) -> None:
     material = materials.get(db, user.id, material_id, lock=True)
     prefix = f"{user.id}/{material.course_id}/{material.id}/"
     materials.release_duplicates(db, material)
+    sources.forget(db, user.id, material.id)
     db.delete(material)
     materials.clean_files(db, user.id, [prefix])
 

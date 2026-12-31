@@ -89,6 +89,60 @@ class LinkStatus(enum.StrEnum):
     rejected = "rejected"
 
 
+class Speaker(enum.StrEnum):
+    student = "student"
+    assistant = "assistant"
+
+
+class Depth(enum.StrEnum):
+    simple = "simple"
+    standard = "standard"
+    advanced = "advanced"
+
+
+class Mode(enum.StrEnum):
+    quiz = "quiz"  # one question at a time, marked at once, adapts
+    diagnostic = "diagnostic"  # one or two questions on every topic
+    mock = "mock"  # timed, marked at the end
+
+
+class Stage(enum.StrEnum):
+    preparing = "preparing"
+    ready = "ready"
+    in_progress = "in_progress"
+    marking = "marking"
+    finished = "finished"
+    failed = "failed"  # the questions could not be made
+
+
+class QuestionType(enum.StrEnum):
+    mcq = "mcq"
+    true_false = "true_false"
+    blank = "blank"
+    short = "short"
+    long = "long"
+    scenario = "scenario"
+    programming = "programming"
+
+
+class Level(enum.StrEnum):
+    easy = "easy"
+    medium = "medium"
+    difficult = "difficult"
+
+
+class MarkedBy(enum.StrEnum):
+    key = "key"  # only these can later train the model
+    ai = "ai"
+    empty = "empty"  # nothing was answered
+
+
+class Confidence(enum.StrEnum):
+    high = "high"
+    medium = "medium"
+    low = "low"
+
+
 def _text_enum(cls: type[enum.StrEnum], name: str) -> Enum:
     return Enum(cls, name=name, native_enum=False, length=20, create_constraint=True)
 
@@ -419,3 +473,179 @@ class TopicConflict(Record, Base):
     quote_b: Mapped[str] = mapped_column(String(600))
     explanation: Mapped[str] = mapped_column(String(500))
     dismissed: Mapped[bool] = mapped_column(default=False)
+
+
+class Conversation(Record, Base):
+    __tablename__ = "conversations"
+    __table_args__ = (
+        _owned("course_id", "courses"),
+        UniqueConstraint("id", "user_id"),
+        Index("ix_conversations_course_id", "course_id"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    course_id: Mapped[uuid.UUID]
+    topic_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("topics.id", ondelete="SET NULL"))
+    title: Mapped[str] = mapped_column(String(120))
+    depth: Mapped[Depth] = mapped_column(_text_enum(Depth, "depth"))
+
+
+class Message(Record, Base):
+    """An answer keeps what the documents say apart from general knowledge."""
+
+    __tablename__ = "messages"
+    __table_args__ = (
+        _owned("conversation_id", "conversations"),
+        UniqueConstraint("id", "user_id"),
+        UniqueConstraint("conversation_id", "position"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    conversation_id: Mapped[uuid.UUID]
+    position: Mapped[int]
+    speaker: Mapped[Speaker] = mapped_column(_text_enum(Speaker, "speaker"))
+    # The question, or the paragraphs that the documents support. Empty if there are none.
+    paragraphs: Mapped[list[str]] = mapped_column(JSONB)
+    general: Mapped[str | None] = mapped_column(Text)
+
+
+class Citation(Record, Base):
+    """It names the page and not the passage, because reading a file again makes new passages."""
+
+    __tablename__ = "message_citations"
+    __table_args__ = (
+        _owned("message_id", "messages"),
+        _owned("material_id", "course_materials"),
+        Index("ix_message_citations_message_id", "message_id"),
+        Index("ix_message_citations_material_id", "material_id"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    message_id: Mapped[uuid.UUID]
+    paragraph: Mapped[int]
+    material_id: Mapped[uuid.UUID]
+    page_no: Mapped[int]
+    page_label: Mapped[str] = mapped_column(String(120))
+    quote: Mapped[str] = mapped_column(String(600))
+
+
+class Question(Record, Base):
+    __tablename__ = "questions"
+    __table_args__ = (
+        _owned("course_id", "courses"),
+        _owned("topic_id", "topics"),
+        UniqueConstraint("id", "user_id"),
+        Index("ix_questions_course_id", "course_id"),
+        Index("ix_questions_topic_id", "topic_id"),
+        Index("ix_questions_material_id", "material_id"),
+        CheckConstraint("max_marks BETWEEN 1 AND 20", name="max_marks_range"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    course_id: Mapped[uuid.UUID]
+    topic_id: Mapped[uuid.UUID]
+    type: Mapped[QuestionType] = mapped_column(_text_enum(QuestionType, "type"))
+    level: Mapped[Level] = mapped_column(_text_enum(Level, "level"))
+    body: Mapped[str] = mapped_column(Text)
+    options: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    # The mistake behind each option. Empty for the right one.
+    misconceptions: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    # Accepted answers: an option number, "true" or "false", or words. Empty for written answers.
+    answer_key: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    # One mark for each point.
+    rubric: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    explanation: Mapped[str] = mapped_column(Text)  # for written answers, a model answer
+    max_marks: Mapped[int]
+    # Empty after the student deletes the document.
+    material_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("course_materials.id", ondelete="SET NULL")
+    )
+    page_no: Mapped[int]
+    page_label: Mapped[str] = mapped_column(String(120))
+    quote: Mapped[str] = mapped_column(String(600))
+    llm_model: Mapped[str] = mapped_column(String(80))
+
+
+class Assessment(Record, Base):
+    __tablename__ = "assessments"
+    __table_args__ = (
+        _owned("course_id", "courses"),
+        UniqueConstraint("id", "user_id"),
+        Index("ix_assessments_course_id", "course_id"),
+        CheckConstraint("minutes BETWEEN 5 AND 240", name="minutes_range"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    course_id: Mapped[uuid.UUID]
+    mode: Mapped[Mode] = mapped_column(_text_enum(Mode, "mode"))
+    stage: Mapped[Stage] = mapped_column(_text_enum(Stage, "stage"))
+    stage_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    # Why it failed, or what is different from what was asked.
+    note: Mapped[str | None] = mapped_column(String(300))
+    # Empty means the level follows the answers, or a mix in an exam.
+    level: Mapped[Level | None] = mapped_column(_text_enum(Level, "level"))
+    types: Mapped[list[str]] = mapped_column(JSONB)
+    topic_ids: Mapped[list[str]] = mapped_column(JSONB)
+    question_count: Mapped[int]
+    minutes: Mapped[int | None]
+    started_at: Mapped[datetime | None]
+    deadline_at: Mapped[datetime | None]
+    submitted_at: Mapped[datetime | None]
+
+
+class AssessmentItem(Record, Base):
+    __tablename__ = "assessment_items"
+    __table_args__ = (
+        _owned("assessment_id", "assessments"),
+        _owned("question_id", "questions"),
+        UniqueConstraint("id", "user_id"),
+        UniqueConstraint("assessment_id", "position"),
+        # A question is asked once, so an answer always shows knowledge and not memory of the test.
+        UniqueConstraint("question_id"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    assessment_id: Mapped[uuid.UUID]
+    question_id: Mapped[uuid.UUID]
+    position: Mapped[int]
+
+
+class Answer(Record, Base):
+    """The answer and its mark share one row, so one can never be saved without the other."""
+
+    __tablename__ = "student_answers"
+    __table_args__ = (
+        _owned("item_id", "assessment_items"),
+        UniqueConstraint("id", "user_id"),
+        UniqueConstraint("item_id"),
+        CheckConstraint("marks >= 0", name="marks_not_negative"),
+        CheckConstraint("(marks IS NULL) = (marked_by IS NULL)", name="marks_with_marker"),
+        Index("ix_student_answers_user_answered", "user_id", "answered_at"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    item_id: Mapped[uuid.UUID]
+    text: Mapped[str] = mapped_column(Text)
+    answered_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    response_ms: Mapped[int]
+    # Empty until it is marked.
+    marks: Mapped[float | None]
+    marked_by: Mapped[MarkedBy | None] = mapped_column(_text_enum(MarkedBy, "marked_by"))
+    confidence: Mapped[Confidence | None] = mapped_column(_text_enum(Confidence, "confidence"))
+    feedback: Mapped[str | None] = mapped_column(Text)
+    misconception: Mapped[str | None] = mapped_column(String(300))
+    # For each rubric point: its marks and the words of the answer that earned them.
+    points: Mapped[list[dict[str, object]]] = mapped_column(JSONB, default=list)
+
+
+class GradeReview(Record, Base):
+    """The student disagreed with an estimated mark, and it was marked again."""
+
+    __tablename__ = "grade_reviews"
+    __table_args__ = (_owned("answer_id", "student_answers"), UniqueConstraint("answer_id"))
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    answer_id: Mapped[uuid.UUID]
+    reason: Mapped[str] = mapped_column(String(1000))
+    old_marks: Mapped[float]
+    new_marks: Mapped[float]

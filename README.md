@@ -2,7 +2,7 @@
 
 An academic preparation platform. The finished product will read a student's course material, estimate what they know with a trained model, and let an agent plan their exam preparation. The repository is named StudentEase.
 
-**Status: Phase 3 of 8.** Working now: accounts, courses, the exam dashboard, document upload, text recognition, correction, search, and a topic map of each course. There is no trained model or agent yet. See [requirements status](docs/requirements-status.md).
+**Status: Phase 4 of 8.** Working now: accounts, courses, the exam dashboard, document upload, text recognition, correction, search, a topic map of each course, an assistant that answers with sources, practice quizzes that adapt, and timed mock exams with marks and feedback. There is no trained model or agent yet. See [requirements status](docs/requirements-status.md).
 
 ## Run with Docker
 
@@ -15,7 +15,7 @@ Open http://localhost:8080. The first build downloads about 1 GB, including Libr
 
 Two parts are optional and set in `.env`:
 
-- **AI features:** set `GEMINI_API_KEY`. A free key from [Google AI Studio](https://aistudio.google.com/apikey) works. It builds the topic map and reads handwriting, only for students who allow it in their profile. With a free key, Google may use what is sent and people there may read it, so do not use it for confidential files. Without a key, students can still add topics by hand, and handwriting gets basic text recognition.
+- **AI features:** set `GEMINI_API_KEY`. A free key from [Google AI Studio](https://aistudio.google.com/apikey) works. It builds the topic map, answers questions, writes and marks practice tests, and reads handwriting, only for students who allow it in their profile. With a free key, Google may use what is sent and people there may read it, so do not use it for confidential files. Without a key, students can still add topics by hand, and handwriting gets basic text recognition.
 - **Virus scanning:** set `CLAMAV_HOST=clamav` and start with `docker compose --profile scan up`. While the scanner is on but not answering, uploads are refused.
 
 ## Develop
@@ -96,6 +96,15 @@ npm run e2e
 The student's own changes are kept when the map is built again. A map of 30 topics takes about 8 requests.
 
 Text inside a document is treated as material only. It is never followed as an instruction.
+
+## How tests work
+
+- **Questions** are written by Gemini from the passages of a topic. The code refuses a question whose quote is not in its passage or whose form is wrong. A question is asked once. Unused ones are kept for the next test.
+- **Quizzes** adapt by topic: one level up after a right answer, one down after a wrong one.
+- **Exams** end at a deadline that the server sets. The worker ends them on time even if the browser is closed, and a late answer is refused.
+- **Marks** for questions with a key need no AI. Written answers are estimated point by point, and a point counts only with the student's own words as evidence.
+
+A quiz of 10 questions takes 2 or 3 AI requests to prepare. Marking takes one request for every 4 written answers.
 
 ## Privacy between students
 

@@ -71,9 +71,17 @@ export function CoursePage() {
         ))}
       </dl>
 
-      <Link to={`/courses/${courseId}/topics`} className={buttonClass('secondary', 'mt-6')}>
-        Topics
-      </Link>
+      <nav aria-label="Course" className="mt-6 flex flex-wrap gap-3">
+        <Link to={`/courses/${courseId}/topics`} className={buttonClass('secondary')}>
+          Topics
+        </Link>
+        <Link to={`/courses/${courseId}/tests`} className={buttonClass('secondary')}>
+          Practice tests
+        </Link>
+        <Link to={`/courses/${courseId}/assistant`} className={buttonClass('secondary')}>
+          Ask a question
+        </Link>
+      </nav>
 
       <CourseMaterials courseId={courseId} />
 

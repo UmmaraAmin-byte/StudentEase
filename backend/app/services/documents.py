@@ -12,6 +12,7 @@ from app.errors import NotFound
 from app.ingestion import embeddings
 from app.ingestion.chunking import split_page
 from app.ingestion.pages import Block, parse_text
+from app.services import sources
 
 
 def index_pages(db: Session, material: Material, pages: Sequence[tuple[Page, list[Block]]]) -> None:
@@ -71,6 +72,7 @@ def review_page(db: Session, material: Material, page: Page, text: str | None) -
         page.text, page.method, page.confidence = text, ReadMethod.corrected, None
         db.execute(delete(Chunk).where(Chunk.page_id == page.id, Chunk.user_id == page.user_id))
         index_pages(db, material, [(page, parse_text(text))])
+        sources.forget(db, material.user_id, material.id, page.page_no)
     db.flush()
 
 

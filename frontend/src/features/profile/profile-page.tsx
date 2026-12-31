@@ -79,8 +79,8 @@ function ProfileForm({ user }: { user: User }) {
 const choices = [
   {
     key: 'course_llm',
-    label: 'Send passages of my documents to Google Gemini',
-    hint: 'Needed for the topic map, and later for answers and practice questions.',
+    label: 'Send passages of my documents, my questions and my answers to Google Gemini',
+    hint: 'Needed for the topic map, the assistant, practice questions and marking written answers.',
   },
   {
     key: 'handwriting_llm',

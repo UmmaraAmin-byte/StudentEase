@@ -9,11 +9,19 @@ from sqlalchemy.exc import IntegrityError, ProgrammingError
 from sqlalchemy.orm import Session
 
 from app.db.models import (
+    Answer,
+    Assessment,
+    AssessmentItem,
     Chunk,
+    Citation,
+    Conversation,
     Course,
     CourseMap,
+    GradeReview,
     Material,
+    Message,
     Page,
+    Question,
     Semester,
     Topic,
     TopicConflict,
@@ -52,7 +60,9 @@ def pair(new_student):  # type: ignore[no-untyped-def]
     semester = owner.semester()
     course = owner.course(semester["id"])
     owner.batch = owner.upload(course["id"], ("notes.txt", b"Private notes about testing."))[0]
-    owner.map = add_map(uuid.UUID(owner.get("me").json()["id"]), uuid.UUID(course["id"]))
+    ids = uuid.UUID(owner.get("me").json()["id"]), uuid.UUID(course["id"])
+    owner.map = add_map(*ids)
+    owner.map |= add_test_and_chat(*ids, owner.map["topic_id"])
     return owner, stranger, semester, course
 
 
@@ -85,7 +95,51 @@ def add_map(user_id: uuid.UUID, course_id: uuid.UUID) -> dict[str, uuid.UUID]:
         return ids
 
 
+def add_test_and_chat(
+    user_id: uuid.UUID, course_id: uuid.UUID, topic_id: uuid.UUID
+) -> dict[str, uuid.UUID]:
+    """One finished exam with one challenged answer, and one conversation."""
+    base = {"user_id": user_id}
+    with Session(get_engine()) as db:
+        act_as(db, user_id)
+        page = db.scalars(select(Page)).one()
+        source = {"material_id": page.material_id, "page_no": 1, "page_label": "Part 1"}
+        test = Assessment(
+            **base, course_id=course_id, mode="mock", stage="finished", types=["short"],
+            topic_ids=[str(topic_id)], question_count=1, minutes=5,
+        )  # fmt: skip
+        question = Question(
+            **base, **source, course_id=course_id, topic_id=topic_id, type="short", level="easy",
+            body="Why?", rubric=["a", "b"], explanation="So", max_marks=2, quote="q", llm_model="m",
+        )  # fmt: skip
+        chat = Conversation(**base, course_id=course_id, title="T", depth="simple")
+        db.add_all([test, question, chat])
+        db.flush()
+        item = AssessmentItem(**base, assessment_id=test.id, question_id=question.id, position=1)
+        message = Message(
+            **base, conversation_id=chat.id, position=1, speaker="assistant", paragraphs=["p"]
+        )
+        db.add_all([item, message])
+        db.flush()
+        answer = Answer(**base, item_id=item.id, text="x", response_ms=1, marks=1, marked_by="ai")
+        db.add_all(
+            [answer, Citation(**base, **source, message_id=message.id, paragraph=0, quote="q")]
+        )
+        db.flush()
+        db.add(GradeReview(**base, answer_id=answer.id, reason="r", old_marks=0, new_marks=1))
+        ids = {
+            "assessment_id": test.id,
+            "item_id": item.id,
+            "answer_id": answer.id,
+            "conversation_id": chat.id,
+        }
+        db.commit()
+        return ids
+
+
 MAP_TABLES = (CourseMap, TopicSource, TopicRelationship, TopicConflict)
+TEST_TABLES = (Assessment, AssessmentItem, Question, Answer, GradeReview)
+CHAT_TABLES = (Conversation, Message, Citation)
 FILE = object()  # send a file instead of JSON
 
 # Every endpoint with an ID in its path must be listed here, or the test below fails.
@@ -114,6 +168,25 @@ CHANGES = {
     ("DELETE", "/api/v1/topics/{topic_id}"): None,
     ("PATCH", "/api/v1/topic-relationships/{link_id}"): {"agrees": False},
     ("DELETE", "/api/v1/topic-conflicts/{conflict_id}"): None,
+    ("GET", "/api/v1/courses/{course_id}/conversations"): None,
+    ("POST", "/api/v1/courses/{course_id}/conversations"): {},
+    ("PATCH", "/api/v1/conversations/{conversation_id}"): {"depth": "advanced"},
+    ("DELETE", "/api/v1/conversations/{conversation_id}"): None,
+    ("GET", "/api/v1/conversations/{conversation_id}/messages"): None,
+    ("POST", "/api/v1/conversations/{conversation_id}/messages"): {"text": "Taken"},
+    ("GET", "/api/v1/courses/{course_id}/assessments"): None,
+    ("POST", "/api/v1/courses/{course_id}/assessments"): {"mode": "quiz"},
+    ("GET", "/api/v1/assessments/{assessment_id}"): None,
+    ("DELETE", "/api/v1/assessments/{assessment_id}"): None,
+    ("POST", "/api/v1/assessments/{assessment_id}/start"): None,
+    ("GET", "/api/v1/assessments/{assessment_id}/next"): None,
+    ("PUT", "/api/v1/assessments/{assessment_id}/answers/{item_id}"): {
+        "text": "Taken",
+        "response_ms": 0,
+    },
+    ("POST", "/api/v1/assessments/{assessment_id}/submit"): None,
+    ("GET", "/api/v1/assessments/{assessment_id}/result"): None,
+    ("POST", "/api/v1/answers/{answer_id}/review"): {"reason": "Taken"},
 }
 
 
@@ -136,6 +209,12 @@ def test_a_stranger_gets_not_found(pair, operation) -> None:  # type: ignore[no-
     before = owner.get(f"courses/{course['id']}/materials").json()
     map_before = owner.get(f"courses/{course['id']}/map").json()
     assert len(map_before["topics"]) == 2 and map_before["links"]
+    test, chat = (
+        f"assessments/{owner.map['assessment_id']}/result",
+        f"conversations/{owner.map['conversation_id']}/messages",
+    )
+    result_before, chat_before = owner.get(test).json(), owner.get(chat).json()
+    assert result_before["questions"][0]["marks"] == 1 and chat_before[0]["paragraphs"]
     assert before["items"][0]["status"] == "ready"
     body = CHANGES[operation]
     field = "file" if method == "PUT" else "files"
@@ -144,6 +223,8 @@ def test_a_stranger_gets_not_found(pair, operation) -> None:  # type: ignore[no-
     assert r.status_code == 404
     assert owner.get(f"courses/{course['id']}/materials").json() == before
     assert owner.get(f"courses/{course['id']}/map").json() == map_before
+    assert owner.get(test).json() == result_before and owner.get(chat).json() == chat_before
+    assert len(owner.get(f"courses/{course['id']}/conversations").json()) == 1
     assert owner.get("semesters").json()["items"] == [semester]
     assert owner.get(f"courses/{course['id']}").json() == course
 
@@ -173,7 +254,16 @@ def test_the_database_hides_rows_even_without_a_filter(pair) -> None:  # type: i
         with Session(get_engine()) as db:
             act_as(db, uuid.UUID(who.get("me").json()["id"]))
             assert len(db.scalars(select(Course)).all()) == expected
-            for table in (Semester, UploadBatch, Material, Page, Chunk, *MAP_TABLES):
+            for table in (
+                Semester,
+                UploadBatch,
+                Material,
+                Page,
+                Chunk,
+                *MAP_TABLES,
+                *TEST_TABLES,
+                *CHAT_TABLES,
+            ):
                 assert len(db.scalars(select(table)).all()) == expected
 
 

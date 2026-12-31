@@ -17,6 +17,7 @@ from app.db.session import act_as
 from app.errors import AppError, NotFound
 from app.ingestion.filetypes import BadFile, detect
 from app.platform import storage, virus_scan
+from app.services import sources
 
 log = logging.getLogger("examready")
 STUCK_AFTER = timedelta(minutes=30)
@@ -199,6 +200,7 @@ def release_duplicates(db: Session, material: Material) -> None:
 
 
 def _drop_pages(db: Session, material: Material) -> None:
+    sources.forget(db, material.user_id, material.id)
     for page in db.scalars(
         select(Page).where(Page.material_id == material.id, Page.user_id == material.user_id)
     ):

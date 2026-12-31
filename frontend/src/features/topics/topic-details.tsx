@@ -2,11 +2,12 @@ import type { FormEvent } from 'react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 
-import { Button } from '../../components/ui/button'
+import { Button, buttonClass } from '../../components/ui/button'
 import { ConfirmDialog, Dialog } from '../../components/ui/dialog'
+import { Passage } from '../../components/passage'
 import { TextField } from '../../components/ui/field'
 import { fieldErrors, FormError } from '../../components/ui/states'
-import type { PassageRef, Topic, TopicLink, TopicMap } from '../../lib/api'
+import type { Topic, TopicLink, TopicMap } from '../../lib/api'
 import { formText } from '../../lib/form'
 import { useDecideLink, useDismissConflict, useRemoveTopic, useSaveTopic } from './queries'
 
@@ -122,6 +123,16 @@ export function TopicDetails({ courseId, map, topic, onClose }: Props) {
         {leads.length > 0 && <Links title="Needed for" links={leads} name={(l) => names.get(l.to_topic)} />}
 
         <div className="flex flex-wrap gap-3">
+          {topic.sources.length > 0 && (
+            <>
+              <Link to={`/courses/${courseId}/tests?topic=${topic.id}`} className={buttonClass()}>
+                Practise
+              </Link>
+              <Link to={`/courses/${courseId}/assistant?topic=${topic.id}`} className={buttonClass('secondary')}>
+                Ask about it
+              </Link>
+            </>
+          )}
           <Button variant="secondary" onClick={() => setMode('edit')}>
             Edit topic
           </Button>
@@ -131,21 +142,6 @@ export function TopicDetails({ courseId, map, topic, onClose }: Props) {
         </div>
       </div>
     </Dialog>
-  )
-}
-
-function Passage({ courseId, passage, title }: { courseId: string; passage: PassageRef; title?: string }) {
-  return (
-    <div className="mt-3 border-l-4 border-line pl-3 wrap-anywhere">
-      {title && <p className="font-semibold">{title}</p>}
-      <p>“{passage.quote}”</p>
-      <Link
-        to={`/courses/${courseId}/materials/${passage.material_id}?page=${passage.page_no}`}
-        className="text-sm font-semibold text-brand underline"
-      >
-        {passage.material_name}, {passage.page_label}
-      </Link>
-    </div>
   )
 }
 

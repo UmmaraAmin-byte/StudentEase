@@ -54,3 +54,13 @@ export function SelectField({ label, hint, error, className, ...props }: Shared 
     </Frame>
   )
 }
+
+export function TextArea({ label, hint, error, className, ...props }: Shared & ComponentProps<'textarea'>) {
+  const id = useId()
+  const shared = { label, hint, error }
+  return (
+    <Frame id={id} {...shared}>
+      <textarea id={id} rows={3} className={cn(control, 'py-2', className)} {...describe(id, shared)} {...props} />
+    </Frame>
+  )
+}
