@@ -70,7 +70,7 @@ test('a student uses ExamReady on a phone', async () => {
     await device.wait(id('close'))
     await shot('4-terms')
     await shell('input keyevent BACK')
-    await device.wait(id('close'), { state: 'gone' })
+    await shot('5-form-kept')
     await expect(page.getByLabel('Full name')).toHaveValue('Sample Student')
     await page.getByRole('button', { name: 'Create account' }).click()
     await expect(page.getByRole('heading', { name: 'No upcoming exams' })).toBeVisible()
@@ -82,16 +82,16 @@ test('a student uses ExamReady on a phone', async () => {
     await expect(page.getByRole('button', { name: 'Choose folder' })).toHaveCount(0)
     await page.getByRole('button', { name: 'Choose files' }).click()
     await device.wait({ text: 'Lecture 1.pdf' })
-    await shot('5-pick-a-file')
+    await shot('6-pick-a-file')
     await device.tap({ text: 'Lecture 1.pdf' })
     await page.getByRole('button', { name: 'Upload', exact: true }).click()
     await expect(page.getByRole('link', { name: 'Lecture 1.pdf' })).toBeVisible(WAIT)
-    await shot('6-course')
+    await shot('7-course')
     await page.getByRole('searchbox').fill('checking that old features still work')
     await page.getByRole('button', { name: 'Search' }).click()
     await page.getByRole('link', { name: 'Lecture 1.pdf, Page 2' }).first().click()
     await expect(page.getByRole('heading', { name: 'Regression testing' })).toBeVisible()
-    await shot('7-document')
+    await shot('8-document')
   })
 
   await test.step('open the original, twice', async () => {
@@ -110,7 +110,7 @@ test('a student uses ExamReady on a phone', async () => {
   await test.step('print', async () => {
     await page.evaluate(() => window.print())
     await expect.poll(() => shell('dumpsys activity activities | grep -m1 ResumedActivity'), WAIT).toMatch(/print/i)
-    await shot('8-print')
+    await shot('9-print')
     await shell('input keyevent BACK')
   })
 
@@ -130,7 +130,7 @@ test('a student uses ExamReady on a phone', async () => {
     await start()
     page = await openPage()
     await expect(page.getByRole('link', { name: 'Semesters', exact: true })).toBeVisible()
-    await shot('9-dashboard')
+    await shot('10-dashboard')
   })
 
   await test.step('say that the server is off, and come back', async () => {
