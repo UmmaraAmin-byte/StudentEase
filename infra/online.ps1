@@ -60,13 +60,13 @@ Set-Value 'COOKIE_SECURE' 'true'
 Set-Value 'PUBLIC_URL' "https://$name"
 # Closes what phone.cmd opened, because a login over plain HTTP does not work from here on.
 Set-Value 'WEB_BIND' '127.0.0.1'
-Start-ExamReady
+try { Start-ExamReady } catch { Set-Offline; throw }
 'If a link appears below, open it once and allow Funnel.'
 & $tailscale funnel --bg 8080
 if ($LASTEXITCODE -ne 0) {
     Set-Offline
     Start-ExamReady
-    throw 'Tailscale could not open the address. Read the message above.'
+    throw 'Tailscale could not open the address. Read the message above. For phones on the same Wi-Fi, run infra\phone.cmd again.'
 }
 ''
 'Type this address in the ExamReady app, on any phone with internet:'
