@@ -140,6 +140,32 @@ def _load_demo() -> None:
     log.warning("Sample student: %s", done.stderr.strip()[-500:] or "ready")
 
 
+def _check_ai() -> None:
+    """Writes into the log whether Gemini accepts the key. This uses none of the daily requests."""
+    from app.config import get_settings
+
+    settings = get_settings()
+    key = settings.gemini_api_key.get_secret_value()
+    if not key:
+        log.warning("AI: off, because GEMINI_API_KEY is not set")
+        return
+    request = urllib.request.Request(  # noqa: S310
+        f"{settings.gemini_url}/models/{settings.gemini_model}", headers={"x-goog-api-key": key}
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=20):  # noqa: S310
+            log.warning("AI: Gemini accepts the key for %s", settings.gemini_model)
+    except Exception as problem:
+        # Only the status or the kind of problem, because its text can hold the key.
+        reason = getattr(problem, "code", type(problem).__name__)
+        log.warning("AI: Gemini did not accept the key: %s", reason)
+
+
+def _after_start() -> None:
+    _check_ai()
+    _load_demo()
+
+
 def _supervise() -> None:
     """Starts everything, and starts a part again when it ends."""
     global _api
@@ -152,7 +178,7 @@ def _supervise() -> None:
         except Exception:  # for example, when Neon does not answer yet
             log.exception("ExamReady could not start. Trying again")
             _stop.wait(15)
-    demo = threading.Thread(target=_load_demo, daemon=True)
+    demo = threading.Thread(target=_after_start, daemon=True)
     while not _stop.is_set():
         for name, (folder, command) in SERVICES.items():
             process = running.get(name)
