@@ -1,5 +1,6 @@
 package com.studentease.examready;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
@@ -21,6 +22,7 @@ final class FileOpener extends BroadcastReceiver {
     private final DownloadManager downloads;
     private final Set<Long> waiting = new HashSet<>();
 
+    @SuppressLint("UnspecifiedRegisterReceiverFlag") // Older phones have no such flag.
     FileOpener(Activity activity) {
         this.activity = activity;
         downloads = activity.getSystemService(DownloadManager.class);
