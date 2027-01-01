@@ -40,6 +40,9 @@ nav a { color: #fff; padding-block: .6rem; }
 .what li p, dd, .note, figcaption { color: var(--muted); }
 .note { margin-top: 2.5rem; max-width: 42rem; }
 
+.watch { background: var(--mark); }
+video { display: block; width: 100%; height: auto; margin-top: 2rem; border-radius: 12px; background: var(--ink); }
+
 .install { background: var(--page); }
 .steps { counter-reset: step; margin: 2.5rem 0 2rem; }
 .steps li { counter-increment: step; position: relative; padding: 0 0 1.8rem 4rem; }
