@@ -68,6 +68,14 @@ infra/server.sh install     # asks three questions, starts everything with HTTPS
 infra/server.sh update      # later: backs up, gets the newest version and starts it
 ```
 
+Students can get such a server from Microsoft without a bank card, for as long as the $100 of [Azure for Students](https://azure.microsoft.com/free/students/) lasts. This makes the server and installs everything. Run it in [Azure Cloud Shell](https://shell.azure.com) with Bash:
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/UmmaraAmin-byte/StudentEase/main/infra/azure.sh && bash azure.sh
+```
+
+`bash azure.sh stop` turns the server off to save credit, and `bash azure.sh start` turns it on again.
+
 Then follow the [launch list](docs/launch.md): email, payments, the AI key and the first administrator.
 
 ## Test
@@ -106,6 +114,7 @@ npm run e2e
 | `frontend/src/features` | One folder per part of the web app |
 | `frontend/e2e` | Browser tests |
 | `infra` | Setup scripts |
+| `site` | The download page for students. GitHub Pages shows it. |
 
 ## How a document is read
 

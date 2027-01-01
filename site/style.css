@@ -1,0 +1,75 @@
+@font-face { font-family: Bricolage; src: url(fonts/bricolage.woff2) format('woff2'); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: Figtree; src: url(fonts/figtree.woff2) format('woff2'); font-weight: 300 900; font-display: swap; }
+
+/* The colours and typefaces of the app itself. See frontend/src/index.css. */
+:root { color-scheme: light; --page: #f5f7f9; --line: #d5dce3; --ink: #17324d; --muted: #52667a; --brand: #1c5fa8; --mark: #ffd84d; }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #fff; color: var(--ink); font: 17px/1.6 Figtree, system-ui, sans-serif; overflow-x: clip; }
+h1, h2 { font-family: Bricolage, Figtree, sans-serif; font-weight: 800; line-height: 1.08; letter-spacing: -.02em; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.7rem, 6.5vw, 4.6rem); }
+h2 { font-size: clamp(1.9rem, 4vw, 2.7rem); }
+h3, dt { font-size: 1.15rem; font-weight: 700; margin: 0; }
+p, dd { margin: .4rem 0 0; }
+ol { list-style: none; margin: 0; padding: 0; }
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--brand); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
+.hero, section, footer { padding: clamp(3rem, 7vw, 6rem) max(5vw, 1rem, calc(50vw - 36rem)); }
+.lead { font-size: 1.2rem; max-width: 32rem; margin-top: 1rem; }
+.split { display: grid; gap: 3rem; }
+.marked { background: linear-gradient(transparent 45%, var(--mark) 45% 92%, transparent 92%); padding-inline: .1em; }
+
+.hero { background: var(--ink); color: #fff; padding-block: 0; overflow: hidden; }
+nav { display: flex; justify-content: space-between; align-items: center; padding-block: 1rem; }
+nav a { color: #fff; padding-block: .6rem; }
+.logo { font: 800 1.35rem Bricolage, sans-serif; text-decoration: none; }
+.logo .marked { background: var(--mark); color: var(--ink); border-radius: 3px; margin-left: .1em; }
+.pitch { padding-block: 2.5rem 0; }
+.button { display: inline-block; margin-top: 1.4rem; padding: 1rem 1.8rem; border-radius: 10px; background: var(--mark); color: var(--ink); font-size: 1.2rem; font-weight: 700; text-decoration: none; }
+.button:hover { background: #ffe380; }
+.small { color: #c6d3e0; font-size: 1rem; }
+.scan { display: none; }
+.phones { position: relative; height: 26rem; max-width: 27rem; width: 100%; margin-inline: auto; }
+.phones img { position: absolute; width: 58%; border: 8px solid #0b1d2e; border-radius: 30px; box-shadow: 0 0 0 1px #3d5973; }
+.phones img:first-child { right: 0; top: 3.5rem; }
+.phones img:last-child { left: 0; top: 0; }
+
+.what ol { display: grid; gap: 2rem; margin-top: 2.5rem; }
+.what li { border-top: 4px solid var(--ink); padding-top: 1rem; }
+.what li p, dd, .note, figcaption { color: var(--muted); }
+.note { margin-top: 2.5rem; max-width: 42rem; }
+
+.install { background: var(--page); }
+.steps { counter-reset: step; margin: 2.5rem 0 2rem; }
+.steps li { counter-increment: step; position: relative; padding: 0 0 1.8rem 4rem; }
+.steps li::before { content: counter(step); position: absolute; left: 0; top: -.35rem; width: 2.6rem; height: 2.6rem; display: grid; place-items: center; border-radius: 50%; background: var(--brand); color: #fff; font-weight: 700; }
+.steps li:not(:last-child)::after { content: ''; position: absolute; left: 1.25rem; top: 2.7rem; bottom: .7rem; width: 2px; background: var(--line); }
+.steps p { max-width: 38rem; }
+figure { margin: 0 auto; max-width: 20rem; }
+figure img { border: 8px solid var(--ink); border-radius: 30px; }
+figcaption { text-align: center; margin-top: .8rem; }
+
+dl { margin: 2rem 0 0; display: grid; gap: 1.8rem 3rem; }
+dd { margin-left: 0; max-width: 34rem; }
+.know { background: #fff3c4; }
+.know dd { color: var(--ink); }
+footer { background: var(--ink); color: #fff; padding-block: 2rem; display: flex; flex-wrap: wrap; gap: .5rem 2rem; justify-content: space-between; }
+footer p { margin: 0; }
+footer a { color: #fff; }
+
+@media (min-width: 48rem) {
+  .what ol, .know dl { grid-template-columns: repeat(3, 1fr); }
+  .help dl { grid-template-columns: 1fr 1fr; }
+  .install .split { grid-template-columns: 1.5fr 1fr; }
+  figure { position: sticky; top: 2rem; align-self: start; }
+  .hero .split { grid-template-columns: 1.1fr 1fr; }
+  .pitch { padding-block: clamp(2rem, 5vw, 4.5rem) 3rem; }
+  .phones { height: auto; min-height: 36rem; }
+  .phones img:last-child { top: 2rem; }
+  .phones img:first-child { top: 6.5rem; }
+  .scan { display: flex; gap: 1.2rem; align-items: center; margin-top: 2.2rem; max-width: 27rem; }
+  .scan img { border-radius: 8px; flex: none; }
+  .scan p { margin: 0; color: #c6d3e0; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
