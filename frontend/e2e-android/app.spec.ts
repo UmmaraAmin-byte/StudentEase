@@ -20,7 +20,10 @@ const shot = async (name: string) => {
   await device.screenshot({ path: `${SHOTS}/${name}.png` })
 }
 
+/** As a person does it: leaves the app, ends it and opens it again. */
 async function start() {
+  await shell('input keyevent HOME')
+  await new Promise((done) => setTimeout(done, 1500))
   await shell(`am force-stop ${APP}`)
   await shell(`am start -W -n ${APP}/.MainActivity`)
 }
@@ -126,7 +129,6 @@ test('a student uses ExamReady on a phone', async () => {
   })
 
   await test.step('stay signed in after the app was closed', async () => {
-    await shell('input keyevent HOME')
     await start()
     page = await openPage()
     await expect(page.getByRole('link', { name: 'Semesters', exact: true })).toBeVisible()

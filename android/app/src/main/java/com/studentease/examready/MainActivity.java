@@ -51,6 +51,7 @@ public final class MainActivity extends Activity implements PageBridge.Listener 
     private static final String PAGE = "page";
     private static final int PICK_FILES = 1;
     private static final int SAVE_FILE = 2;
+    private static final int SAVE_SIGN_IN_MS = 3000;
     /** The oldest browser engine that the web app's styles work in. */
     private static final int OLDEST_WEBVIEW = 111;
     private static final Pattern ENGINE = Pattern.compile("Chrome/(\\d{1,6})");
@@ -302,6 +303,9 @@ public final class MainActivity extends Activity implements PageBridge.Listener 
         public void onPageFinished(WebView view, String url) {
             if (view == web && ServerAddress.sameServer(server, url)) {
                 view.evaluateJavascript(PageBridge.SCRIPT, null);
+                // The page renews the sign-in as it opens. Save the new one soon: the server ends
+                // the session when it sees the old one again.
+                view.postDelayed(() -> CookieManager.getInstance().flush(), SAVE_SIGN_IN_MS);
                 connectScreen.setVisibility(View.GONE);
                 webScreen.setVisibility(View.VISIBLE);
             }
