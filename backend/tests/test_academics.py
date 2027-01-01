@@ -90,4 +90,7 @@ def test_courses_are_ordered_by_exam_and_paged(student: Student) -> None:
 
 
 def test_health(visitor: Student) -> None:
-    assert visitor.get("health").json() == {"status": "ok"}
+    assert visitor.get("health").json() == {
+        "status": "ok",
+        "worker": "down",
+    }  # none runs in the tests
