@@ -15,12 +15,27 @@ const SCOPES = ['account:read', 'user:read', 'workers:write', 'workers_scripts:w
 const wrangler = (args, options = {}) =>
   execFileSync('npx', [...WRANGLER, ...args], { stdio: 'inherit', ...options })
 
-if (!process.env.CLOUDFLARE_API_TOKEN) {
+let token
+
+function signIn() {
   console.log('\nOpen the link below in your browser, sign in to Cloudflare and allow the access.\n')
   wrangler(['login', '--device', '--browser=false', '--scopes', ...SCOPES])
 }
-const shown = wrangler(['auth', 'token', '--json'], { stdio: ['ignore', 'pipe', 'inherit'] }).toString()
-const { token } = JSON.parse(shown.slice(shown.indexOf('{')))
+
+function readToken(errors = 'inherit') {
+  const shown = wrangler(['auth', 'token', '--json'], { stdio: ['ignore', 'pipe', errors] }).toString()
+  token = JSON.parse(shown.slice(shown.indexOf('{'))).token
+}
+
+// online.ps1 keeps the sign-in of a run that failed, so that the next one need not ask again.
+let kept = true
+try {
+  readToken('ignore')
+} catch {
+  kept = false
+  signIn()
+  readToken()
+}
 
 async function call(method, path, body) {
   const response = await fetch(API + path, {
@@ -38,11 +53,31 @@ async function call(method, path, body) {
   return answer.result
 }
 
-const accounts = await call('GET', '/accounts')
-if (accounts.length !== 1 && !process.env.CLOUDFLARE_ACCOUNT_ID) {
-  throw new Error(`Expected one Cloudflare account and found ${accounts.length}. Set CLOUDFLARE_ACCOUNT_ID.`)
+const wantedId = process.env.CLOUDFLARE_ACCOUNT_ID
+let accounts = wantedId ? [{ id: wantedId }] : await call('GET', '/accounts')
+if (accounts.length === 0 && kept && !process.env.CLOUDFLARE_API_TOKEN) {
+  // The kept sign-in may be for another login, or older than the account.
+  signIn()
+  readToken()
+  accounts = await call('GET', '/accounts')
 }
-const id = process.env.CLOUDFLARE_ACCOUNT_ID ?? accounts[0].id
+if (accounts.length === 0) {
+  // Enough to recognise the login, without writing the whole address in a log.
+  const { email = '' } = await call('GET', '/user').catch(() => ({}))
+  const login = email.replace(/^(.{2}).*@/, '$1...@') || 'unknown'
+  console.error(`
+The sign-in worked, but this login (${login}) has no Cloudflare account yet. Nothing was made.
+1. Open https://dash.cloudflare.com with the same login, and finish the sign-up there.
+2. Open the email from Cloudflare and confirm the address.
+3. Run this again. The sign-in is kept.`)
+  process.exit(1)
+}
+if (accounts.length > 1) {
+  console.error('\nThis login has more than one Cloudflare account. Set CLOUDFLARE_ACCOUNT_ID to one of these:')
+  for (const a of accounts) console.error(`  ${a.id}  ${a.name}`)
+  process.exit(1)
+}
+const { id } = accounts[0]
 const account = `/accounts/${id}`
 
 const tunnels = await call('GET', `${account}/cfd_tunnel?is_deleted=false&name=${NAME}`)
@@ -99,4 +134,12 @@ for (const [key, value] of Object.entries({ TUNNEL_TOKEN: tunnelToken, ONLINE_HO
   env = line.test(env) ? env.replace(line, () => `${key}=${value}`) : `${env.trimEnd()}\n${key}=${value}\n`
 }
 writeFileSync(ENV_FILE, env)
+// The tunnel has its own key, so the sign-in is not needed any more.
+if (!process.env.CLOUDFLARE_API_TOKEN) {
+  try {
+    wrangler(['logout'])
+  } catch {
+    console.error('The sign-in could not be ended at Cloudflare. It is deleted from this computer.')
+  }
+}
 console.log(`\nThe address is ${host}. It stays the same from now on.`)

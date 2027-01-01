@@ -46,8 +46,10 @@ if ($Online -eq 'off') {
 
 if (-not (Get-Value 'TUNNEL_TOKEN') -or -not (Get-Value 'ONLINE_HOST')) {
     $setup = Join-Path $PSScriptRoot 'cloudflare'
-    docker run --rm --init --volume "${setup}:/app:ro" --volume "${envFile}:/env" node:22-slim node /app/setup.mjs
+    # The volume keeps the sign-in to Cloudflare until the address is made.
+    docker run --rm --init --env CLOUDFLARE_ACCOUNT_ID --volume "${setup}:/app:ro" --volume "${envFile}:/env" --volume examready-sign-in:/root/.config node:22-slim node /app/setup.mjs
     if ($LASTEXITCODE -ne 0) { throw 'The address could not be made. Read the message above and run this again.' }
+    docker volume rm examready-sign-in | Out-Null
 }
 $name = Get-Value 'ONLINE_HOST'
 
