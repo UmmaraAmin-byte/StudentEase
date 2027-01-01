@@ -138,10 +138,14 @@ def build(
 
     def place(topic: uuid.UUID | None, kind: Activity, day: date, interval: int | None) -> bool:
         """On this day or the first later one with room."""
+        taken = {
+            t.due for t in plan.tasks if t.topic == topic and kind == Activity.revise == t.activity
+        }
         for d in days:
             if d >= day and left[d] >= min(MINUTES[kind], max(SHORTEST, max(left.values()))):
                 minutes = min(MINUTES[kind], left[d])
-                if minutes < SHORTEST:
+                # Revising twice on one day is no spacing, so the second one is left out.
+                if minutes < SHORTEST or d in taken:
                     return False
                 left[d] -= minutes
                 plan.tasks.append(Task(topic, kind, d, minutes, interval))

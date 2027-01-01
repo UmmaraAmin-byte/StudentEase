@@ -45,9 +45,7 @@ export function DashboardPage() {
 
   const now = Date.now()
   const exams = courses.data.flatMap((course) =>
-    course.exam_at && Date.parse(course.exam_at) >= now
-      ? [{ course, days: daysUntil(course.exam_at) }]
-      : [],
+    course.exam_at && Date.parse(course.exam_at) >= now ? [{ course, days: daysUntil(course.exam_at) }] : [],
   )
   const undated = courses.data.filter((c) => !c.exam_at)
   const next = exams[0]
@@ -76,56 +74,62 @@ export function DashboardPage() {
         </div>
       )}
 
-      {courses.data.length > 0 && <FirstSteps courseId={(next?.course ?? courses.data[0]).id} />}
-      <Today />
-      <CardsDue />
+      <div className="lg:flex lg:items-start lg:gap-10">
+        {/* On a wide screen the work of today stands left, and the overview right. */}
+        <div className="peer min-w-0 flex-1 empty:hidden">
+          {courses.data.length > 0 && <FirstSteps courseId={(next?.course ?? courses.data[0]).id} />}
+          <Today />
+          <CardsDue />
+        </div>
+        <div className="min-w-0 lg:w-88 lg:peer-empty:w-full">
+          {exams.length > 0 && (
+            <section aria-labelledby="exams" className="mt-10 rounded-2xl border border-line bg-surface">
+              <div className="px-5 pt-5">
+                <h2 id="exams" className="text-xl font-bold">
+                  Upcoming exams
+                </h2>
+                <ExamLine exams={exams} />
+              </div>
+              <ol className="divide-y divide-line border-t border-line">
+                {exams.map(({ course, days }) => (
+                  <li key={course.id}>
+                    <Link
+                      to={`/courses/${course.id}`}
+                      className="grid gap-x-6 px-5 py-4 last:rounded-b-2xl hover:bg-page sm:grid-cols-[1fr_auto]"
+                    >
+                      <span className="font-semibold wrap-anywhere">{course.title}</span>
+                      <span className="order-last text-sm text-muted sm:col-span-2">
+                        {formatExam(course.exam_at!)}
+                        {course.exam_format && `, ${formatNames[course.exam_format].toLowerCase()}`}
+                      </span>
+                      <span className="font-semibold sm:text-right">{countdown(days)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
 
-      {exams.length > 0 && (
-        <section aria-labelledby="exams" className="mt-10 rounded-2xl border border-line bg-surface">
-          <div className="px-5 pt-5">
-            <h2 id="exams" className="text-xl font-bold">
-              Upcoming exams
-            </h2>
-            <ExamLine exams={exams} />
-          </div>
-          <ol className="divide-y divide-line border-t border-line">
-            {exams.map(({ course, days }) => (
-              <li key={course.id}>
-                <Link
-                  to={`/courses/${course.id}`}
-                  className="grid gap-x-6 px-5 py-4 last:rounded-b-2xl hover:bg-page sm:grid-cols-[1fr_auto_8rem]"
-                >
-                  <span className="font-semibold wrap-anywhere">{course.title}</span>
-                  <span className="text-muted">
-                    {formatExam(course.exam_at!)}
-                    {course.exam_format && `, ${formatNames[course.exam_format].toLowerCase()}`}
-                  </span>
-                  <span className="font-semibold sm:text-right">{countdown(days)}</span>
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
+          <ReadinessList />
 
-      <ReadinessList />
-
-      {undated.length > 0 && (
-        <section aria-labelledby="undated" className="mt-10">
-          <h2 id="undated" className="text-xl font-bold">
-            Courses without an exam date
-          </h2>
-          <ul className="mt-3 flex flex-wrap gap-3">
-            {undated.map((course) => (
-              <li key={course.id}>
-                <Link to={`/courses/${course.id}`} className={buttonClass('secondary')}>
-                  {course.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+          {undated.length > 0 && (
+            <section aria-labelledby="undated" className="mt-10">
+              <h2 id="undated" className="text-xl font-bold">
+                Courses without an exam date
+              </h2>
+              <ul className="mt-3 flex flex-wrap gap-3">
+                {undated.map((course) => (
+                  <li key={course.id}>
+                    <Link to={`/courses/${course.id}`} className={buttonClass('secondary')}>
+                      {course.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      </div>
     </>
   )
 }

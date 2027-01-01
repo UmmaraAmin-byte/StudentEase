@@ -38,16 +38,16 @@ A requirement is verified only when its test passes. "Verified with scripted AI 
 | NFR-01 | Secure authentication | Verified | `test_every_private_endpoint_needs_a_login` |
 | NFR-02 | Private storage | Verified | `test_file_links_expire_and_cannot_be_forged` |
 | NFR-03 | Background processing | Verified on one machine | Files are read in the background. With 20 students uploading 5 MB each at the same moment, every upload was answered within 1 second (4 processors, 1 January 2027). Topic maps, tests and agents have their own queue (`test_reading_files_does_not_hold_up_other_jobs`): with four scans, a long PDF and slides in line, a topic map started after 0.6 s instead of 130 s. |
-| NFR-04 | Reliable status and recovery | Verified | `test_a_temporary_failure_is_tried_again`, `test_a_file_does_not_hang_when_the_worker_dies` |
+| NFR-04 | Reliable status and recovery | Verified | `test_a_temporary_failure_is_tried_again`, `test_a_file_does_not_hang_when_the_worker_dies`, `test_a_job_that_was_cut_off_starts_again`, `test_a_crowd_does_not_block_the_server` |
 | NFR-05 | Citations | Verified with scripted AI answers | A paragraph whose quote is not in its passage is never shown as coming from the documents (`test_assistant.py`) |
 | NFR-06 | Separate, fast prediction service | Verified on one machine | `test_the_service_is_fast_enough`: 95% of predictions for 500 answers and 40 topics within 200 ms |
-| NFR-07 | Responsive, accessible interface | Verified by automatic checks | The browser tests run at 1280 and 360 px and check each main page with axe for WCAG 2.2 AA. No person has tested it with a screen reader. |
+| NFR-07 | Responsive, accessible interface | Verified by automatic checks | The browser tests open every page at 7 widths from 320 to 1920 px and check the main pages with axe for WCAG 2.2 AA. No person has tested it with a screen reader. |
 | NFR-08 | Agent logs | Verified | `test_every_step_has_a_reason_and_a_row` |
 | NFR-09 | Protection from orders inside documents | Verified for the rules in the code | `test_attacks.py`: 30 attack texts, and an AI that obeys them, change nothing |
 | NFR-10 | Rate and cost limits | Verified | Login, registration, export, upload size, handwriting pages, tokens of an agent run, and AI requests per day, which are counted before each request. |
 | NFR-11 | Data deletion and export | Verified | `test_account.py`, `account.spec.ts`. Every table with an owner is checked. `infra/backup.sh` deletes backups after 14 days. |
 | NFR-12 | Every prediction names its model | Verified | `test_every_prediction_names_its_model` |
-| NFR-13 | Automated tests | Verified | The checks on GitHub fail below 80% line coverage of the backend. The browser tests cover the main journeys. |
+| NFR-13 | Automated tests | Verified | [Test report](testing.md). The checks on GitHub fail below 80% line coverage of the backend. The browser tests cover the main journeys. |
 | NFR-14 | Backup and recovery | Verified in Docker | `infra/restore-test.sh` runs on every push: it saves, deletes everything, restores and compares. `infra/server.sh` schedules the daily backup, and the admin page warns if it is late. |
 | NFR-15 | No leaks between students | Verified | `test_isolation.py` |
 

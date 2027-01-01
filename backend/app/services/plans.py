@@ -397,10 +397,12 @@ def restart_revision(
     length = planning.MINUTES[Activity.revise]
     added = []
     for topic in topic_ids:
+        taken: set[date] = set()
         for day, interval in planning.revision_days(now.today, now.exam):
             on = next((d for d, minutes in free.items() if d >= day and minutes >= length), None)
-            if on is None:
+            if on is None or on in taken:
                 continue
+            taken.add(on)
             free[on] -= length
             added.append(
                 StudyTask(

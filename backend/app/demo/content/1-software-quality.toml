@@ -1,0 +1,251 @@
+# Written for this demo. It is not taken from any student's or teacher's documents.
+title = "Software Quality Engineering"
+code = "SE-412"
+exam_in = 16
+exam_format = "mixed"
+target = 80
+uploaded = -33
+mapped = -32
+diagnostic = -31
+quizzes = [[-27, 6], [-21, 7], [-14, 7], [-9, 6], [-2, 5]]
+mock = [-5, 30]
+ready_quiz = 6
+ready_mock = 10
+
+[[topics]]
+name = "Software quality concepts"
+weight = 10
+skill = [0.7, 0.95]
+advice = "Learn one clear example for each cost of quality, because the terms sound alike."
+sections = [
+["What software quality means", "Software quality is the degree to which a product meets its stated requirements and the real needs of its users. A product can follow its specification exactly and still fail its users if the specification was wrong. Quality attributes such as reliability, usability, security and maintainability describe how well the software works, not what it does."],
+["The cost of quality", "The cost of quality has two sides. The cost of conformance pays for preventing and finding defects, for example training, reviews and testing. The cost of nonconformance pays for failures, for example rework, support calls and lost customers. A defect found after release usually costs far more to repair than the same defect found during requirements work."],
+["Error, fault and failure", "An error is a human mistake. A fault, also called a defect or bug, is the result of that mistake in the code or a document. A failure is the wrong behaviour that a user can observe when a fault is executed. A fault in code that never runs causes no failure."],
+]
+questions = [
+["mcq", "medium", "A developer misreads a requirement and types the wrong comparison in the code. What is the wrong comparison called?", "A fault", "A failure | A failure is what the user sees, not what stands in the code", "An error | The error is the human mistake, not its result in the code", "A risk | A risk is something that may happen, and this already has", "The misreading is the error. Its result in the code is the fault.", "3.2"],
+["mcq", "medium", "Which of these is a cost of conformance?", "Holding a design review", "Fixing a bug that a customer reported | Rework after a failure is a cost of nonconformance", "Paying a refund after an outage | Refunds are caused by failures", "Answering support calls about a crash | Support for failures is a cost of nonconformance", "Reviews are paid to prevent and find defects, so they belong to conformance.", "2.2"],
+["mcq", "easy", "Which attribute describes how easily a program can be changed later?", "Maintainability", "Reliability | Reliability is about working without failures", "Usability | Usability is about the people who use the program", "Security | Security is about protection from misuse", "Maintainability describes how well the software can be changed.", "1.3"],
+["tf", "medium", "A program that follows its specification exactly always has high quality for its users.", "false", "The specification itself can be wrong, so users may still not get what they need.", "1.2"],
+["blank", "medium", "The wrong behaviour that a user can observe is called a ____.", "failure|software failure", "fault", "A failure is the visible result of executing a fault.", "3.3"],
+["mcq", "difficult", "A module holds a wrong formula, but no user can reach that module in this release. What is true?", "There is a fault but no failure", "There is a failure but no fault | The formula is wrong in the code, which makes it a fault", "There is neither a fault nor a failure | A fault exists even if it is never executed", "There is an error but no fault | The error already produced a fault in the code", "Code that is never executed cannot fail in front of a user.", "3.4"],
+["tf", "easy", "A defect usually costs more to repair after release than during requirements work.", "true", "More work has been built on the defect by then, and users are affected.", "2.4"],
+["tf", "medium", "Support calls about failures are a cost of nonconformance.", "true", "They are paid because something failed.", "2.3"],
+]
+reserved = [
+["tf", "easy", "Training developers to avoid defects is a cost of nonconformance.", "false", "Training prevents defects, so it is a cost of conformance.", "2.2"],
+]
+
+[[topics]]
+name = "Verification and validation"
+weight = 10
+after = "Software quality concepts"
+why = "Both terms are defined through requirements and user needs"
+skill = [0.5, 0.8]
+advice = "For each activity ask: does it check against the specification, or against what users need?"
+sections = [
+["Two different questions", "Verification asks whether we are building the product right, by checking each work product against its specification. Validation asks whether we are building the right product, by checking it against what the users really need. Reviews of a design document are verification, and acceptance testing with real users is validation."],
+["Reviews and inspections", "Static techniques examine work products without running the code. An inspection is a formal review with a moderator, defined roles and a checklist, and its defects are recorded. A walkthrough is informal, and the author leads the others through the document. Static techniques can start before any code exists, so they find defects early."],
+["The V-model", "The V-model pairs each development phase with a test level. Requirements are paired with acceptance testing, system design with system testing, architecture with integration testing, and detailed design with unit testing. The tests of a level are planned while its development phase is under way."],
+]
+questions = [
+["mcq", "medium", "Which activity is validation?", "Letting real users try the finished booking page", "Checking a class diagram against the requirements | Comparing with a specification is verification", "Inspecting code with a checklist | An inspection checks the work product, not the users' needs", "Reviewing a test plan for missing parts | Reviewing a document is verification", "Acceptance testing with users checks that the right product was built.", "1.3"],
+["mcq", "medium", "In the V-model, which test level is paired with the architecture?", "Integration testing", "Unit testing | Unit testing is paired with the detailed design", "System testing | System testing is paired with the system design", "Acceptance testing | Acceptance testing is paired with the requirements", "The architecture says how parts connect, and integration testing checks those connections.", "3.2"],
+["mcq", "easy", "What is special about static techniques?", "They do not run the code", "They need the finished program | They work on documents and code that is not run", "They are done only by users | The team does them", "They measure response time | That needs a running program", "Static techniques examine work products without execution.", "2.1"],
+["tf", "medium", "In a walkthrough, a moderator with a checklist leads the meeting.", "false", "That describes an inspection. In a walkthrough the author leads.", "2.3"],
+["blank", "medium", "Checking a product against its specification is called ____.", "verification", "validation", "Verification asks whether the product is built right.", "1.1"],
+["mcq", "difficult", "A system passes every test in its specification, but the clinic cannot use it because nurses share one computer. Which activity was missing?", "Validation with the people who use it", "Unit testing of each function | The functions work as specified", "A second inspection of the code | The code already matches the specification", "Verification of the design | The design was followed, but it does not fit the users", "The product was built right, but it was not the right product.", "1.2"],
+["tf", "easy", "Reviews can find defects before any code exists.", "true", "Requirements and designs can be reviewed as soon as they are written.", "2.4"],
+["short", "medium", "Explain the difference between verification and validation, and give one example of each.", "Verification checks the product against its specification|Validation checks the product against the needs of users|Gives a correct example of each", "Verification checks each work product against its specification, for example by reviewing a design document. Validation checks whether the product meets the real needs of its users, for example by acceptance testing with them.", "1.1", "Verification means we check that the product is built according to its specification. Validation means we ask the customer if it is the right product for them. An example of verification is a code review.", "1:check that the product is built according to its specification|1:ask the customer if it is the right product|0.5:An example of verification is a code review", "You separated the two ideas clearly. You gave an example of verification only. Add one for validation, such as acceptance testing with real users.", "high"],
+["tf", "medium", "An inspection has defined roles and a checklist.", "true", "It is the formal kind of review.", "2.2"],
+]
+reserved = [
+["tf", "medium", "In the V-model, acceptance tests are planned only after the code is finished.", "false", "They are planned while the requirements are written.", "3.3"],
+]
+
+[[topics]]
+name = "Unit testing"
+weight = 15
+skill = [0.65, 0.95]
+advice = "Write three small tests of your own with arrange, act and assert."
+sections = [
+["What a unit test checks", "A unit test checks one small part of the program, such as a function or a class, in isolation from the rest. Unit tests run in milliseconds, so developers can run them after every change. A good unit test has one reason to fail, and its name says which behaviour it checks."],
+["Arrange, act, assert", "Most unit tests have three steps. Arrange prepares the objects and inputs, act calls the code under test, and assert compares the result with the expected one. A test without an assertion passes even if the result is wrong."],
+["Test doubles", "A test double replaces a real dependency such as a database or a payment service. A stub returns prepared answers. A mock also checks how it was called, for example that an email was sent exactly once. Too many mocks tie the tests to the inner structure of the code, so they break when the code is reorganised."],
+]
+questions = [
+["mcq", "medium", "A test must check that the receipt email is sent exactly once. Which test double fits?", "A mock", "A stub | A stub only returns answers and does not check the calls", "A real mail server | The test would no longer be isolated", "No double, only an assertion on the total | The total says nothing about the email", "A mock checks how it was called.", "3.3"],
+["mcq", "medium", "Which step of a unit test calls the function that is being checked?", "Act", "Arrange | Arrange only prepares objects and inputs", "Assert | Assert compares the result", "Clean up | Cleaning up happens after the check", "Act is the step that runs the code under test.", "2.2"],
+["mcq", "easy", "Why can developers run unit tests after every change?", "Because they run in milliseconds", "Because they need no expected result | Every useful test compares with an expected result", "Because they test the whole system | They test one small part", "Because users write them | Developers write them", "Fast tests give feedback at once.", "1.2"],
+["tf", "easy", "A unit test that has no assertion can pass although the result is wrong.", "true", "Nothing compares the result with the expected one.", "2.3"],
+["blank", "medium", "A test double that only returns prepared answers is called a ____.", "stub", "mock", "A stub returns answers. A mock also checks the calls.", "3.2"],
+["mcq", "difficult", "After a refactoring, 40 unit tests fail although the program behaves as before. What is the most likely cause?", "The tests use mocks that depend on the inner structure", "The tests run too fast | Speed does not make a test fail", "The tests have clear names | Names do not change the result", "The program has no units | The tests already check units", "Tests tied to the structure break when only the structure changes.", "3.4"],
+["tf", "medium", "A unit test that reads from the real database still checks the unit in isolation.", "false", "A slow or changed database could make it fail, so it is not isolated.", "1.1"],
+["tf", "medium", "The name of a good unit test says which behaviour it checks.", "true", "Then a failure can be understood from the name.", "1.3"],
+["blank", "medium", "The step that prepares the objects and inputs of a test is called ____.", "arrange", "act", "The three steps are arrange, act and assert.", "2.2"],
+]
+reserved = [
+["mcq", "easy", "What does the assert step do?", "It compares the result with the expected one", "It creates the input data | That is the arrange step", "It calls the code under test | That is the act step", "It deletes old test files | No step of the pattern does this", "Assert decides if the test passes.", "2.2"],
+]
+
+[[topics]]
+name = "Integration testing"
+weight = 15
+after = "Unit testing"
+why = "Parts are combined only after each one works alone"
+skill = [0.3, 0.72]
+advice = "Draw a small call tree and mark where top-down needs stubs and bottom-up needs drivers."
+sections = [
+["What integration testing finds", "Integration testing checks that parts which work alone also work together. Typical defects are wrong parameter order, different units or formats, and missing error handling at an interface. Each unit can pass all its own tests while the combination still fails."],
+["Top-down and bottom-up", "Top-down integration starts with the main module and replaces the missing lower modules with stubs. Bottom-up integration starts with the lowest modules and calls them from drivers. Top-down shows the main control flow early, while bottom-up tests the basic services early. Sandwich integration combines both."],
+["Big bang integration", "In big bang integration all modules are combined at once and tested together. It needs no stubs or drivers, but a failure is hard to locate because any interface could be the cause. Adding one module at a time makes the newest interface the first suspect."],
+]
+questions = [
+["mcq", "medium", "What does bottom-up integration need to call the lowest modules?", "Drivers", "Stubs | Stubs replace lower modules in top-down integration", "Mocks of the user interface | The interface is above and is simply not there yet", "A finished main module | It is added last in bottom-up integration", "Drivers stand in for the callers that are still missing.", "2.2"],
+["mcq", "medium", "Module A sends a distance in miles and module B expects kilometres. Which test finds this first?", "An integration test of A and B", "A unit test of A | A is right by its own rules", "A unit test of B with its own inputs | The test would use kilometres as B expects", "A spelling check of the code | The code is spelled correctly", "Different units are a defect of the interface.", "1.2"],
+["mcq", "medium", "Modules are added one at a time, and the newest step fails. Where do you look first?", "At the newest interface", "At the oldest module | It worked in all steps before", "At every interface equally | Only one was added since the last success", "At the unit tests of all modules | They passed before the modules were combined", "Adding one module at a time makes the newest interface the first suspect.", "3.3"],
+["mcq", "easy", "What does a stub replace in top-down integration?", "A lower module that is missing", "The main module | Top-down starts with the real main module", "The tester | A stub is code, not a person", "The test report | A stub takes part in the test itself", "Missing lower modules are replaced with stubs.", "2.1"],
+["tf", "medium", "If every unit passes its own tests, the combined system cannot fail.", "false", "The interfaces between the units can still be wrong.", "1.3"],
+["blank", "medium", "Combining all modules at once is called ____ integration.", "big bang", "sandwich", "Big bang integration tests everything together.", "3.1"],
+["mcq", "difficult", "A team has a risky main control flow and stable utility modules. Which order shows problems earliest?", "Top-down, because it runs the main flow first", "Bottom-up, because it runs the utilities first | The stable utilities are not the risk here", "Big bang, because it needs no stubs | A failure would appear late and be hard to locate", "Any order, because all modules are tested in the end | The question is how early problems appear", "Top-down shows the main control flow early.", "2.3"],
+["tf", "easy", "Integration testing looks at the interfaces between modules.", "true", "Wrong parameters and formats at interfaces are its typical findings.", "1.2"],
+["tf", "medium", "Sandwich integration combines top-down and bottom-up integration.", "true", "Both ends are integrated towards the middle.", "2.4"],
+["blank", "medium", "In top-down integration, missing lower modules are replaced with ____.", "stubs|stub", "drivers", "Drivers are used in bottom-up integration.", "2.1"],
+]
+reserved = [
+["mcq", "medium", "Why is a failure hard to locate in big bang integration?", "Any interface could be the cause", "There are too many stubs | Big bang needs no stubs", "The tests cannot be repeated | They can be repeated", "Only the main module is tested | All modules are tested together", "Everything was added at the same time.", "3.2"],
+]
+
+[[topics]]
+name = "Black-box test design"
+weight = 15
+skill = [0.5, 0.85]
+advice = "Practise with a field that has a range and list the values at and next to each boundary."
+sections = [
+["Equivalence partitioning", "Black-box techniques design tests from the specification without looking at the code. Equivalence partitioning divides the inputs into classes that the program should treat in the same way. One value from each class is enough, because the others should behave alike. Invalid classes are tested one at a time, so that one error does not hide another."],
+["Boundary value analysis", "Defects gather at the edges of a class, for example where a programmer wrote less than instead of less than or equal. Boundary value analysis tests the values at each edge and next to it. For a field that accepts 18 to 60, the values are 17, 18, 60 and 61."],
+["Decision tables", "A decision table lists the combinations of conditions and the action for each of them. It fits rules where the result depends on several conditions together. With three yes-or-no conditions the full table has eight rules."],
+]
+questions = [
+["mcq", "medium", "A field accepts whole numbers from 1 to 100. Which set tests its boundaries with two values at each edge?", "0, 1, 100, 101", "1, 50, 100 | 50 is in the middle, and the values outside are missing", "2, 99 | These values are not at the edges", "-50, 50, 150 | These values are far from the edges", "The values at each edge and next to it are tested.", "2.2"],
+["mcq", "medium", "How many rules has a full decision table with four yes-or-no conditions?", "16", "8 | That is the number for three conditions", "4 | That counts the conditions and not their combinations", "12 | The number doubles with each condition", "Each condition doubles the number: 2 x 2 x 2 x 2 is 16.", "3.3"],
+["mcq", "easy", "What are black-box tests designed from?", "The specification", "The source code | That is white-box testing", "The number of branches | Branches are seen only in the code", "The names of the classes | They are part of the code", "Black-box techniques do not look at the code.", "1.1"],
+["tf", "medium", "Several invalid values should be put into one test, to save time.", "false", "The first error could hide the others, so they are tested one at a time.", "1.4"],
+["blank", "medium", "For a field that accepts 18 to 60, the largest invalid value below the range is ____.", "17|seventeen", "18", "17 is next to the lower edge.", "2.3"],
+["mcq", "difficult", "A discount depends on membership, order size and a coupon together. Which technique fits best?", "A decision table", "Boundary value analysis alone | It looks at one value at a time, not at combinations", "Statement coverage | That is a white-box measure", "Equivalence classes for the coupon only | The other two conditions also matter", "The result depends on several conditions together.", "3.2"],
+["tf", "easy", "One value from each equivalence class is enough, because the class should be treated alike.", "true", "That is the idea behind the technique.", "1.3"],
+["scenario", "difficult", "A cinema website sells tickets. The age field accepts 0 to 120. Children under 12 pay half, and visitors of 65 or older pay 70 percent. Design tests for the age field and explain your choice.", "Names the valid classes 0-11, 12-64 and 65-120|Names invalid classes below 0 and above 120|Chooses boundary values such as -1, 0, 11, 12, 64, 65, 120 and 121|Explains why boundaries are tested", "The valid classes are 0-11, 12-64 and 65-120, and the invalid ones are below 0 and above 120. I test -1, 0, 11, 12, 64, 65, 120 and 121, because programmers often write less than instead of less than or equal.", "2.2", "There are three groups of valid ages: 0 to 11, 12 to 64 and 65 to 120. Ages under 0 and over 120 are not allowed. I would test 0, 11, 12, 64, 65 and 120.", "1:three groups of valid ages: 0 to 11, 12 to 64 and 65 to 120|1:Ages under 0 and over 120 are not allowed|0.5:I would test 0, 11, 12, 64, 65 and 120|0", "Your classes are complete. Test also the values just outside the field, -1 and 121, and say why edges matter: that is where comparison mistakes show.", "high"],
+["tf", "medium", "With two yes-or-no conditions, a full decision table has four rules.", "true", "Each condition doubles the number of rules.", "3.3"],
+]
+reserved = [
+["mcq", "medium", "Why does boundary value analysis test the edges of a class?", "Defects gather there", "The middle is always tested first | No rule says this", "Edges need no expected result | Every test needs one", "Users only enter edge values | Users enter all kinds of values", "Mistakes such as less than instead of less than or equal show at the edges.", "2.1"],
+]
+
+[[topics]]
+name = "White-box testing"
+weight = 15
+after = "Unit testing"
+why = "Coverage is measured while unit tests run"
+skill = [0.25, 0.6]
+advice = "Take a function with two if statements and count its statements, branches and independent paths by hand."
+sections = [
+["Statement and branch coverage", "White-box testing designs tests from the structure of the code. Statement coverage is the share of statements that the tests execute. Branch coverage is the share of decision outcomes, true and false, that the tests take. Full branch coverage includes full statement coverage, but not the other way round."],
+["Cyclomatic complexity", "Cyclomatic complexity counts the independent paths through a function. For a function with single entry and exit it equals the number of decisions plus one. A function with three if statements has a complexity of four. It is also an upper limit for the number of tests that branch coverage needs."],
+["What coverage does not show", "High coverage shows which code was executed, not that the results were checked. A missing requirement has no code, so no coverage measure can show it. Coverage is best used to find code that no test has reached."],
+]
+questions = [
+["mcq", "medium", "A function has an if without an else. One test makes the condition true. What is the coverage?", "Full statement coverage but half of the branches", "Full branch coverage | The false outcome was never taken", "Half of the statements | All statements ran when the condition was true", "No coverage | The test executed the code", "The true outcome runs all statements, but the false outcome is missing.", "1.4"],
+["mcq", "medium", "A function has two if statements and one while loop. What is its cyclomatic complexity?", "4", "3 | That counts the decisions, but one is added", "2 | The loop is a decision too", "8 | That counts combinations, not independent paths", "Three decisions plus one is four.", "2.2"],
+["mcq", "easy", "What does statement coverage measure?", "The share of statements that the tests execute", "The share of requirements that are met | Coverage looks at the code", "The number of defects per line | That is defect density", "The number of comments | Comments are not executed", "It counts executed statements.", "1.2"],
+["tf", "medium", "Full statement coverage always includes full branch coverage.", "false", "It is the other way round.", "1.4"],
+["blank", "medium", "Cyclomatic complexity equals the number of decisions plus ____.", "one|1", "two", "With no decision there is one path.", "2.2"],
+["mcq", "difficult", "Tests reach 100 percent branch coverage, yet a rule from the specification was never built. Why did coverage not show it?", "The missing rule has no code to cover", "Branch coverage counts only loops | It counts all decision outcomes", "The tests ran too quickly | Speed does not matter here", "Statement coverage would have shown it | It also looks only at code that exists", "No measure of the code can show what is not in it.", "3.2"],
+["tf", "difficult", "A test suite with full coverage and no assertions proves that the results are right.", "false", "Coverage shows that code ran, not that anyone checked the results.", "3.1"],
+["scenario", "easy", "A function calculates shipping: if the order is above 5000 rupees shipping is free, and if the customer is a member 10 percent is taken off. Say how many decisions it has, its cyclomatic complexity, and the smallest set of tests for full branch coverage.", "Finds two decisions|Gives a cyclomatic complexity of three|Shows that two tests can take all four outcomes", "It has two decisions, so its cyclomatic complexity is three. Two tests are enough: an order above 5000 by a member, and an order below 5000 by a customer who is not a member.", "2.2", "The function has two decisions. The cyclomatic complexity is 2. I need four tests, one for every combination of order size and membership.", "1:The function has two decisions|0|0", "You found both decisions. The complexity is the decisions plus one, so three. Branch coverage needs each outcome once and not every combination, so two tests are enough.", "high", "Branch coverage needs a test for every combination of conditions | I need four tests, one for every combination"],
+["tf", "easy", "White-box tests are designed from the structure of the code.", "true", "Black-box tests use the specification instead.", "1.1"],
+["mcq", "medium", "A function has no decisions at all. What is its cyclomatic complexity?", "1", "0 | One path always exists, so one is added", "2 | That needs one decision", "It cannot be calculated | The rule also works with zero decisions", "Zero decisions plus one is one.", "2.2"],
+]
+reserved = [
+["tf", "difficult", "A function with cyclomatic complexity five never needs more than five tests for branch coverage.", "true", "The complexity is an upper limit for the number of tests.", "2.4"],
+]
+
+[[topics]]
+name = "Regression testing and automation"
+weight = 10
+after = "Integration testing"
+why = "It repeats tests that were designed for earlier levels"
+skill = [0.55, 0.85]
+advice = "Explain in your own words which tests you would automate first and why."
+sections = [
+["Why regression tests are needed", "A change can break something that worked before. Regression testing repeats earlier tests after every change to find such side effects. Retesting is different: it checks that one corrected defect is really gone."],
+["Choosing tests to repeat", "Running everything can take too long, so teams choose. Selection runs only the tests that touch the changed parts. Prioritisation runs the tests that are most likely to fail first. Minimisation removes tests that check the same thing as others."],
+["Automation", "Tests that run often, have stable steps and a clear expected result are the best ones to automate. Exploratory testing and judging the look of a page still need a person. In continuous integration the automated tests run on every commit, so a defect is found within minutes. A flaky test passes and fails without any change in the code, and it makes people ignore real failures."],
+]
+questions = [
+["mcq", "medium", "A login bug was corrected. The tester now checks that login works again. What is this?", "Retesting", "Regression testing | That looks for side effects in other parts", "Exploratory testing | The steps are known here", "Load testing | No load is involved", "Retesting checks that one corrected defect is gone.", "1.3"],
+["mcq", "medium", "Only 30 minutes are left before a release. What puts the tests most likely to fail first?", "Prioritisation", "Minimisation | It removes duplicates for good", "Automation | It makes tests faster but gives them no order", "Retesting | It checks one corrected defect", "Prioritisation changes the order, so that failures show early.", "2.3"],
+["mcq", "easy", "Which test is best to automate?", "A stable check that runs on every commit", "A first look at a new design | This needs a person's judgement", "A one-time check of a printed page | Automation pays only for repeated tests", "A session without planned steps | Automation needs stable steps", "Frequent tests with stable steps and a clear result are the best ones.", "3.1"],
+["tf", "medium", "A flaky test passes and fails without any change in the code.", "true", "That is why people stop trusting it.", "3.4"],
+["blank", "medium", "Running only the tests that touch the changed parts is called test ____.", "selection|case selection", "minimisation", "Selection chooses tests by what was changed.", "2.2"],
+["mcq", "difficult", "A team reruns failed tests until they pass and then releases. What is the main danger?", "Real failures are ignored as flaky", "The tests become faster | That would not be a danger", "Too many defects are found | Finding them is the goal", "Retesting is no longer possible | It still is", "People learn to ignore failures, also real ones.", "3.4"],
+["tf", "easy", "Regression testing looks for side effects of a change.", "true", "It repeats earlier tests to see if something broke.", "1.2"],
+["short", "medium", "What is the difference between retesting and regression testing? When is each one done?", "Retesting checks that a corrected defect is gone|Regression testing looks for side effects in other parts|Says when each is done", "Retesting runs the failed test again after a correction, to see that the defect is gone. Regression testing repeats earlier tests after every change, to see that nothing else broke.", "1.3", "Retesting is when you run the same failed test again to confirm the bug is fixed. Regression testing is running old tests to make sure the fix did not break other features. Retesting comes right after the fix, and regression testing after every change.", "1:run the same failed test again to confirm the bug is fixed|1:make sure the fix did not break other features|1:Retesting comes right after the fix, and regression testing after every change", "A complete and clear answer. You named the purpose of both and said when each one is done.", "high"],
+["mcq", "medium", "Which technique removes tests that check the same thing as others?", "Minimisation", "Prioritisation | It changes only the order", "Selection | It chooses tests by what was changed", "Retesting | It repeats one failed test", "Minimisation makes the suite smaller.", "2.4"],
+]
+reserved = [
+["blank", "medium", "In continuous integration, the automated tests run on every ____.", "commit|change|push", "release", "So a defect is found within minutes.", "3.3"],
+]
+
+[[topics]]
+name = "Software metrics"
+weight = 10
+after = "White-box testing"
+why = "Complexity and coverage are used as metrics"
+skill = [0.45, 0.75]
+advice = "Calculate defect density and MTBF once with your own numbers."
+sections = [
+["Defect density", "Defect density is the number of confirmed defects divided by the size of the software, usually per thousand lines of code. A module with 12 defects in 4000 lines has a defect density of 3 defects per KLOC. It helps to compare modules of different size, but only if defects are counted in the same way."],
+["Reliability metrics", "Mean time between failures, MTBF, is the mean time to failure plus the mean time to repair. Availability is the share of time in which the system is usable, and it equals MTTF divided by MTBF. A system that runs 99 hours and then needs 1 hour of repair is available 99 percent of the time."],
+["Using metrics wisely", "A metric that is used to judge people changes their behaviour. If testers are paid per defect, they report many small ones. The goal question metric approach starts from a goal, derives questions from it, and only then chooses metrics."],
+]
+questions = [
+["mcq", "medium", "A module has 10 defects in 2000 lines of code. What is its defect density?", "5 per KLOC", "20 per KLOC | 10 was multiplied by 2 instead of divided by 2", "0.2 per KLOC | The size was divided by the defects", "10 per KLOC | The size was ignored", "10 defects divided by 2 KLOC is 5.", "1.1"],
+["mcq", "medium", "A server runs 48 hours and then needs 2 hours of repair. What is its availability?", "96 percent", "98 percent | 2 hours were taken from 100 instead of using the total of 50", "95.8 percent | 2 was divided by 48 instead of 50", "4 percent | This is the share of time in repair", "48 divided by 50 is 0.96.", "2.2"],
+["mcq", "easy", "What does MTBF stand for?", "Mean time between failures", "Maximum time before fixing | It is an average and not a maximum", "Mean tests before failure | It counts time and not tests", "Minimum time between faults | It is a mean value", "MTBF is the mean time between failures.", "2.1"],
+["tf", "medium", "The goal question metric approach starts by collecting every metric that is available.", "false", "It starts from a goal, and metrics are chosen last.", "3.3"],
+["blank", "medium", "MTBF equals the mean time to failure plus the mean time to ____.", "repair", "test", "One cycle is running until a failure and then repairing it.", "2.1"],
+["mcq", "difficult", "After a bonus per reported defect, the number of reports doubles, but users see no improvement. What happened?", "Testers now report many small defects", "The defect density was calculated wrongly | The count itself changed", "Availability went down | Nothing is said about it", "The software became twice as large | The bonus changed behaviour, not size", "A metric that judges people changes what they do.", "3.2"],
+["tf", "easy", "Defect density makes it possible to compare modules of different size.", "true", "The number of defects is divided by the size.", "1.3"],
+["tf", "medium", "Availability equals MTTF divided by MTBF.", "true", "It is the share of time in which the system is usable.", "2.2"],
+["mcq", "easy", "What is defect density usually divided by?", "Thousand lines of code", "Number of testers | The size of the software is used", "Days of testing | Time does not describe the size", "Number of users | Users do not describe the size", "The size is usually given in KLOC.", "1.1"],
+]
+reserved = [
+["blank", "difficult", "A system with an MTTF of 180 hours and a repair time of 20 hours is available ____ percent of the time.", "90|ninety", "80", "180 divided by 200 is 0.9.", "2.2"],
+]
+
+[[extra]]
+name = "Class notes week 9.pdf"
+title = "Class notes, week 9"
+sections = [["Regression testing", "Regression testing is needed only before a major release. Smaller changes are covered by retesting alone. Ask the teacher which tools we use in the lab."]]
+
+[conflict]
+topic = "Regression testing and automation"
+other = "Regression testing is needed only before a major release."
+quote = "1.2"
+explanation = "The lecture repeats the tests after every change, and the class notes only before a major release."
+
+[[chats]]
+day = -20
+depth = "simple"
+turns = [
+{ ask = "What is the difference between a stub and a mock?", answer = [["A stub stands in for a real dependency and only returns answers that you prepared.", "Unit testing", "3.2"], ["A mock can do more. It also checks how it was called, for example that an email was sent exactly once.", "Unit testing", "3.3"]], general = "A way to remember it: a stub gives, and a mock checks." },
+{ ask = "So where do I need stubs in integration testing?", answer = [["In top-down integration. You start with the main module, and stubs replace the lower modules that are still missing.", "Integration testing", "2.1"], ["In bottom-up integration you need drivers instead, because the callers are missing.", "Integration testing", "2.2"]] },
+]
+
+[[chats]]
+day = -4
+depth = "standard"
+turns = [
+{ ask = "Why is 100 percent branch coverage not enough?", answer = [["Coverage shows which code was executed. It does not show that anyone checked the results.", "White-box testing", "3.1"], ["It also cannot show a requirement that was forgotten, because that requirement has no code.", "White-box testing", "3.2"]], general = "For example, a test can call a discount function for members and for guests, and never compare the price with the expected one." },
+{ ask = "Which tool should I use for mutation testing in Java?", general = "Your documents do not cover mutation testing. In general, PIT is a well-known tool for Java. It changes small parts of the code and checks that at least one test fails." },
+]
