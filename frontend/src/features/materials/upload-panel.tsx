@@ -9,6 +9,9 @@ import { cn } from '../../lib/cn'
 import { ACCEPT, categoryNames, formatSize, fromDrop, fromInput, type PickedFile, sizeProblem } from './files'
 import { useUpload } from './queries'
 
+/** The Android app in android/ cannot hand over a whole folder, and nothing can be dropped there. */
+const inApp = navigator.userAgent.includes('ExamReadyApp')
+
 export function UploadPanel({ courseId }: { courseId: string }) {
   const [files, setFiles] = useState<PickedFile[]>([])
   const [category, setCategory] = useState<Category | ''>('')
@@ -73,16 +76,18 @@ export function UploadPanel({ courseId }: { courseId: string }) {
         <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
           <FileUp aria-hidden className="size-8 text-brand" />
           <div className="min-w-56 flex-1">
-            <p className="font-semibold">Drop files, a folder or a ZIP here</p>
+            <p className="font-semibold">{inApp ? 'Add files or a ZIP' : 'Drop files, a folder or a ZIP here'}</p>
             <p className="text-sm text-muted">
               PDF, Word, PowerPoint, Excel, CSV, text, PNG or JPEG. Up to 50 MB each.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
             <Button onClick={() => fileInput.current?.click()}>Choose files</Button>
-            <Button variant="secondary" onClick={() => folderInput.current?.click()}>
-              Choose folder
-            </Button>
+            {!inApp && (
+              <Button variant="secondary" onClick={() => folderInput.current?.click()}>
+                Choose folder
+              </Button>
+            )}
           </div>
         </div>
       ) : (

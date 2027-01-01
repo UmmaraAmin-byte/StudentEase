@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="server"
+        android:shortcutShortLabel="@string/change_server">
+        <intent
+            android:action="com.studentease.examready.CHANGE_SERVER"
+            android:targetClass="com.studentease.examready.MainActivity"
+            android:targetPackage="com.studentease.examready" />
+    </shortcut>
+</shortcuts>

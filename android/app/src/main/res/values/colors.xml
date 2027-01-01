@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same colors as frontend/src/index.css -->
+<resources>
+    <color name="page">#F5F7F9</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="field">#7C8A98</color>
+    <color name="ink">#17324D</color>
+    <color name="muted">#52667A</color>
+    <color name="brand">#1C5FA8</color>
+    <color name="brand_dark">#154A85</color>
+    <color name="mark">#FFD84D</color>
+    <color name="danger">#B3261E</color>
+</resources>

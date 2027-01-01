@@ -1,3 +1,7 @@
 # Git on Windows would otherwise give every text file Windows line endings. Shell scripts with
 # them do not run in the Linux containers.
 * text=auto eol=lf
+# Windows itself runs these.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.jar binary

@@ -1,0 +1,50 @@
+plugins {
+    id 'com.android.application'
+}
+
+// The key that signs the app for students stays outside this public repository. Without it, the
+// release build is signed with the debug key, which is enough to try it on a phone.
+def keystore = System.getenv('ANDROID_KEYSTORE')
+
+android {
+    namespace 'com.studentease.examready'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.studentease.examready'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+        // With an address here, students need not type one.
+        resValue 'string', 'default_server', System.getenv('EXAMREADY_SERVER') ?: ''
+    }
+    signingConfigs {
+        if (keystore) {
+            release {
+                storeFile file(keystore)
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias 'examready'
+                keyPassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig keystore ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint {
+        warningsAsErrors true
+        // New versions of the tools come out all the time and should not break the build.
+        disable 'OldTargetApi', 'GradleDependency', 'AndroidGradlePluginVersion'
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+}
