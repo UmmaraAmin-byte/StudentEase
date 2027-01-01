@@ -24,7 +24,9 @@ adb uninstall "$app"
 
 [ -n "${ONLINE:-}" ] || exit 0
 adb install "$1/debug/app-debug.apk"
-for i in $(seq 60); do adb shell ls -d /sdcard/Download && break; sleep 1; done
-adb push "/tmp/sample/Lecture 1.pdf" "/sdcard/Download/Lecture 1.pdf"
+for i in $(seq 60); do
+  adb push "/tmp/sample/Lecture 1.pdf" "/sdcard/Download/Lecture 1.pdf" && break
+  sleep 1
+done
 adb shell content call --uri content://media --method scan_volume --arg external_primary
 (cd frontend && npx playwright test -c e2e-android online)
