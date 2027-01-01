@@ -12,15 +12,18 @@ trap "kill $! 2>/dev/null || true" EXIT
 adb install "$1/debug/app-debug.apk"
 # The file picker shows what is in Downloads.
 # The storage is ready a little later than the phone.
-for i in $(seq 60); do adb shell ls -d /sdcard/Download && break; sleep 1; done
-adb push "/tmp/sample/Lecture 1.pdf" "/sdcard/Download/Lecture 1.pdf"
+for i in $(seq 60); do
+  adb push "/tmp/sample/Lecture 1.pdf" "/sdcard/Download/Lecture 1.pdf" && break
+  sleep 1
+done
 adb shell content call --uri content://media --method scan_volume --arg external_primary
 (cd frontend && npx playwright test -c e2e-android)
 
 # The release build is what students get, so see that it starts as well.
 adb uninstall "$app"
 adb install "$1/release/app-release.apk"
+# It opens the server on the internet, which may sleep. So see only that the app stays open here.
+# android/try-online.sh does the rest.
 adb shell am start -W -n "$app/.MainActivity"
-sleep 5
-adb shell uiautomator dump /sdcard/ui.xml
-adb shell cat /sdcard/ui.xml | grep -q "Connect to ExamReady"
+sleep 10
+adb shell pidof "$app"

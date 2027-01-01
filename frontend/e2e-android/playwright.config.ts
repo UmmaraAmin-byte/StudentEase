@@ -6,7 +6,7 @@ export default defineConfig({
   testDir: '.',
   outputDir: '../test-results/android',
   forbidOnly: !!process.env.CI,
-  reporter: 'list',
+  reporter: [['list', { printSteps: true }]],
   workers: 1,
   timeout: 420_000,
   expect: { timeout: 20_000 },

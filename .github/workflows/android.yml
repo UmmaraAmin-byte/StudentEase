@@ -6,11 +6,14 @@ on:
       - android/**
       - frontend/e2e-android/**
       - frontend/src/features/materials/**
+      - site/ExamReady.apk
       - docker-compose.yml
       - infra/phone.*
       - .github/workflows/android.yml
   pull_request:
     paths: *paths
+  # By hand, to try the app that students download against the server on the internet.
+  workflow_dispatch:
 permissions: { contents: read }
 # A newer push makes the older test useless.
 concurrency: { group: "android-${{ github.ref }}", cancel-in-progress: true }
@@ -77,6 +80,8 @@ jobs:
       - if: failure()
         run: |
           docker compose logs --tail 50
+          # What the phone said about the app, and about programs that hang
+          grep -E "studentease|ANR in|ActivityTaskManager|AndroidRuntime" frontend/test-results/phone.log | tail -60
           # If the emulator itself ended, the machine says why: no memory left, or a crash.
           sudo dmesg | grep -iE "out of memory|oom|segfault|trap|qemu" | tail
           free -m
@@ -98,3 +103,31 @@ jobs:
           target: google_apis
           arch: x86
           script: ./android/try-on-old-phone.sh apk
+  online:
+    # Makes an account on the real server and deletes it again, so it runs only when asked.
+    if: github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apk, path: apk }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - name: Prepare the test
+        run: |
+          (cd frontend && npm ci && npx playwright install android)
+          mkdir /tmp/sample && unzip -j frontend/e2e/samples/SQE.zip "*.pdf" -d /tmp/sample
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        env: { ONLINE: readyexam.streamlit.app }
+        with:
+          api-level: 35
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          script: ./android/try-online.sh apk

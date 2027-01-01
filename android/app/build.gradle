@@ -14,10 +14,8 @@ android {
         applicationId 'com.studentease.examready'
         minSdk 26
         targetSdk 35
-        versionCode 1
-        versionName '1.0'
-        // With an address here, students need not type one.
-        resValue 'string', 'default_server', System.getenv('EXAMREADY_SERVER') ?: ''
+        versionCode 2
+        versionName '1.1'
     }
     signingConfigs {
         if (keystore) {
@@ -30,7 +28,13 @@ android {
         }
     }
     buildTypes {
+        // The app opens this address by itself. Without one it asks, as the build for tests does.
+        debug {
+            resValue 'string', 'default_server', ''
+        }
         release {
+            resValue 'string', 'default_server',
+                    System.getenv('EXAMREADY_SERVER') ?: 'https://readyexam.streamlit.app'
             signingConfig keystore ? signingConfigs.release : signingConfigs.debug
         }
     }

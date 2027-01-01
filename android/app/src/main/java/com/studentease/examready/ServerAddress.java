@@ -27,7 +27,36 @@ final class ServerAddress {
     private static final Pattern NAME =
             Pattern.compile("[a-z\\d]([a-z\\d-]*[a-z\\d])?(\\.[a-z\\d]([a-z\\d-]*[a-z\\d])?)*");
 
+    /**
+     * Streamlit Community Cloud runs ExamReady for free. It keeps the plain address for its own page
+     * and puts this in front of ours. See cloud/README.md.
+     */
+    private static final String STREAMLIT = ".streamlit.app";
+    private static final String STREAMLIT_PREFIX = "/~/+";
+
     private ServerAddress() {}
+
+    /** Where the website starts. */
+    static String site(String server) {
+        return sleeps(server) ? server + STREAMLIT_PREFIX + "/app/" : server;
+    }
+
+    /** An address that only ExamReady answers in its own way. */
+    static String health(String server) {
+        return server + (sleeps(server) ? STREAMLIT_PREFIX : "") + "/api/v1/health";
+    }
+
+    /** True for a server that stops without visitors. Its plain address then shows a button to wake it. */
+    static boolean sleeps(String server) {
+        return server.startsWith("https://") && server.endsWith(STREAMLIT);
+    }
+
+    /** Waking can lead through Streamlit's own pages and back. */
+    static boolean wakes(String scheme, String host) {
+        return "https".equals(scheme)
+                && host != null
+                && (host.endsWith(STREAMLIT) || host.endsWith(".streamlit.io"));
+    }
 
     /** Gives "scheme://host" or "scheme://host:port", without a path. */
     static String parse(String typed) throws Invalid {

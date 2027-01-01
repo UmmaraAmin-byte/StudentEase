@@ -19,7 +19,7 @@ final class ServerCheck {
     static Result run(String server) {
         HttpURLConnection connection = null;
         try {
-            connection = (HttpURLConnection) new URL(server + "/api/v1/health").openConnection();
+            connection = (HttpURLConnection) new URL(ServerAddress.health(server)).openConnection();
             connection.setConnectTimeout(TIMEOUT_MS);
             connection.setReadTimeout(TIMEOUT_MS);
             connection.setUseCaches(false);
