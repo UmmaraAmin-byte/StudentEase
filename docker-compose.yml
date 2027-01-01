@@ -60,6 +60,7 @@ services:
       OPERATOR_NAME: ${OPERATOR_NAME:-}
       OPERATOR_CONTACT: ${OPERATOR_CONTACT:-}
       SIGNUPS_OPEN: ${SIGNUPS_OPEN:-true}
+      REGISTER_ATTEMPTS_PER_WINDOW: ${REGISTER_ATTEMPTS_PER_WINDOW:-20}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USER: ${SMTP_USER:-}
@@ -107,6 +108,19 @@ services:
     # Only this computer, unless infra/phone.cmd opens it to phones on the same network.
     ports: ["${WEB_BIND:-127.0.0.1}:8080:80"]
     depends_on: [api]
+    networks: { default: { aliases: [examready.internal] } }
+  # Optional. Makes a computer without a public address reachable. infra/online.cmd turns it on.
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: [online]
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+      # Cloudflare finds the web container by its name only over this one. It needs UDP port 7844.
+      TUNNEL_TRANSPORT_PROTOCOL: quic
+    depends_on: [web]
+    # Not "always": after a restart of the computer, its owner opens it again on purpose.
+    restart: on-failure
 volumes:
   db:
   redis:

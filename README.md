@@ -90,7 +90,7 @@ curl -fsSLO https://raw.githubusercontent.com/UmmaraAmin-byte/StudentEase/main/i
 
 `bash azure.sh stop` turns the server off to save credit, and `bash azure.sh start` turns it on again.
 
-For a demonstration, a Windows computer with Docker can do without a server: install [Tailscale](https://tailscale.com/download), then double-click `infra\online.cmd`. It shows an address that works on any phone while the computer is on. `infra\online.cmd off` closes it. Tailscale's free plan is not for commercial use.
+For a demonstration, a Windows computer with Docker can do without a server and without a domain: double-click `infra\online.cmd`. The first time, it asks you to sign in to a free [Cloudflare](https://dash.cloudflare.com/sign-up) account. It then shows an address that works on any phone while the computer is on, and that stays the same. `infra\online.cmd off` closes it. One upload can be 100 MB at most this way, and the network must let UDP port 7844 out.
 
 Then follow the [launch list](docs/launch.md): email, payments, the AI key and the first administrator.
 
