@@ -28,6 +28,10 @@ Two parts are optional and set in `.env`:
 - **AI features:** set `GEMINI_API_KEY`. A free key from [Google AI Studio](https://aistudio.google.com/apikey) works. It builds the topic map, answers questions, writes and marks practice tests, leads the agents, and reads handwriting, only for students who allow it in their profile. With a free key, Google may use what is sent and people there may read it, so do not use it for confidential files. Without a key, students can still add topics by hand, and handwriting gets basic text recognition.
 - **Virus scanning:** set `CLAMAV_HOST=clamav` and start with `docker compose --profile scan up`. While the scanner is on but not answering, uploads are refused.
 
+## Use it on an Android phone
+
+The app in `android` shows ExamReady from your server. See [its README](android/README.md) for how to install it, connect it and build it.
+
 ## Develop
 
 You need Python 3.12 or later with [uv](https://docs.astral.sh/uv/), and Node 22.
@@ -128,6 +132,8 @@ npm run e2e
 | `ml` | The prediction model: training, reports and its own small service. See [its README](ml/README.md). |
 | `frontend/src/features` | One folder per part of the web app |
 | `frontend/e2e` | Browser tests |
+| `frontend/e2e-android` | Tests of the Android app on an emulator |
+| `android` | The Android app |
 | `infra` | Setup scripts |
 | `site` | The download page for students. GitHub Pages shows it. |
 

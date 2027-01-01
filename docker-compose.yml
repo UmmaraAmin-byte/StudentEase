@@ -104,7 +104,8 @@ services:
     volumes: ["signatures:/var/lib/clamav"]
   web:
     build: frontend
-    ports: ["127.0.0.1:8080:80"]
+    # Only this computer, unless infra/phone.cmd opens it to phones on the same network.
+    ports: ["${WEB_BIND:-127.0.0.1}:8080:80"]
     depends_on: [api]
 volumes:
   db:
