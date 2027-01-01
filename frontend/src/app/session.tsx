@@ -14,13 +14,21 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<Status>('loading')
   const [error, setError] = useState<Error | null>(null)
 
-  const restore = () => {
-    setError(null)
+  const restore = () =>
     refreshSession().then(
-      (ok) => setStatus(ok ? 'signed-in' : 'signed-out'),
-      () => setError(new Error('Could not reach the server. Check your connection and try again.')),
+      (ok) => {
+        setError(null)
+        setStatus(ok ? 'signed-in' : 'signed-out')
+      },
+      () => setError(new Error('Could not reach the server. It may still be starting. Trying again…')),
     )
-  }
+
+  // A server needs a moment after a restart, so the page opens by itself when it is ready.
+  useEffect(() => {
+    if (!error) return
+    const timer = setTimeout(restore, 3000)
+    return () => clearTimeout(timer)
+  }, [error])
 
   useEffect(() => {
     whenSignedOut(() => {

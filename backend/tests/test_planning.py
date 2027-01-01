@@ -119,6 +119,15 @@ def test_revision_comes_after_learning_and_before_the_exam() -> None:
     assert all(t.due > learned for t in revisions)
 
 
+def test_a_topic_is_never_revised_twice_on_one_day() -> None:
+    """Found with the sample data: on full days, several revisions moved to the same free day."""
+    topics = [fact(uuid.UUID(int=i), 0.5 + i / 100) for i in range(1, 9)]
+    for days, minutes in ((9, 120), (16, 60), (24, 30)):
+        made = plan(topics, days=days, minutes=minutes)
+        revisions = [(t.topic, t.due) for t in made.tasks if t.activity == Activity.revise]
+        assert revisions and len(revisions) == len(set(revisions))
+
+
 def test_topics_that_do_not_fit_are_named() -> None:
     topics = [fact(uuid.UUID(int=i), 0.1, share=30 - i) for i in range(1, 25)]
     made = plan(topics, days=3, minutes=60)

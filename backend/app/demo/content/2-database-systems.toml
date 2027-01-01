@@ -1,0 +1,147 @@
+# Written for this demo. It is not taken from any student's or teacher's documents.
+title = "Database Systems"
+code = "CS-314"
+exam_in = 9
+exam_format = "written"
+target = 75
+uploaded = -24
+mapped = -24
+diagnostic = -23
+quizzes = [[-18, 8], [-11, 8], [-4, 8]]
+ready_quiz = 6
+
+[[topics]]
+name = "Entity-relationship model"
+weight = 10
+skill = [0.8, 0.95]
+advice = "Draw the diagram of a library and mark every cardinality."
+sections = [
+["Entities and attributes", "An entity is a thing about which the organisation stores data, such as a student or a course. Attributes describe an entity, and a key attribute identifies each instance. A weak entity has no key of its own and depends on an owner entity."],
+["Relationships", "A relationship connects entities, and its cardinality says how many instances take part. In a many-to-many relationship, such as students and courses, each side can have many partners. It becomes a table of its own that holds the keys of both sides."],
+]
+questions = [
+["mcq", "medium", "How is a many-to-many relationship turned into tables?", "As a table of its own with both keys", "As a foreign key on either side | One column can hold only one partner", "As two tables without keys | The rows could not be connected", "It cannot be stored in tables | A third table stores it", "The new table holds the keys of both sides.", "2.3"],
+["mcq", "medium", "A dependant of an employee is identified only together with that employee. What is it?", "A weak entity", "A key attribute | It is a thing with its own attributes", "A relationship | It is something about which data is stored", "A strong entity | A strong entity has a key of its own", "It has no key of its own and depends on its owner.", "1.3"],
+["mcq", "easy", "What does cardinality describe?", "How many instances take part in a relationship", "The data type of an attribute | Cardinality belongs to relationships", "The number of tables | It says nothing about tables", "The size of the database | Size is not part of the model", "Cardinality says how many partners are possible.", "2.1"],
+["tf", "medium", "A weak entity can be identified without its owner.", "false", "It has no key of its own.", "1.3"],
+["mcq", "difficult", "Students take courses and get one grade for each course. Where does the grade belong?", "In the table of the relationship", "In the student table | A student has many grades", "In the course table | A course gives many grades", "In a table without keys | The grade must name its student and course", "The grade depends on the student and the course together.", "2.3"],
+["tf", "easy", "A key attribute identifies each instance of an entity.", "true", "That is its purpose.", "1.2"],
+["blank", "medium", "An entity without a key of its own is called a ____ entity.", "weak", "strong", "It depends on an owner entity.", "1.3"],
+]
+
+[[topics]]
+name = "Relational model"
+weight = 15
+after = "Entity-relationship model"
+why = "Diagrams are turned into relations"
+skill = [0.65, 0.9]
+advice = "Write the keys and foreign keys of three tables and say what each rule forbids."
+sections = [
+["Keys", "A candidate key is a smallest set of attributes that identifies each row. One of the candidate keys is chosen as the primary key. A foreign key refers to the primary key of another table or is empty."],
+["Integrity rules", "Entity integrity says that no part of a primary key may be null. Referential integrity says that a foreign key must match an existing row or be null. With ON DELETE CASCADE, deleting a parent row also deletes the rows that refer to it."],
+]
+questions = [
+["mcq", "medium", "An order names customer 77, but no such customer exists. Which rule is broken?", "Referential integrity", "Entity integrity | That is about null in a primary key", "Third normal form | That is about dependencies between attributes", "Atomicity | That is a property of transactions", "A foreign key must match an existing row.", "2.2"],
+["mcq", "medium", "What makes a candidate key different from any identifying set of columns?", "No column can be left out", "It has exactly one column | It may have several", "It may contain null values | A key chosen as primary may not", "It is always a number | The type does not matter", "A candidate key is a smallest identifying set.", "1.1"],
+["mcq", "easy", "Which value may never stand in a primary key?", "Null", "Zero | Zero is a normal value", "A date | Dates can be part of a key", "A text | Text can be a key", "Entity integrity forbids null.", "2.1"],
+["tf", "medium", "A table can have several candidate keys but only one primary key.", "true", "One of the candidates is chosen.", "1.2"],
+["mcq", "difficult", "A department is deleted and all its employees disappear as well. What was set on the foreign key?", "ON DELETE CASCADE", "ON DELETE SET NULL | The employees would stay without a department", "ON DELETE RESTRICT | The deletion would be refused", "UNIQUE | It does not act on deletion", "Cascade also deletes the rows that refer to the parent.", "2.3"],
+["tf", "easy", "A foreign key may be null.", "true", "Referential integrity allows a match or null.", "2.2"],
+["blank", "medium", "The candidate key that is chosen for a table is its ____ key.", "primary", "foreign", "One candidate key becomes the primary key.", "1.2"],
+]
+
+[[topics]]
+name = "SQL queries"
+weight = 25
+after = "Relational model"
+why = "Joins follow keys and foreign keys"
+skill = [0.5, 0.85]
+advice = "Write one query with GROUP BY and HAVING and predict its result before you run it."
+sections = [
+["Joins", "An inner join returns only the rows that have a partner in both tables. A left join also keeps the rows of the left table that have no partner and fills the missing columns with null."],
+["Grouping", "GROUP BY puts rows with equal values into one group, and aggregate functions such as COUNT and AVG return one value for each group. WHERE filters rows before grouping. HAVING filters groups after grouping, so it can use aggregate functions."],
+["Null values", "A comparison with null gives unknown, so a row with null never passes such a condition. To find missing values, use IS NULL. COUNT of a column ignores nulls, but COUNT(*) counts every row."],
+]
+questions = [
+["mcq", "medium", "Which query part keeps only departments with more than 10 employees?", "HAVING COUNT(*) > 10", "WHERE COUNT(*) > 10 | WHERE works before grouping and cannot use aggregates", "ORDER BY COUNT(*) > 10 | Ordering removes nothing", "GROUP BY COUNT(*) > 10 | Groups are made from values, not from counts", "HAVING filters groups after grouping.", "2.3"],
+["mcq", "medium", "You want all students, also those without any course. Which join from student to enrolment fits?", "LEFT JOIN", "INNER JOIN | It drops students without a partner", "CROSS JOIN | It pairs every student with every enrolment", "A join on null values | Comparisons with null never match", "A left join keeps rows of the left table without a partner.", "1.2"],
+["mcq", "easy", "How do you find rows where phone is missing?", "WHERE phone IS NULL", "WHERE phone = NULL | A comparison with null gives unknown", "WHERE phone = '' | An empty text is not null", "HAVING phone | HAVING filters groups", "Missing values are found with IS NULL.", "3.2"],
+["tf", "medium", "WHERE can use AVG to filter groups.", "false", "WHERE works on rows before grouping. HAVING can use AVG.", "2.2"],
+["blank", "medium", "The clause that filters groups after grouping is ____.", "HAVING", "WHERE", "HAVING works after GROUP BY.", "2.3"],
+["mcq", "difficult", "A table has 10 rows, and email is null in 3 of them. What do COUNT(*) and COUNT(email) return?", "10 and 7", "10 and 10 | COUNT of a column ignores nulls", "7 and 7 | COUNT(*) counts every row", "7 and 10 | The two are the other way round", "COUNT(*) counts rows. COUNT(email) counts values.", "3.3"],
+["tf", "easy", "An inner join keeps rows that have no partner.", "false", "Only rows with a partner in both tables are returned.", "1.1"],
+["mcq", "medium", "A query groups 200 employees by 8 departments and selects AVG(salary). How many rows come back?", "8", "200 | Each group gives one row", "1 | That would be without GROUP BY", "1600 | Grouping makes fewer rows, not more", "An aggregate function returns one value for each group.", "2.1"],
+["mcq", "easy", "What fills the missing columns in a left join?", "Null", "Zero | Zero would be a real value", "An empty text | An empty text is a value too", "The value of the row before | Rows are independent", "Columns without a partner become null.", "1.2"],
+]
+
+[[topics]]
+name = "Normalization"
+weight = 20
+after = "Relational model"
+why = "Normal forms are defined with keys"
+skill = [0.25, 0.55]
+advice = "Write down the functional dependencies first, then test each normal form in order."
+sections = [
+["Functional dependencies", "An attribute B depends on A if each value of A goes with exactly one value of B. Repeated facts cause anomalies: an update must change many rows, and deleting the last row can lose a fact."],
+["First to third normal form", "A table is in first normal form if every field holds one value. It is in second normal form if no non-key attribute depends on only a part of a composite key. It is in third normal form if no non-key attribute depends on another non-key attribute."],
+["Boyce-Codd normal form", "A table is in BCNF if the left side of every dependency is a candidate key or contains one. BCNF is stricter than third normal form. Splitting a table must be lossless, so that a join gives back the original rows."],
+]
+questions = [
+["mcq", "medium", "Table (student, course, grade, student_name) has the key (student, course). Which normal form is broken first?", "Second normal form", "First normal form | Every field holds one value", "Third normal form | The problem already appears one form earlier", "None of them | student_name depends on only a part of the key", "student_name depends on student alone, which is a part of the key.", "2.2"],
+["mcq", "medium", "Table (emp, dept, dept_phone) has the key emp, and dept gives dept_phone. What is broken?", "Third normal form", "First normal form | Every field holds one value", "Second normal form | The key has one attribute, so it has no parts", "Nothing | dept_phone depends on a non-key attribute", "A non-key attribute depends on another non-key attribute.", "2.3"],
+["mcq", "easy", "A field holds the text '0300-1, 0300-2' with two phone numbers. Which form is broken?", "First normal form", "Second normal form | That is about parts of a key", "Third normal form | That is about non-key attributes", "BCNF | The problem appears much earlier", "Every field must hold one value.", "2.1"],
+["tf", "medium", "Every table in BCNF is also in third normal form.", "true", "BCNF is the stricter of the two.", "3.2"],
+["blank", "medium", "A split from which a join gives back the original rows is called ____.", "lossless|lossless split|lossless decomposition", "normal", "Nothing is lost and no false rows appear.", "3.3"],
+["mcq", "difficult", "Deleting the last student of a course also removes the only record of the course fee. What is this?", "A deletion anomaly", "An update anomaly | Nothing had to be changed in many rows", "A lossless split | No table was split", "A referential error | No foreign key is broken", "Deleting a row lost a fact that was stored only there.", "1.2"],
+["tf", "easy", "Repeated facts can cause update anomalies.", "true", "The same fact must be changed in many rows.", "1.2"],
+]
+
+[[topics]]
+name = "Transactions"
+weight = 20
+after = "SQL queries"
+why = "A transaction is a group of SQL statements"
+skill = [0.4, 0.75]
+advice = "For each isolation problem, write the order of reads and writes that causes it."
+sections = [
+["ACID", "A transaction is a group of operations that belong together. Atomicity means that all of them happen or none. Consistency means that the rules of the database hold before and after. Isolation means that parallel transactions do not disturb each other. Durability means that a committed change survives a crash."],
+["Problems of parallel work", "A dirty read sees data that another transaction has not committed yet. A lost update happens when two transactions read the same value and the second write overwrites the first. Two-phase locking first collects locks and then releases them, and it guarantees serializable schedules."],
+]
+questions = [
+["mcq", "medium", "Money leaves account A, and the power fails before it reaches account B. Which property makes A whole again?", "Atomicity", "Isolation | No other transaction is involved", "Durability | The transaction was not committed", "Normalization | It is not a property of transactions", "All operations happen or none.", "1.2"],
+["mcq", "medium", "Two clerks read stock 10. One writes 9 and the other writes 8. What happened?", "A lost update", "A dirty read | Both read committed data", "A deadlock | Nobody waits for a lock", "A durable write | The first change was overwritten", "The second write overwrote the first.", "2.2"],
+["mcq", "easy", "What does durability promise?", "A committed change survives a crash", "Queries are fast | Speed is not part of ACID", "No two users work at once | That is not promised", "Every table has a key | That is entity integrity", "Durability is about committed changes.", "1.5"],
+["tf", "medium", "A dirty read sees data that is already committed.", "false", "It sees data that another transaction has not committed yet.", "2.1"],
+["mcq", "difficult", "Under two-phase locking, a transaction releases a lock and then asks for a new one. What is true?", "It breaks the protocol", "It is the normal second phase | In the second phase locks are only released", "It makes the schedule serializable | The guarantee is lost", "It causes a dirty read every time | That can happen but need not", "First locks are collected, then released, and never mixed.", "2.3"],
+["blank", "medium", "The property that all operations of a transaction happen or none is called ____.", "atomicity", "isolation", "It is the A in ACID.", "1.2"],
+["tf", "easy", "Isolation means that parallel transactions do not disturb each other.", "true", "It is the I in ACID.", "1.4"],
+["mcq", "medium", "A report reads a price that another transaction has changed but not committed. What is this?", "A dirty read", "A lost update | Nothing was overwritten", "A cascade | That belongs to foreign keys", "A lossless split | That belongs to normalization", "The data was not committed yet.", "2.1"],
+]
+
+[[topics]]
+name = "Indexing"
+weight = 10
+after = "SQL queries"
+why = "An index is chosen for the queries that are run"
+skill = [0.55, 0.8]
+advice = "For three queries, say which column you would index and what it costs."
+sections = [
+["How an index helps", "An index lets the database find rows without reading the whole table. A B+ tree keeps its keys sorted, so it supports both equality and range searches. A hash index supports only equality searches."],
+["What an index costs", "Every insert, update and delete must also change the indexes, so too many of them slow down writing. An index helps little if most rows match the condition."],
+]
+questions = [
+["mcq", "medium", "Which index supports the condition price BETWEEN 100 AND 200?", "A B+ tree", "A hash index | It supports only equality", "Any index on another column | The index must hold the price", "No index can | Sorted keys support ranges", "The sorted keys of a B+ tree support range searches.", "1.2"],
+["mcq", "medium", "A table gets thousands of inserts a minute and is rarely read. What about many indexes?", "They slow the inserts down", "They speed the inserts up | Each index must be changed as well", "They have no effect on writing | Every insert changes them", "They save disk space | They need space of their own", "Every insert must also change the indexes.", "2.1"],
+["mcq", "easy", "What does an index avoid?", "Reading the whole table", "Writing to the table | Writing is still needed", "Using a primary key | Keys usually have an index", "Making a backup | The two are not related", "Rows are found without a full scan.", "1.1"],
+["tf", "medium", "A hash index supports range searches.", "false", "It supports only equality searches.", "1.3"],
+["mcq", "difficult", "90 percent of the rows have status 'active'. How much does an index on status help to find them?", "Little, because most rows match", "A lot, because equality is fast | Nearly the whole table is read anyway", "A lot, because the values are sorted | Sorting does not reduce the rows to read", "It makes the result wrong | An index never changes the result", "If most rows match, reading the table is as good.", "2.2"],
+["tf", "easy", "A B+ tree keeps its keys sorted.", "true", "That is why it supports range searches.", "1.2"],
+["blank", "medium", "An index that supports only equality searches is a ____ index.", "hash", "tree", "A hash keeps no order.", "1.3"],
+]
+
+[[chats]]
+day = -10
+depth = "standard"
+turns = [
+{ ask = "When do I use HAVING and when WHERE?", answer = [["Use WHERE to filter rows before they are grouped.", "SQL queries", "2.2"], ["Use HAVING to filter whole groups afterwards. Only HAVING can use aggregate functions such as COUNT.", "SQL queries", "2.3"]], general = "For example: departments with more than 10 people need HAVING COUNT(*) > 10, and people hired after 2020 need WHERE." },
+]

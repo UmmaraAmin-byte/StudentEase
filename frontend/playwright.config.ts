@@ -12,7 +12,8 @@ export default defineConfig({
   },
   projects: [
     { name: 'desktop', use: devices['Desktop Chrome'] },
-    { name: 'phone', use: { ...devices['Desktop Chrome'], viewport: { width: 360, height: 740 } } },
+    // The tests of the sample data set the sizes themselves.
+    { name: 'phone', testIgnore: 'demo.spec.ts', use: { ...devices['Desktop Chrome'], viewport: { width: 360, height: 740 } } },
   ],
   webServer: [
     {

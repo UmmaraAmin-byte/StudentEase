@@ -33,6 +33,22 @@ from app.workers.tasks import celery_app
 # Jobs run at once in the test process, through the same code as in a worker.
 celery_app.conf.task_always_eager = True
 
+# The kind of each file. Run one kind with, for example, `pytest -m security`.
+# A file that is not named here tests several parts together, so it is an integration test.
+KINDS = {
+    "unit": ("test_planning", "test_file_checks", "test_units"),
+    "security": ("test_security", "test_isolation", "test_attacks", "test_auth"),
+    "reliability": ("test_robustness",),
+}
+
+
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+    for item in items:
+        name = item.path.stem
+        kind = next((k for k, files in KINDS.items() if name in files), "integration")
+        item.add_marker(kind)
+
+
 PASSWORD = "correct horse battery"
 AGREED = {"is_adult": True, "accepts_terms": True}
 

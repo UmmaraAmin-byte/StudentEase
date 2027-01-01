@@ -3,9 +3,13 @@
 import logging
 import uuid
 
+import redis
+from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DataError, OperationalError
+from sqlalchemy.exc import TimeoutError as NoConnection
 from starlette.exceptions import HTTPException
 
 from app.config import get_settings
@@ -74,6 +78,25 @@ def install(app: FastAPI) -> None:
     @app.exception_handler(HTTPException)
     async def http_error(request: Request, exc: HTTPException) -> JSONResponse:
         return _body(request, exc.status_code, "http_error", str(exc.detail))
+
+    async def part_is_down(request: Request, exc: Exception) -> JSONResponse:
+        """The database, Redis or the file storage does not answer. Nothing was saved."""
+        counters.add("server_errors")
+        log.error("%s, request_id=%s", type(exc).__name__, request.state.request_id)
+        message = "A part of this service is not answering. Try again in a minute."
+        response = _body(request, 503, "try_later", message)
+        response.headers["Retry-After"] = "30"
+        return response
+
+    for down in (OperationalError, NoConnection, redis.RedisError, BotoCoreError, ClientError):
+        app.add_exception_handler(down, part_is_down)
+
+    @app.exception_handler(DataError)
+    async def cannot_be_stored(request: Request, exc: DataError) -> JSONResponse:
+        """For example a zero byte inside a text, which PostgreSQL refuses."""
+        log.warning("The database refused a value: %s", type(exc.orig).__name__)
+        message = "Some of this text has characters that cannot be stored"
+        return _body(request, 422, "invalid_input", message)
 
     @app.exception_handler(RequestValidationError)
     async def invalid(request: Request, exc: RequestValidationError) -> JSONResponse:
