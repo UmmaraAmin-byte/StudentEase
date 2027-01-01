@@ -64,6 +64,7 @@ Lighthouse gives the start page 98 of 100 for speed on a phone and 100 on a comp
 9. The dashboard was one long column on a computer. It now has two.
 10. On a laptop, the clock for scheduled jobs (moving missed tasks, ending stuck files) stopped after 6 minutes, because its small file could not be locked. It now needs no file, and missed tasks are also moved right after every start.
 11. When the queue restarted in the middle of a job, the worker ended for good. Docker now starts it again.
+12. After an update the web page could lose the app and show an error until it was restarted, because it remembered an old address. It now asks for the address again.
 
 ## Failed on the way
 
@@ -72,7 +73,7 @@ Lighthouse gives the start page 98 of 100 for speed on a phone and 100 on a comp
 
 ## Not tested
 
-- The quality of the real Gemini's questions, marks and topics. See [requirements status](requirements-status.md).
+- The quality of the real Gemini's questions, marks and topics. One run with the real Gemini on the sample notes worked from start to end on a laptop: a quiz, a mock exam, a plan, the assistant, the agents, and a new exam of 11 questions whose 5 written answers were all marked. That shows that it works, not how good it is. Handwriting was not part of it. See [requirements status](requirements-status.md).
 - Real phones, and browsers other than Chromium. The sizes above are windows of a browser.
 - Use by real students, or with a screen reader.
 - An attack by a professional tester.
