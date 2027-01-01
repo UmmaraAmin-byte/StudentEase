@@ -17,6 +17,7 @@ services:
   ml: *always
   api: *always
   worker: *always
+  reader: *always
   web: *always
   clamav: *always
 volumes:

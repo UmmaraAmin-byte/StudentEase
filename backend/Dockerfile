@@ -22,5 +22,5 @@ RUN apt-get update \
   && apt-get install -y --no-install-recommends libreoffice-writer libreoffice-impress fonts-liberation fonts-dejavu \
   && rm -rf /var/lib/apt/lists/*
 USER app
-CMD ["celery", "-A", "app.workers.tasks", "worker", "--loglevel=INFO", "--concurrency=2", \
+CMD ["celery", "-A", "app.workers.tasks", "worker", "--loglevel=INFO", "--concurrency=3", \
   "--beat", "--schedule=/tmp/beat"]

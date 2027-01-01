@@ -6038,6 +6038,28 @@
       "type": "integer",
       "title": "Page Count"
      },
+     "pages_read": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pages Read"
+     },
+     "pages_total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pages Total"
+     },
      "duplicate_of": {
       "anyOf": [
        {
@@ -6092,6 +6114,10 @@
       "type": "integer",
       "title": "Total"
      },
+     "unread": {
+      "type": "integer",
+      "title": "Unread"
+     },
      "archives": {
       "items": {
        "$ref": "#/components/schemas/ArchiveOut"
@@ -6104,6 +6130,7 @@
     "required": [
      "items",
      "total",
+     "unread",
      "archives"
     ],
     "title": "MaterialPage"

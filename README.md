@@ -110,7 +110,7 @@ npm run e2e
 ## How a document is read
 
 1. The API checks each file by its content, stores it privately and queues a job.
-2. The worker reads it in a separate process that has no passwords or keys, a memory limit and a time limit. That process can still reach the network, so run the worker on a restricted network in production.
+2. A worker of its own (`reader` in Docker) takes one file after another, so that topic maps, tests and agents never wait behind a pile of uploads. On a server with many students and memory to spare, set `FILE_READERS=2`. It reads the file in a separate process that has no passwords or keys, a memory limit and a time limit. That process can still reach the network, so run the worker on a restricted network in production.
 3. Word and PowerPoint files become PDFs first. Pages with no text go through text recognition (PP-OCR).
 4. Each page is cut into passages. A passage belongs to one page, so a search result can always name its source.
 5. Search combines meaning (bge-small-en-v1.5 vectors) and words (PostgreSQL full text).

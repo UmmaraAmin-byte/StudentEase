@@ -18,6 +18,7 @@ from app.db.session import act_as, get_engine
 from app.platform import llm
 from app.services import assessments
 from app.services.marking import mark_by_key, normal
+from app.services.passages import Passage
 from app.workers import tasks
 from tests.conftest import Student
 from tests.test_topics import allow
@@ -250,14 +251,52 @@ def test_other_formats_are_checked_too(student, course, examiner, kind, change) 
     assert student.get(f"assessments/{r.json()['id']}").json()["stage"] == "failed"
 
 
-def test_a_failed_question_is_tried_once_more(student, course, examiner) -> None:  # type: ignore[no-untyped-def]
+def test_a_failed_question_is_tried_again(student, course, examiner) -> None:  # type: ignore[no-untyped-def]
     examiner.spoil = lambda q: q if examiner.made > 3 else q | {"passage": 99}
     test = make(student, course, mode="quiz", level="easy", question_count=3)
     assert (test["question_count"], test["note"]) == (3, None)
     examiner.spoil = lambda q: q if q["order"] == 1 else q | {"passage": 99}
     test = make(student, course, mode="quiz", level="difficult", question_count=4)
-    assert test["question_count"] == 2
-    assert "Only 2 of 4" in test["note"]
+    assert test["question_count"] == 3
+    assert test["note"].startswith("3 of 4 questions are ready")
+    # The next try says what was wrong, and nothing of the refused question.
+    assert "<refused order" not in examiner.requests[-3][1]
+    for _, material in examiner.requests[-2:]:
+        assert ">The passage number was not one of those given.</refused>" in material
+
+
+def test_an_exam_with_fewer_questions_has_less_time(student, course, examiner) -> None:  # type: ignore[no-untyped-def]
+    examiner.spoil = lambda q: q if q["order"] == 1 else q | {"marking_points": ["One"]}
+    test = make(student, course, mode="mock", types=["short"], minutes=29)
+    assert test["question_count"] == 5 and test["minutes"] == 21
+    assert "5 of 7 questions" in test["note"] and "21 minutes" in test["note"]
+
+
+@pytest.mark.parametrize(
+    "kind,points", [("short", 5), ("scenario", 7), ("long", 10), ("programming", 8)]
+)
+def test_a_few_more_marking_points_are_fine(student, course, examiner, kind, points) -> None:  # type: ignore[no-untyped-def]
+    examiner.spoil = lambda q: q | {"marking_points": [f"Point {i}" for i in range(points)]}
+    test = begin(student, course, mode="mock", types=[kind], minutes=20)
+    assert test["note"] is None and {q["max_marks"] for q in test["questions"]} == {points}
+
+
+@pytest.mark.parametrize(
+    "quote,found",
+    [
+        ("Paging moves fixed blocks", True),
+        ("Paging moves fixed blocks ... from a slow disk", True),
+        ("Paging moves fixed blocks […] from a slow disk.", True),
+        ("Paging moves ... slow disk", False),  # parts of two words prove nothing
+        ("from a slow disk ... Paging moves fixed blocks", False),
+        ("Paging moves fixed blocks ... from a fast disk", False),
+        ("...", False),
+    ],
+)
+def test_a_shortened_quote_must_still_be_in_the_passage(quote: str, found: bool) -> None:
+    text = "Paging moves fixed blocks of memory to and from a slow disk."
+    passage = Passage(uuid.uuid4(), None, text, uuid.uuid4(), "a.txt")
+    assert passage.says(quote) is found
 
 
 def test_unused_questions_are_used_before_new_ones(student, course, examiner) -> None:  # type: ignore[no-untyped-def]

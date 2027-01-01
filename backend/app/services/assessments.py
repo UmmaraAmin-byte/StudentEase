@@ -198,7 +198,8 @@ def prepare(db: Session, user_id: uuid.UUID, assessment_id: uuid.UUID) -> None:
         ),
         key=lambda t: order[str(t.id)],
     )
-    made = questions.supply(db, user_id, row.course_id, plan(row, topics) if topics else [])
+    orders = plan(row, topics) if topics else []
+    made = questions.supply(db, user_id, row.course_id, orders)
 
     row = find(db, user_id, assessment_id, lock=True)
     if row is None:  # deleted meanwhile
@@ -224,8 +225,19 @@ def prepare(db: Session, user_id: uuid.UUID, assessment_id: uuid.UUID) -> None:
             for i, q in enumerate(made, 1)
         )
     short = row.question_count < wanted
-    note = f"Only {row.question_count} of {wanted} questions could be made from your documents."
-    set_stage(row, Stage.ready, note if short else None)
+    note = (
+        f"{row.question_count} of {wanted} questions are ready. The others did not pass our checks."
+    )
+    if short and row.minutes:
+        # Less to answer, so less time. The marks of each minute stay about the same.
+        share = sum(MINUTES[q.type] for q in made) / sum(MINUTES[o.type] for o in orders)
+        row.minutes = max(5, round(row.minutes * share))
+        note += f" The time is now {row.minutes} minutes."
+    set_stage(
+        row,
+        Stage.ready,
+        f"{note} For a full test, delete this one and prepare it again." if short else None,
+    )
     db.flush()
 
 

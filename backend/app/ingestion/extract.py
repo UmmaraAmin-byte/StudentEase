@@ -6,10 +6,12 @@ keys, a memory limit and a time limit. It talks to the rest of the app through f
 
 import csv
 import io
+import os
 import resource
 import statistics
 import subprocess  # noqa: S404
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -18,12 +20,12 @@ import pypdfium2.raw as pdfium_c
 from PIL import Image, ImageOps
 
 from app.ingestion.filetypes import BadFile, decode_text
-from app.ingestion.pages import Block, ExtractedPage, Extraction
+from app.ingestion.pages import PROGRESS, Block, ExtractedPage, Extraction
 
 MAX_PAGES = 1500
 MAX_OCR_PAGES = 400
 IMAGE_PAGES = 300  # longer documents keep page pictures only where OCR was used
-TABLE_PAGES = 200
+TABLE_SECONDS = 60  # after that, the other tables are read as plain text
 MAX_ROWS = 5000
 ROWS_PER_PAGE = 50
 UNSURE_BELOW = 0.85
@@ -106,7 +108,8 @@ def _read_pdf(path: Path, out: Path, word: str) -> list[ExtractedPage]:
         ) from error
     if len(pdf) > MAX_PAGES:
         raise BadFile(f"The document has more than {MAX_PAGES} pages. Split it into parts.")
-    tables = _find_tables(path) if len(pdf) <= TABLE_PAGES else {}
+    _tell(out, 0, len(pdf))
+    tables = _find_tables(path, [i for i in range(len(pdf)) if _may_have_table(pdf[i])])
     raw = [_page_lines(pdf[i]) for i in range(len(pdf))]
     body = _body_size([line for lines, _, _ in raw for line in lines])
     pages, ocr_used = [], 0
@@ -128,7 +131,15 @@ def _read_pdf(path: Path, out: Path, word: str) -> list[ExtractedPage]:
             page = ExtractedPage(label=label, blocks=blocks, figures=figures)
         page.image = image.name if image else None
         pages.append(page)
+        _tell(out, i + 1, len(pdf))
     return pages
+
+
+def _tell(out: Path, done: int, total: int) -> None:
+    """Say how far the reading is, for the student who waits."""
+    new = out / f"{PROGRESS}.new"
+    new.write_text(f"{done}/{total}")
+    new.replace(out / PROGRESS)
 
 
 def _render(page: Any, dpi: int) -> Image.Image:
@@ -185,14 +196,30 @@ def _body_size(lines: list[Line]) -> float:
     return max(weights, key=lambda s: weights[s]) if weights else 0
 
 
-def _find_tables(path: Path) -> dict[int, list[tuple[tuple[float, ...], str]]]:
+def _may_have_table(page: Any) -> bool:
+    """A quick look for drawn lines, because the real search takes far longer than all the rest.
+    A page with very many lines is a drawing."""
+    parts = 0
+    for item in page.get_objects(filter=[pdfium_c.FPDF_PAGEOBJ_PATH], max_depth=3):
+        parts += max(pdfium_c.FPDFPath_CountSegments(item), 0)
+        if parts > 20_000:
+            return False
+    return parts >= 8  # four lines with a start and an end
+
+
+def _find_tables(path: Path, wanted: list[int]) -> dict[int, list[tuple[tuple[float, ...], str]]]:
     """Tables with drawn lines, as (box in PDF coordinates, Markdown)."""
     import pdfplumber
 
     found: dict[int, list[tuple[tuple[float, ...], str]]] = {}
+    if not wanted:
+        return found
+    end = time.monotonic() + TABLE_SECONDS
     try:
-        with pdfplumber.open(path) as pdf:
-            for i, page in enumerate(pdf.pages):
+        with pdfplumber.open(path, pages=[i + 1 for i in wanted]) as pdf:
+            for i, page in zip(wanted, pdf.pages, strict=True):
+                if time.monotonic() > end:
+                    break
                 # Without several lines there is no table, and searching is slow.
                 if 4 <= len(page.rects) + len(page.lines) <= 2000:
                     for table in page.find_tables():
@@ -269,7 +296,18 @@ def _ocr(picture: Image.Image, label: str) -> ExtractedPage:
     import numpy
     from rapidocr import RapidOCR
 
-    _reader = _reader or RapidOCR()
+    if _reader is None:
+        # Half of the processor, so that the app stays quick for the student meanwhile.
+        # Lines are found in a smaller copy of the page and read from the large one.
+        threads = max(1, (os.cpu_count() or 2) // 2)
+        _reader = RapidOCR(
+            params={
+                "EngineConfig.onnxruntime.intra_op_num_threads": threads,
+                "Det.limit_type": "max",
+                "Det.limit_side_len": 1280,
+                "Rec.rec_batch_num": 1,  # no short line is filled up to a long one
+            }
+        )
     result = _reader(numpy.asarray(picture)[:, :, ::-1])
     lines = list(zip(result.txts or (), result.scores or (), strict=True))
     if not lines:
@@ -352,6 +390,7 @@ def _table_pages(sheet: str, rows: Any) -> list[ExtractedPage]:
 def main() -> None:
     source, kind, out, memory = sys.argv[1:5]
     limit = int(memory)
+    os.nice(10)  # anything that a student waits for goes first
     resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
     folder = Path(out)
     try:

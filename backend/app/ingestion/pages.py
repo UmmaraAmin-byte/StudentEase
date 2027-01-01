@@ -2,6 +2,8 @@ from typing import Literal
 
 from pydantic import BaseModel
 
+PROGRESS = "progress"  # the reader keeps "pages done/all pages" in a small file of this name
+
 
 class Block(BaseModel):
     kind: Literal["heading", "text", "table"]

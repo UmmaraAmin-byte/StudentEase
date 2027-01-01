@@ -1,5 +1,6 @@
 import uuid
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 import httpx
 import jwt
@@ -11,6 +12,7 @@ from app.config import get_settings
 from app.db.models import Chunk, Material, Status
 from app.db.session import act_as, get_engine
 from app.platform import llm, storage
+from app.services import materials
 from app.workers import tasks
 from tests import files
 from tests.conftest import Student
@@ -469,3 +471,35 @@ def test_a_file_does_not_hang_when_the_worker_dies(student: Student, course: str
         assert fresh(student, sent)["status"] == expected
     assert student.post(f"materials/{sent['id']}/retry").status_code in (200, 202)
     assert fresh(student, sent)["status"] == "ready"
+
+
+def test_reading_files_does_not_hold_up_other_jobs() -> None:
+    router = tasks.celery_app.amqp.router
+    queues = {
+        name: router.route({}, f"app.workers.tasks.{name}")["queue"].name
+        for name in ("process_material", "build_map", "prepare_assessment", "run_agents")
+    }
+    assert queues.pop("process_material") == "files"
+    assert set(queues.values()) == {"celery"}
+    # A worker that is started without a choice serves both.
+    assert set(tasks.celery_app.amqp.queues) == {"celery", "files"}
+
+
+def test_the_student_sees_how_far_the_reading_is(
+    student: Student, course: str, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(tasks.process_material, "delay", lambda *_: None)
+    sent = student.upload_one(course, "a.txt", b"Paging moves pages.")
+    url = f"courses/{course}/materials"
+    assert student.get(url).json()["unread"] == 1
+    with Session(get_engine()) as db:
+        act_as(db, uuid.UUID(student.get("me").json()["id"]))
+        row = db.get(Material, uuid.UUID(sent["id"]))
+        assert row
+        row.status = Status.processing
+        db.commit()
+    assert student.get(url).json()["items"][0]["pages_read"] is None
+    (tmp_path / "progress").write_text("3/12")
+    materials.tell_progress(uuid.UUID(sent["id"]), tmp_path / "progress")
+    item = student.get(url).json()["items"][0]
+    assert (item["pages_read"], item["pages_total"]) == (3, 12)

@@ -298,6 +298,9 @@ class MaterialOut(Output):
     status: Status
     error: str | None
     page_count: int
+    # Only while it is being read.
+    pages_read: int | None = None
+    pages_total: int | None = None
     duplicate_of: uuid.UUID | None
     pages_to_review: int = 0
     review_pages: list[int] = []
@@ -313,6 +316,7 @@ class ArchiveOut(Output):
 class MaterialPage(Output):
     items: list[MaterialOut]
     total: int
+    unread: int  # waiting or being read
     # ZIP files of the last day that are waiting or could not be unpacked.
     archives: list[ArchiveOut]
 

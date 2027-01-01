@@ -347,6 +347,13 @@ def test_waiting_students_go_before_background_work(monkeypatch: pytest.MonkeyPa
         llm._take_turn(True)
     llm._take_turn(False)
     assert now[0] >= 60_060  # it waited for the next minute
+    now[0] = 120_000
+    monkeypatch.setattr(get_settings(), "gemini_requests_per_minute", 9)
+    for _ in range(2):
+        llm._take_turn(False, llm._KEPT_FREE_BY_READING)
+    assert now[0] == 120_000
+    llm._take_turn(False, llm._KEPT_FREE_BY_READING)
+    assert now[0] >= 120_060  # handwriting leaves most of the minute to topic maps and tests
 
 
 def test_permission_for_a_paid_key_does_not_cover_a_free_one(

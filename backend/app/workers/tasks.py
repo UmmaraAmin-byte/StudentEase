@@ -6,6 +6,7 @@ import os
 import subprocess  # noqa: S404
 import sys
 import tempfile
+import time
 import uuid
 from pathlib import Path
 
@@ -13,6 +14,7 @@ import redis
 from botocore.exceptions import BotoCoreError, ClientError
 from celery import Celery
 from celery.signals import worker_ready
+from kombu import Queue
 from kombu.exceptions import OperationalError as QueueError
 from sqlalchemy import delete, select
 from sqlalchemy.exc import OperationalError
@@ -38,7 +40,7 @@ from app.errors import AppError
 from app.ingestion import archives
 from app.ingestion.chunking import split_page
 from app.ingestion.filetypes import BadFile
-from app.ingestion.pages import Block, ExtractedPage, Extraction, page_text, parse_text
+from app.ingestion.pages import PROGRESS, Block, ExtractedPage, Extraction, page_text, parse_text
 from app.platform import counters, llm, storage
 from app.platform.store import get_redis
 from app.services import (
@@ -71,6 +73,11 @@ celery_app.conf.update(
     # Longer than the longest job, or Redis would hand a running job to a second worker.
     broker_transport_options={"visibility_timeout": 3600, "socket_timeout": 5},
     task_publish_retry=False,
+    # Reading files can take an hour for a whole course. A topic map or a test must not wait for
+    # that, so files have their own queue. A worker that is not told otherwise serves both.
+    task_queues=[Queue(name) for name in operations.QUEUES],
+    task_default_queue=operations.QUEUES[0],
+    task_routes={"app.workers.tasks.process_material": {"queue": operations.QUEUES[1]}},
     beat_schedule={
         "plans": {"task": "app.workers.tasks.check_all_plans", "schedule": 3600.0},
         "stuck": {"task": "app.workers.tasks.end_stuck_files", "schedule": 120.0},
@@ -199,10 +206,16 @@ def _extract(material: Material, folder: Path) -> list[ExtractedPage]:
         stderr=subprocess.DEVNULL,
         start_new_session=True,
     )
+    end = time.monotonic() + get_settings().extract_timeout
     try:
-        process.wait(get_settings().extract_timeout)
-    except subprocess.TimeoutExpired:
-        raise BadFile("The document took too long to read. Split it into parts.") from None
+        while True:
+            try:
+                process.wait(min(1, max(0.01, end - time.monotonic())))
+                break
+            except subprocess.TimeoutExpired:
+                materials.tell_progress(material.id, folder / PROGRESS)
+            if time.monotonic() > end:
+                raise BadFile("The document took too long to read. Split it into parts.")
     finally:
         # Also ends LibreOffice, which is a child of this process.
         try:

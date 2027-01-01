@@ -125,15 +125,22 @@ def list_materials(
 ) -> MaterialPage:
     academics.get_course(db, user.id, course_id)
     rows, total, review = materials.library(db, user.id, course_id, limit, offset)
+    reading = materials.progress(rows)
     items = []
     for row in rows:
         item = MaterialOut.model_validate(row)
+        item.pages_read, item.pages_total = reading.get(row.id, (None, None))
         item.pages_to_review = review.get(row.id, 0)
         items.append(item)
     archives = [
         ArchiveOut.model_validate(b) for b in materials.open_archives(db, user.id, course_id)
     ]
-    return MaterialPage(items=items, total=total, archives=archives)
+    return MaterialPage(
+        items=items,
+        total=total,
+        unread=materials.unread(db, user.id, course_id),
+        archives=archives,
+    )
 
 
 @router.get("/materials/{material_id}")

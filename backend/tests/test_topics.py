@@ -230,6 +230,21 @@ def test_without_a_syllabus_topics_come_from_headings(student: Student, gemini) 
     assert found["topics"][0]["exam_weight"] is None and found["topics"][0]["sources"]
 
 
+def test_a_large_course_asks_several_questions_at_once(student: Student, gemini) -> None:  # type: ignore[no-untyped-def]
+    allow(student)
+    course = student.new_course()
+    wanted = [f"Method {chr(65 + i // 26)}{chr(65 + i % 26)}" for i in range(30)]
+    parts = [(name, f"{name} checks one thing. " * 3) for name in wanted]
+    student.upload_one(course, "book.pdf", files.pdf(*parts))
+    gemini.topics, gemini.order = [(n, None, None, n) for n in wanted], []
+    found = build(student, course)
+    assert sorted(names(found)) == wanted
+    # Each answer went to its own topics, whatever order the answers came in.
+    quotes = [(t["name"], s["quote"]) for t in found["topics"] for s in t["sources"]]
+    assert len(quotes) >= 10 and all(name in quote for name, quote in quotes)
+    assert len(gemini.sent) == 1 + 4 + 1
+
+
 def test_corrections_survive_a_new_build(student: Student, course: str) -> None:
     before = build(student, course)
     unit = topic(before, "Unit testing")["id"]

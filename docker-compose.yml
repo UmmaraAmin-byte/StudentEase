@@ -82,12 +82,21 @@ services:
       redis: { condition: service_healthy }
       s3: { condition: service_healthy }
       ml: { condition: service_healthy }
+  # Topic maps, tests, agents and everything else that a student waits for.
   worker:
-    build: { context: backend, target: worker }
+    build: &worker { context: backend, target: worker }
+    command: celery -A app.workers.tasks worker --loglevel=INFO --queues=celery --concurrency=2 --beat --schedule=/tmp/beat
+    environment: *app
+    depends_on: *ready
+    mem_limit: 2g
+  # Reads uploaded files, one after another, so that they never hold up the worker above.
+  reader:
+    build: *worker
+    command: celery -A app.workers.tasks worker --loglevel=INFO --queues=files --concurrency=${FILE_READERS:-1}
     environment: *app
     depends_on: *ready
     # A file that uses too much memory stops its own job, not the computer.
-    mem_limit: ${WORKER_MEMORY:-4g}
+    mem_limit: ${READER_MEMORY:-3g}
   # Optional virus scanner. It needs about 2 GB of memory. See the README.
   clamav:
     image: clamav/clamav:stable_base

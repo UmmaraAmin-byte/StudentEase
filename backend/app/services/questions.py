@@ -4,8 +4,10 @@ The LLM proposes. A question is kept only if its shape is right and it quotes a 
 was really given, so every question can be traced to its source.
 """
 
+import logging
 import random
 import uuid
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -29,9 +31,12 @@ from app.services.documents import Hit
 from app.services.marking import normal
 from app.services.passages import Passage, key, number, plain, show
 
+log = logging.getLogger("examready")
 T = QuestionType
 KEYED = {T.mcq, T.true_false, T.blank}
-WRITTEN_POINTS = {T.short: (2, 3), T.long: (6, 8), T.scenario: (4, 5), T.programming: (4, 6)}
+# Each point is one mark, so a few more than the rules below ask for still make a fair question.
+WRITTEN_POINTS = {T.short: (2, 5), T.long: (5, 10), T.scenario: (3, 7), T.programming: (3, 8)}
+ROUNDS = 3  # the first try, and two more for the questions that failed the checks
 PER_REQUEST = 10
 WRITTEN_PER_REQUEST = 4
 PASSAGES_PER_TOPIC = 4
@@ -66,16 +71,22 @@ class QuestionAnswer(BaseModel):
         description="Why the answer is right. For written answers, a complete model answer."
     )
     passage: int
-    quote: str = Field(description="Exact words of the passage that prove the answer")
+    quote: str = Field(description="One unbroken piece of the passage that proves the answer")
 
 
 class QuestionList(BaseModel):
     questions: list[QuestionAnswer]
 
 
+class Refused(Exception):
+    """Says what is wrong in words for the LLM, without any text of the question."""
+
+
 _RULES = """Write exam questions from the passages of a course. Write one for each order.
 Each order gives a topic, a type and a level. Ask only what the passages can answer, and copy a
-quote that proves the answer. Never mention "the passage" or "the text" in a question.
+quote that proves the answer. A quote is one unbroken piece of the passage, word for word, without
+"..." and never put together from several places. Never mention "the passage" or "the text" in a
+question.
 
 Levels: easy asks to recall or recognise. medium asks to explain, apply or tell apart.
 difficult asks to analyse, combine ideas or judge a case.
@@ -84,12 +95,13 @@ Types:
 mcq: four options, one right. Each wrong option comes from a real mistake that students make.
 true_false: one statement. Write about as many false ones as true ones.
 blank: a sentence with one gap, written as ____. One word, number or short term fills it.
-short: 2 or 3 marking points.
+short: 2 or 3 marking points, never more than 5.
 scenario: describe a realistic case, then ask about it. 4 or 5 marking points.
 programming: ask for code or for the output of code. 4 to 6 marking points.
 long: 6 to 8 marking points.
 Each marking point is one fact or step that earns one mark.
 
+A refused line says why an earlier try at that order was not accepted. Do it right this time.
 Do not repeat a question from the list of earlier ones. Write plain text without Markdown."""
 
 
@@ -155,10 +167,11 @@ def supply(
             ready.append(fit)
         else:
             missing.append(order)
-    for _ in range(2):  # a second try for the questions that failed the checks
-        still = []
+    reasons: dict[Order, str] = {}
+    for _ in range(ROUNDS):
+        still: list[Order] = []
         for group in _groups(missing):
-            made, failed = _make(db, user_id, course_id, group)
+            made, failed = _make(db, user_id, course_id, group, reasons)
             ready += made
             still += failed
         missing = still
@@ -175,7 +188,11 @@ def _groups(orders: list[Order]) -> list[list[Order]]:
 
 
 def _make(
-    db: Session, user_id: uuid.UUID, course_id: uuid.UUID, group: list[Order]
+    db: Session,
+    user_id: uuid.UUID,
+    course_id: uuid.UUID,
+    group: list[Order],
+    reasons: dict[Order, str],
 ) -> tuple[list[Question], list[Order]]:
     topic_ids = list(dict.fromkeys(o.topic_id for o in group))
     names = {
@@ -212,6 +229,11 @@ def _make(
             for n, o in orders.items()
             if o.topic_id in names
         ),
+        "\n".join(
+            f'<refused order="{n}">{reasons[o]}</refused>'
+            for n, o in orders.items()
+            if o in reasons
+        ),
     ]
     # Every answer is checked below, so nothing depends on the LLM obeying these rules.
     reply = llm.ask(user_id, _RULES, "\n\n".join(parts), QuestionList)
@@ -220,29 +242,47 @@ def _make(
     alive = {h.chunk.id for h in documents.load(db, user_id, [h.chunk.id for h in chosen])}
     known = {key(body) for body in earlier}
     made: dict[int, Question] = {}
+    refused: dict[int, str] = dict.fromkeys(orders, "There was no question for this order.")
     for item in reply.questions:
         order = orders.get(item.order)
         if order is None or item.order in made or order.topic_id not in names:
             continue
         source = shown.get(item.passage)
-        if source is None or source[1].chunk.id not in alive or key(item.question) in known:
+        try:
+            if source is None or source[1].chunk.id not in alive:
+                raise Refused("The passage number was not one of those given.")
+            if key(item.question) in known:
+                raise Refused("The question was asked before.")
+            question = check(item, order, *source)
+        except Refused as problem:
+            refused[item.order] = str(problem)
             continue
-        question = check(item, order, *source)
-        if question:
-            question.user_id, question.course_id = user_id, course_id
-            known.add(key(item.question))
-            made[item.order] = question
-            db.add(question)
+        question.user_id, question.course_id = user_id, course_id
+        known.add(key(item.question))
+        made[item.order] = question
+        db.add(question)
+    failed = {n: refused[n] for n in orders if n not in made}
+    reasons.update({orders[n]: reason for n, reason in failed.items()})
+    if failed:
+        # Only counts of our own sentences, never the text of a question.
+        log.warning(
+            "%s of %s questions refused: %s",
+            len(failed),
+            len(orders),
+            dict(Counter(failed.values())),
+        )
     db.commit()
     act_as(db, user_id)
     return list(made.values()), [o for n, o in orders.items() if n not in made]
 
 
-def check(item: QuestionAnswer, order: Order, passage: Passage, hit: Hit) -> Question | None:
-    """The question ready to save, or nothing if any part of it is wrong."""
+def check(item: QuestionAnswer, order: Order, passage: Passage, hit: Hit) -> Question:
+    """The question ready to save. Refused if any part of it is wrong."""
     body, explanation = item.question.strip(), item.explanation.strip()
-    if not key(body) or not explanation or not passage.says(item.quote):
-        return None
+    if not key(body) or not explanation:
+        raise Refused("The question or its explanation was empty.")
+    if not passage.says(item.quote):
+        raise Refused("The quote was not copied word for word from the passage.")
     question = Question(
         topic_id=order.topic_id,
         type=order.type,
@@ -264,7 +304,7 @@ def check(item: QuestionAnswer, order: Order, passage: Passage, hit: Hit) -> Que
         options = [o for o in item.options if o.text.strip()]
         texts = {normal(o.text) for o in options}
         if len(options) != 4 or len(texts) != 4 or sum(o.correct for o in options) != 1:
-            return None
+            raise Refused("It did not have four different options with one right.")
         # The LLM tends to put the right option in the same place.
         _shuffler.shuffle(options)
         question.options = [o.text.strip() for o in options]
@@ -274,20 +314,20 @@ def check(item: QuestionAnswer, order: Order, passage: Passage, hit: Hit) -> Que
         question.answer_key = [str(next(i for i, o in enumerate(options) if o.correct))]
     elif order.type == T.true_false:
         if item.is_true is None:
-            return None
+            raise Refused("It did not say if the statement is true.")
         question.answer_key = ["true" if item.is_true else "false"]
     elif order.type == T.blank:
         accepted = [a.strip() for a in item.accepted if normal(a)]
         if body.count("____") != 1 or "_____" in body or not accepted:
-            return None
+            raise Refused("It did not have one gap, written as ____, and a word that fills it.")
         # The sentence must not give the answer away.
         if any(key(a) and f" {key(a)} " in f" {key(body)} " for a in accepted):
-            return None
+            raise Refused("The sentence gave the answer away.")
         question.answer_key = accepted
     else:
         points = [p.strip() for p in item.marking_points if key(p)]
         fewest, most = WRITTEN_POINTS[order.type]
         if not fewest <= len(points) <= most:
-            return None
+            raise Refused(f"It had {len(points)} marking points, not {fewest} to {most}.")
         question.rubric, question.max_marks = points, len(points)
     return question

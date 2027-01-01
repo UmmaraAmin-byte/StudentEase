@@ -6,6 +6,7 @@ passage it names, and the learning order can have no circles.
 
 import uuid
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
 from pydantic import BaseModel, Field
@@ -19,7 +20,8 @@ from app.services.passages import Passage, key, plain, show
 
 MAX_TOPICS = 80
 SYLLABUS_CHARS = 40_000  # in one request
-TOPICS_PER_REQUEST = 5
+TOPICS_PER_REQUEST = 8  # so that 80 topics fit into one minute of the free plan
+REQUESTS_AT_ONCE = 4
 PASSAGES_PER_TOPIC = 8
 PASSAGES_PER_DOCUMENT = 3
 
@@ -250,6 +252,7 @@ def _find_topics(
 
 def _find_sources(db: Session, user_id: uuid.UUID, course_id: uuid.UUID, draft: Draft) -> None:
     keys = list(draft.topics)
+    groups: list[tuple[dict[int, str], dict[int, Passage]]] = []
     for start in range(0, len(keys), TOPICS_PER_REQUEST):
         group = dict(enumerate(keys[start : start + TOPICS_PER_REQUEST], 1))
         chosen: dict[uuid.UUID, Passage] = {}
@@ -258,13 +261,25 @@ def _find_sources(db: Session, user_id: uuid.UUID, course_id: uuid.UUID, draft: 
             parent = draft.topics[topic.parent].name if topic.parent else ""
             for passage in _candidates(db, user_id, course_id, f"{parent} {topic.name}".strip()):
                 chosen[passage.id] = passage
-        if not chosen:
-            continue
-        shown = dict(enumerate(chosen.values(), 1))
+        if chosen:
+            groups.append((group, dict(enumerate(chosen.values(), 1))))
+
+    def request(part: tuple[dict[int, str], dict[int, Passage]]) -> SourceList:
+        group, shown = part
         names = "\n".join(
             f'<topic id="{n}">{plain(draft.topics[k].name)}</topic>' for n, k in group.items()
         )
-        answer = llm.ask(user_id, _SOURCES, f"{names}\n\n{show(shown)}", SourceList)
+        return llm.ask(user_id, _SOURCES, f"{names}\n\n{show(shown)}", SourceList)
+
+    # The student waits for this, and nearly all of the time goes into waiting for the answers.
+    with ThreadPoolExecutor(REQUESTS_AT_ONCE) as pool:
+        waiting = [pool.submit(request, part) for part in groups]
+        try:
+            answers = [job.result() for job in waiting]
+        except BaseException:
+            pool.shutdown(cancel_futures=True)
+            raise
+    for (group, shown), answer in zip(groups, answers, strict=True):
         seen = set()
         for item in answer.sources:
             at = shown.get(item.passage)

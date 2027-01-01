@@ -48,7 +48,7 @@ def is_configured() -> bool:
 
 def read_handwriting(jpeg: bytes) -> list[Line]:
     image = {"inlineData": {"mimeType": "image/jpeg", "data": base64.b64encode(jpeg).decode()}}
-    return _generate(_HANDWRITING, image, _Lines).lines
+    return _generate(_HANDWRITING, image, _Lines, keep_free=_KEPT_FREE_BY_READING).lines
 
 
 def ask[T: BaseModel](
@@ -95,15 +95,18 @@ def used_today() -> int:
     return int(get_redis().get(_today()) or 0)  # type: ignore[arg-type]
 
 
-_KEPT_FREE = 4  # requests of each minute that only a waiting student may use
+# Requests of each minute that are left for others. An open chat may use all of them, then come
+# topic maps, tests and agents, and reading handwriting comes last.
+_KEPT_FREE = 2
+_KEPT_FREE_BY_READING = 7
 
 
-def _take_turn(waiting: bool) -> None:
+def _take_turn(waiting: bool, keep_free: int = _KEPT_FREE) -> None:
     """Stay inside what the key allows for everyone, or wait for the next minute."""
     settings = get_settings()
     store = get_redis()
     per_minute = settings.gemini_requests_per_minute
-    allowed = per_minute if waiting else max(1, per_minute - _KEPT_FREE)
+    allowed = per_minute if waiting else max(1, per_minute - keep_free)
     for _ in range(1 if waiting else 5):
         if not per_minute:
             break
@@ -147,6 +150,7 @@ def _generate[T: BaseModel](
     answer: type[T],
     waits: tuple[int, ...] = _WAITS,
     on_tokens: Callable[[int], None] = lambda _: None,
+    keep_free: int = _KEPT_FREE,
 ) -> T:
     settings = get_settings()
     body = {
@@ -160,7 +164,7 @@ def _generate[T: BaseModel](
         },
     }
     for wait in (*waits, None):
-        _take_turn(waiting=waits == _QUICK)
+        _take_turn(waits == _QUICK, keep_free)
         try:
             response = httpx.post(
                 f"{settings.gemini_url}/models/{settings.gemini_model}:generateContent",

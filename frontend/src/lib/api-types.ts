@@ -1962,6 +1962,10 @@ export interface components {
             error: string | null;
             /** Page Count */
             page_count: number;
+            /** Pages Read */
+            pages_read?: number | null;
+            /** Pages Total */
+            pages_total?: number | null;
             /** Duplicate Of */
             duplicate_of: string | null;
             /**
@@ -1981,6 +1985,8 @@ export interface components {
             items: components["schemas"]["MaterialOut"][];
             /** Total */
             total: number;
+            /** Unread */
+            unread: number;
             /** Archives */
             archives: components["schemas"]["ArchiveOut"][];
         };

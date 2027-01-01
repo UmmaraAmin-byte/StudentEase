@@ -24,6 +24,7 @@ export function CourseMaterials({ courseId }: { courseId: string }) {
   const [params, setParams] = useSearchParams()
   const question = params.get('q') ?? ''
   const items = materials.data?.pages.flatMap((p) => p.items) ?? []
+  const unread = materials.data?.pages[0].unread ?? 0
   const archives = materials.data?.pages[0].archives ?? []
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -67,6 +68,12 @@ export function CourseMaterials({ courseId }: { courseId: string }) {
           {a.error ? <span className="text-danger">{a.error}</span> : 'is being unpacked…'}
         </p>
       ))}
+      {unread > 0 && (
+        <p role="status">
+          {unread === 1 ? '1 document is' : `${unread} documents are`} still to be read, one after another.
+          You can already use the ones that are ready. Scanned pages take longest.
+        </p>
+      )}
       {materials.error ? (
         <LoadError error={materials.error} onRetry={() => materials.refetch()} />
       ) : materials.isPending ? (
@@ -97,7 +104,7 @@ function statusText(m: Material): string {
     case 'queued':
       return 'Waiting to be read'
     case 'processing':
-      return 'Being read…'
+      return m.pages_total ? `Being read, ${m.pages_read} of ${m.pages_total} pages done` : 'Being read…'
     case 'ready':
       return m.page_count === 1 ? '1 page' : `${m.page_count} pages`
     default:

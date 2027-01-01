@@ -17,7 +17,7 @@ from app.platform.store import get_redis
 
 HEARTBEAT = "worker:seen"
 BACKUP = "backup:last"  # written by infra/backup.sh
-QUEUE = "celery"
+QUEUES = ("celery", "files")  # what students wait for, and files to read
 MANY_JOBS = 200
 
 
@@ -29,6 +29,10 @@ def _age(key: str) -> float | None:
     """Seconds since the time that is stored there."""
     value = get_redis().get(key)
     return time.time() - int(value) if value else None  # type: ignore[arg-type]
+
+
+def waiting_jobs() -> int:
+    return sum(int(get_redis().llen(name)) for name in QUEUES)  # type: ignore[arg-type]
 
 
 def model_name() -> str | None:
@@ -46,7 +50,7 @@ def problems() -> list[str]:
     age = _age(HEARTBEAT)
     if age is None or age > 600:
         found.append("The worker is not running. Documents, tests and plans do not move.")
-    if get_redis().llen(QUEUE) > MANY_JOBS:  # type: ignore[operator]
+    if waiting_jobs() > MANY_JOBS:
         found.append("Many jobs are waiting. The server is too slow for the number of students.")
     if model_name() is None:
         found.append("The prediction service does not answer. Estimates are not updated.")
@@ -114,7 +118,7 @@ def overview(db: Session) -> dict[str, object]:
         "income_pkr": (db.scalar(income) or 0) // 100,
         "ai_used": llm.used_today(),
         "ai_allowed": settings.gemini_requests_per_day,
-        "waiting_jobs": get_redis().llen(QUEUE),
+        "waiting_jobs": waiting_jobs(),
         "last_backup": datetime.fromtimestamp(int(backup), UTC) if backup else None,  # type: ignore[arg-type]
         "model": model_name(),
         "days": [{"day": d, "counts": c} for d, c in counters.last_days(14)],

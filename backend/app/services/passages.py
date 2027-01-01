@@ -21,7 +21,22 @@ class Passage:
         return key(f"{self.heading or ''} {self.text}")
 
     def says(self, quote: str) -> bool:
-        return len(key(quote)) >= 3 and f" {key(quote)} " in f" {self.words} "
+        """True only if the words stand in the passage. A quote that leaves something out with "..."
+        counts if each part has a few words and the parts follow in the same order."""
+        text = f" {self.words} "
+        if len(key(quote)) >= 3 and f" {key(quote)} " in text:
+            return True
+        parts = [key(part) for part in re.split(r"\[?(?:\.{3,}|…)\]?", quote)]
+        parts = [part for part in parts if part]
+        if not parts or (len(parts) > 1 and any(len(part.split()) < 3 for part in parts)):
+            return False
+        at = 0
+        for part in parts:
+            found = text.find(f" {part} ", at)
+            if found < 0 or len(part) < 3:
+                return False
+            at = found + len(part) + 1
+        return True
 
     def says_number(self, number: float) -> bool:
         return re.search(rf"(?<![\d.]){number:g}(?![\d.]*\d)", self.text) is not None

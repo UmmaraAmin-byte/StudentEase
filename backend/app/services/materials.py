@@ -6,8 +6,10 @@ import re
 import uuid
 from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import BinaryIO
 
+import redis
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
@@ -17,6 +19,7 @@ from app.db.session import act_as
 from app.errors import AppError, NotFound
 from app.ingestion.filetypes import BadFile, detect
 from app.platform import storage, virus_scan
+from app.platform.store import get_redis
 from app.services import sources
 
 log = logging.getLogger("examready")
@@ -140,6 +143,40 @@ def in_batch(db: Session, batch: UploadBatch) -> Sequence[Material]:
     ).all()
 
 
+def tell_progress(material_id: uuid.UUID, file: Path) -> None:
+    """Keep "pages done/all pages" for a short time. It is only shown, so losing it is fine."""
+    try:
+        get_redis().set(f"reading:{material_id}", file.read_text(), ex=60)
+    except (OSError, redis.RedisError):
+        return
+
+
+def progress(rows: Sequence[Material]) -> dict[uuid.UUID, tuple[int, int]]:
+    ids = [m.id for m in rows if m.status == Status.processing]
+    if not ids:
+        return {}
+    try:
+        found = get_redis().mget([f"reading:{i}" for i in ids])
+    except redis.RedisError:
+        return {}
+    pairs = [(i, value.decode().split("/")) for i, value in zip(ids, found, strict=True) if value]  # type: ignore[union-attr, arg-type]
+    return {i: (int(done), int(total)) for i, (done, total) in pairs}
+
+
+def unread(db: Session, user_id: uuid.UUID, course_id: uuid.UUID) -> int:
+    """How many documents of the course are waiting or being read."""
+    return (
+        db.scalar(
+            select(func.count()).where(
+                Material.user_id == user_id,
+                Material.course_id == course_id,
+                Material.status.in_((Status.queued, Status.processing)),
+            )
+        )
+        or 0
+    )
+
+
 def open_archives(db: Session, user_id: uuid.UUID, course_id: uuid.UUID) -> Sequence[UploadBatch]:
     return db.scalars(
         select(UploadBatch)
@@ -257,7 +294,8 @@ def save_then_queue(
 
     db.commit()
     act_as(db, user_id)
-    waiting = [m for m in materials if m.status == Status.queued]
+    # Small files first, so that there is soon something to work with.
+    waiting = sorted((m for m in materials if m.status == Status.queued), key=lambda m: m.size)
     try:
         if batch:
             tasks.unpack_zip.delay(str(user_id), str(batch.id))
