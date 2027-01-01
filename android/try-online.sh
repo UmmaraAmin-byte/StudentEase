@@ -8,6 +8,8 @@ texts() {
   adb shell cat /sdcard/ui.xml | grep -o 'text="[^"]\+"' || true
 }
 
+# The emulator's home screen is slow at first, and a message about it would cover the app.
+adb shell settings put global hide_error_dialogs 1
 # The signed app from the download page, which opens the server by itself.
 adb install site/ExamReady.apk
 adb shell am start -W -n "$app/.MainActivity"
