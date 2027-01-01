@@ -95,9 +95,9 @@ public final class MainActivity extends Activity implements PageBridge.Listener 
 
         saved = getPreferences(MODE_PRIVATE);
         opener = new FileOpener(this);
-        String last = saved.getString(SERVER, null);
+        String last = saved.getString(SERVER, getString(R.string.default_server));
         address.setText(last);
-        if (!webViewWorks() || last == null || CHANGE_SERVER.equals(getIntent().getAction())) {
+        if (!webViewWorks() || last.isEmpty() || CHANGE_SERVER.equals(getIntent().getAction())) {
             return;
         }
         String page = state == null ? null : state.getString(PAGE);

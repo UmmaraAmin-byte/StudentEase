@@ -16,6 +16,8 @@ android {
         targetSdk 35
         versionCode 1
         versionName '1.0'
+        // With an address here, students need not type one.
+        resValue 'string', 'default_server', System.getenv('EXAMREADY_SERVER') ?: ''
     }
     signingConfigs {
         if (keystore) {

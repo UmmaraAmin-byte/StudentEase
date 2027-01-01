@@ -32,4 +32,6 @@ With Android Studio, open this folder. Or, with JDK 17 or later and the Android 
 
 The workflow `.github/workflows/android.yml` does the same and tries the app on an emulator against the real server.
 
+To build an app that knows your server, set `EXAMREADY_SERVER`, such as `https://examready.example.com`. Students then need not type an address.
+
 To sign a version for students, set `ANDROID_KEYSTORE` and `ANDROID_KEYSTORE_PASSWORD` and run `./gradlew assembleRelease`. Keep the key out of this repository and do not lose it: an update must be signed with the same key. Raise `versionCode` in `app/build.gradle` for each update.
