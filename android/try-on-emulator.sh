@@ -3,6 +3,12 @@
 # SERVER is the address of ExamReady as the emulator sees it.
 set -eu
 app=com.studentease.examready
+# The server runs on the same machine, so the emulator is slow. Its home screen may say so, which is
+# no business of this test.
+adb shell settings put global hide_error_dialogs 1
+mkdir -p frontend/test-results
+adb logcat > frontend/test-results/phone.log &
+trap "kill $!" EXIT
 adb install "$1/debug/app-debug.apk"
 # The file picker shows what is in Downloads.
 # The storage is ready a little later than the phone.
@@ -14,7 +20,6 @@ adb shell content call --uri content://media --method scan_volume --arg external
 # The release build is what students get, so see that it starts as well.
 adb uninstall "$app"
 adb install "$1/release/app-release.apk"
-adb logcat -c
 adb shell am start -W -n "$app/.MainActivity"
 sleep 5
 adb shell uiautomator dump /sdcard/ui.xml

@@ -35,7 +35,7 @@ test.beforeAll(async () => {
   device.setDefaultTimeout(45_000)
 })
 test.afterEach(async () => {
-  if (test.info().status !== 'passed') await device.screenshot({ path: `${SHOTS}/failed.png` })
+  if (test.info().status !== 'passed') await device.screenshot({ path: `${SHOTS}/failed.png` }).catch(() => {})
 })
 
 test('a student uses ExamReady on a phone', async () => {
