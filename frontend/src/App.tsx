@@ -23,6 +23,7 @@ import { NotificationsPage } from './features/notifications/notifications-page'
 import { AgentsPage } from './features/agents/agents-page'
 import { RunPage } from './features/agents/run-page'
 import { PlanPage } from './features/plan/plan-page'
+import { StudyPage } from './features/plan/study-page'
 import { HistoryPage } from './features/history/history-page'
 import { ApiError } from './lib/api'
 
@@ -75,6 +76,7 @@ export default function App() {
               <Route path="courses/:courseId/agents" element={<AgentsPage />} />
               <Route path="courses/:courseId/agents/:runId" element={<RunPage />} />
               <Route path="notifications" element={<NotificationsPage />} />
+              <Route path="courses/:courseId/study/:taskId" element={<StudyPage />} />
               <Route path="courses/:courseId/tests" element={<TestsPage />} />
               <Route path="courses/:courseId/tests/:testId" element={<TestPage />} />
               <Route path="courses/:courseId/materials/:materialId" element={<MaterialPage />} />

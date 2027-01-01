@@ -9,7 +9,7 @@ import type { StudyTask } from '../../lib/api'
 import { cn } from '../../lib/cn'
 import { formatShortDay } from '../../lib/dates'
 import { useChangeTask } from './queries'
-import { taskName } from './tasks'
+import { startNames, taskName, taskPage } from './tasks'
 
 type Props = {
   task: StudyTask
@@ -26,10 +26,6 @@ export function TaskRow({ task, courseId, draft, first, last, note }: Props) {
   const [moving, setMoving] = useState(false)
   const name = taskName(task)
   const open = task.status === 'todo'
-  const to =
-    task.activity === 'read'
-      ? `/courses/${courseId}/topics`
-      : `/courses/${courseId}/tests${task.topic_id ? `?topic=${task.topic_id}` : ''}`
   return (
     <li className="px-4 py-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -60,13 +56,17 @@ export function TaskRow({ task, courseId, draft, first, last, note }: Props) {
       )}
       <div className="mt-1 -ml-4 flex flex-wrap items-center">
         {open && !draft && (
-          <Link to={to} aria-label={`Start: ${name}`} className={buttonClass('quiet')}>
-            Start
+          <Link
+            to={taskPage(courseId, task)}
+            aria-label={`${startNames[task.activity]}: ${name}`}
+            className={buttonClass('quiet')}
+          >
+            {startNames[task.activity]}
           </Link>
         )}
         {open && (
-          <Button variant="quiet" aria-label={`Move: ${name}`} aria-expanded={moving} onClick={() => setMoving(!moving)}>
-            Move
+          <Button variant="quiet" aria-label={`Change day: ${name}`} aria-expanded={moving} onClick={() => setMoving(!moving)}>
+            Change day
           </Button>
         )}
         {task.status !== 'done' && (

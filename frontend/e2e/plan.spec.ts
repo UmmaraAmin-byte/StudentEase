@@ -34,7 +34,7 @@ test('agents propose a plan, and the student approves, changes and follows it', 
   // Doing and moving
   await page.getByRole('checkbox', { name: /^Done: / }).nth(1).click()
   await expect(page.getByText(/^1 of \d+ tasks done/)).toBeVisible()
-  const move = page.getByRole('button', { name: /^Move: / }).last()
+  const move = page.getByRole('button', { name: /^Change day: / }).last()
   await move.click()
   const day = page.getByLabel('New day')
   await day.fill((await day.getAttribute('min'))!)
@@ -42,6 +42,19 @@ test('agents propose a plan, and the student approves, changes and follows it', 
   await expect(page.getByText(/no free study time/).or(page.getByLabel('New day'))).toBeVisible()
   await pageIsSound(page)
   await shot('plan.png')
+
+  // A task opens what it needs, and leads to the next one
+  await page.getByText('How this plan works').click()
+  await expect(page.getByText('takes the task out of your plan')).toBeVisible()
+  await page.getByRole('link', { name: /^Start (reading|practising|revising): / }).first().click()
+  await expect(page.getByRole('heading', { level: 1, name: /^(Read|Practise|Revise): / })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Prepare 5 questions' })).toBeVisible()
+  await pageIsSound(page)
+  await shot('task.png')
+  await page.getByRole('button', { name: 'I am done with this task' }).click()
+  await expect(page.getByText('This task is done.')).toBeVisible()
+  await page.getByRole('link', { name: 'Back to your plan' }).click()
+  await expect(page.getByText(/^2 of \d+ tasks done/)).toBeVisible()
 
   // The run is finished, and the messages lead back to it
   await page.getByRole('link', { name: /^Notifications/ }).click()

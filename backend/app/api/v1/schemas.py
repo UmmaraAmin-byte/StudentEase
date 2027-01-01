@@ -652,6 +652,27 @@ class TaskOut(Output):
     proven: bool
 
 
+class StudyPassage(PassageRef):
+    concept: str
+    heading: str | None
+    text: str
+
+
+class TopicRef(Output):
+    id: uuid.UUID
+    name: str
+
+
+class StudyOut(Output):
+    """What a student needs to do one task."""
+
+    course_id: uuid.UUID
+    task: TaskOut
+    passages: list[StudyPassage]
+    learn_first: list[TopicRef]
+    next: TaskOut | None
+
+
 class PlanOut(Output):
     id: uuid.UUID
     version: int

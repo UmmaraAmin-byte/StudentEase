@@ -3303,6 +3303,53 @@
    }
   },
   "/api/v1/study-tasks/{task_id}": {
+   "get": {
+    "tags": [
+     "study plan"
+    ],
+    "summary": "Read Task",
+    "description": "The passages and the next step for one task.",
+    "operationId": "read_task_api_v1_study_tasks__task_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "task_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Task Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StudyOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
    "patch": {
     "tags": [
      "study plan"
@@ -7753,6 +7800,108 @@
     ],
     "title": "Status"
    },
+   "StudyOut": {
+    "properties": {
+     "course_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Course Id"
+     },
+     "task": {
+      "$ref": "#/components/schemas/TaskOut"
+     },
+     "passages": {
+      "items": {
+       "$ref": "#/components/schemas/StudyPassage"
+      },
+      "type": "array",
+      "title": "Passages"
+     },
+     "learn_first": {
+      "items": {
+       "$ref": "#/components/schemas/TopicRef"
+      },
+      "type": "array",
+      "title": "Learn First"
+     },
+     "next": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TaskOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "course_id",
+     "task",
+     "passages",
+     "learn_first",
+     "next"
+    ],
+    "title": "StudyOut",
+    "description": "What a student needs to do one task."
+   },
+   "StudyPassage": {
+    "properties": {
+     "material_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Material Id"
+     },
+     "material_name": {
+      "type": "string",
+      "title": "Material Name"
+     },
+     "page_no": {
+      "type": "integer",
+      "title": "Page No"
+     },
+     "page_label": {
+      "type": "string",
+      "title": "Page Label"
+     },
+     "quote": {
+      "type": "string",
+      "title": "Quote"
+     },
+     "concept": {
+      "type": "string",
+      "title": "Concept"
+     },
+     "heading": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Heading"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     }
+    },
+    "type": "object",
+    "required": [
+     "material_id",
+     "material_name",
+     "page_no",
+     "page_label",
+     "quote",
+     "concept",
+     "heading",
+     "text"
+    ],
+    "title": "StudyPassage"
+   },
    "TaskOut": {
     "properties": {
      "id": {
@@ -8244,6 +8393,25 @@
     "additionalProperties": false,
     "type": "object",
     "title": "TopicPatch"
+   },
+   "TopicRef": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name"
+    ],
+    "title": "TopicRef"
    },
    "TopicResult": {
     "properties": {

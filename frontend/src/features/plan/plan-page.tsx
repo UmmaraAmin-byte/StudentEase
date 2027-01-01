@@ -116,7 +116,7 @@ function Proposal({ page, plan, courseId }: { page: Page; plan: Plan; courseId: 
         </Button>
       </div>
       <p className="mt-3 text-sm text-muted">
-        You can move or skip tasks first. {page.active && 'Your present plan stays until you approve this one.'}
+        You can change the day of a task or skip it first. {page.active && 'Your present plan stays until you approve this one.'}
       </p>
       <Days plan={plan} today={page.today} courseId={courseId} draft />
     </section>
@@ -135,6 +135,22 @@ function Active({ page, plan, courseId }: { page: Page; plan: Plan; courseId: st
       <p className="mt-1 max-w-prose text-muted">
         {done} of {counted.length} tasks done. {plan.reason}
       </p>
+      <details className="mt-2 max-w-prose">
+        <summary className="min-h-11 cursor-pointer py-2 font-semibold text-brand">How this plan works</summary>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>
+            <strong>Start</strong> opens the passages to read or the questions to answer for that task.
+          </li>
+          <li>
+            <strong>Change day</strong> gives the task another day that still has study time. Nothing else moves.
+          </li>
+          <li>
+            <strong>Skip</strong> takes the task out of your plan. It stays in the list, so you can bring it back.
+          </li>
+          <li>Tick a task when you are done. Answering 3 questions on its topic in a test ticks it for you.</li>
+          <li>A task that you miss gets a new day by itself.</li>
+        </ul>
+      </details>
       {page.can_undo && (
         <div className="mt-3">
           <FormError error={undo.error} />
@@ -151,6 +167,8 @@ function Active({ page, plan, courseId }: { page: Page; plan: Plan; courseId: st
   )
 }
 
+const DAYS_SHOWN = 3
+
 type DaysProps = { plan: Plan; today: string; courseId: string; draft?: boolean }
 
 function Days({ plan, today, courseId, draft }: DaysProps) {
@@ -159,6 +177,8 @@ function Days({ plan, today, courseId, draft }: DaysProps) {
   const last = dayBefore.toISOString().slice(0, 10)
   const days = byDay(plan.tasks)
   const past = days.filter((d) => d.day < today)
+  const coming = days.filter((d) => d.day >= today)
+  const later = coming.slice(DAYS_SHOWN)
   const show = (list: typeof days) =>
     list.map(({ day, tasks, minutes }) => (
       <section key={day} className="mt-6">
@@ -176,12 +196,37 @@ function Days({ plan, today, courseId, draft }: DaysProps) {
   return (
     <>
       {plan.left_out.length > 0 && (
-        <p className="mt-4 max-w-prose">
-          <strong>No time left for:</strong> {plan.left_out.join(', ')}. More study time per day in your
-          profile would make room.
-        </p>
+        <div className="mt-4 max-w-prose">
+          <p>
+            {plan.left_out.length === 1 ? '1 topic does' : `${plan.left_out.length} topics do`} not fit before
+            the exam. They matter least for your result. To make room,{' '}
+            <Link to="/profile" className="font-semibold text-brand underline">
+              add study time per day
+            </Link>{' '}
+            and update the plan.
+          </p>
+          <details>
+            <summary className="min-h-11 cursor-pointer py-2 font-semibold text-brand">
+              Show what is left out
+            </summary>
+            <ul className="list-disc pl-5">
+              {plan.left_out.map((name) => (
+                <li key={name}>{name}</li>
+              ))}
+            </ul>
+          </details>
+        </div>
       )}
-      {show(days.filter((d) => d.day >= today))}
+      {show(coming.slice(0, DAYS_SHOWN))}
+      {later.length > 0 && (
+        <details className="mt-8">
+          <summary className="min-h-11 cursor-pointer font-semibold text-brand">
+            Later: {later.reduce((sum, d) => sum + d.tasks.length, 0)} tasks on {later.length}{' '}
+            {later.length === 1 ? 'day' : 'days'}
+          </summary>
+          {show(later)}
+        </details>
+      )}
       {past.length > 0 && (
         <details className="mt-8">
           <summary className="min-h-11 cursor-pointer font-semibold text-brand">Earlier days</summary>

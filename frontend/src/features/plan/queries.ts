@@ -18,9 +18,17 @@ function useRefresh() {
   const queries = useQueryClient()
   return () =>
     Promise.all(
-      ['plan', 'today', 'run', 'runs', 'notices'].map((key) => queries.invalidateQueries({ queryKey: [key] })),
+      ['plan', 'task', 'today', 'run', 'runs', 'notices'].map((key) => queries.invalidateQueries({ queryKey: [key] })),
     )
 }
+
+export const useStudy = (taskId: string) =>
+  useQuery({
+    queryKey: ['task', taskId],
+    queryFn: () => call(api.GET('/api/v1/study-tasks/{task_id}', { params: { path: { task_id: taskId } } })),
+    // The task may have been done by a quiz meanwhile.
+    refetchOnMount: 'always',
+  })
 
 export function useChangeTask() {
   const refresh = useRefresh()

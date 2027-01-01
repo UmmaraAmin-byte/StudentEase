@@ -10,9 +10,12 @@ from app.api.v1.schemas import (
     ApprovalOut,
     PlanOut,
     PlanPage,
+    StudyOut,
+    StudyPassage,
     TaskOut,
     TaskPatch,
     TodayTask,
+    TopicRef,
 )
 from app.db.models import AgentRun, Approval, StudyPlan, StudyTask, Topic
 from app.services import academics, plans
@@ -97,6 +100,32 @@ def undo_plan(course_id: uuid.UUID, user: CurrentUser, db: Db) -> PlanOut:
     """Go back to the plan before, as long as no work was done on the new one."""
     academics.get_course(db, user.id, course_id)
     return _plan(db, plans.undo(db, user.id, course_id))
+
+
+@router.get("/study-tasks/{task_id}")
+def read_task(task_id: uuid.UUID, user: CurrentUser, db: Db) -> StudyOut:
+    """The passages and the next step for one task."""
+    task, plan = plans.get_task(db, user.id, task_id)
+    found = plans.study(db, task, plan)
+    return StudyOut(
+        course_id=plan.course_id,
+        task=_tasks(db, [task])[0],
+        passages=[
+            StudyPassage(
+                material_id=hit.material.id,
+                material_name=hit.material.name,
+                page_no=hit.page.page_no,
+                page_label=hit.page.label,
+                quote=source.quote,
+                concept=source.concept,
+                heading=hit.chunk.heading,
+                text=hit.chunk.text,
+            )
+            for source, hit in found.passages
+        ],
+        learn_first=[TopicRef(id=t.id, name=t.name) for t in found.learn_first],
+        next=_tasks(db, [found.next])[0] if found.next else None,
+    )
 
 
 @router.patch("/study-tasks/{task_id}")

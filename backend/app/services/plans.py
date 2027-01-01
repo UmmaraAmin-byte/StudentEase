@@ -29,12 +29,14 @@ from app.db.models import (
     User,
 )
 from app.errors import AppError, NotFound
-from app.services import mastery, notices, planning
+from app.services import documents, mastery, notices, planning
+from app.services.documents import Hit
 from app.services.planning import Fact, Task
 
 LARGE_SHARE = 0.25
 MASTERY_MOVED = 0.10
 TOP = 5
+WORTH_SAYING = 0.03  # with many topics, each one is a tiny part of the exam
 APPROVAL_TIME = timedelta(days=7)
 PROOF = 3  # answers on a topic that show it was practised
 
@@ -190,7 +192,8 @@ def evidence(now: Situation, fact: Fact, share: float) -> str:
             )
     else:
         parts.append("You have not answered a question on it yet")
-    parts.append(f"It is about {share * 100:.0f}% of the exam")
+    if share >= WORTH_SAYING:
+        parts.append(f"It is about {share * 100:.0f}% of the exam")
     if any(a == fact.id for a, _ in now.links):
         parts.append("Other topics build on it")
     if not fact.has_material:
@@ -524,6 +527,63 @@ def decide(db: Session, user_id: uuid.UUID, approval_id: uuid.UUID, yes: bool) -
 
 
 # --- Tasks -----------------------------------------------------------------------------
+
+
+@dataclass
+class Study:
+    passages: list[tuple[TopicSource, Hit]]
+    learn_first: Sequence[Topic]
+    next: StudyTask | None
+
+
+def study(db: Session, task: StudyTask, plan: StudyPlan) -> Study:
+    """What the student needs for this task: where their documents explain it, and what is next."""
+    mine = (Topic.user_id == task.user_id, Topic.course_id == plan.course_id, ~Topic.removed)
+    ids = [task.topic_id] if task.topic_id else []
+    sources = _sources(db, task.user_id, ids)
+    if ids and not sources:
+        # The material of a larger topic is listed under its parts.
+        parts = db.scalars(
+            select(Topic.id).where(*mine, Topic.parent_id == task.topic_id).order_by(Topic.position)
+        )
+        sources = _sources(db, task.user_id, parts.all())
+    hits = {h.chunk.id: h for h in documents.load(db, task.user_id, [s.chunk_id for s in sources])}
+    passages = {s.chunk_id: (s, hits[s.chunk_id]) for s in sources if s.chunk_id in hits}
+    learn_first = db.scalars(
+        select(Topic)
+        .join(TopicRelationship, TopicRelationship.from_topic == Topic.id)
+        .where(
+            *mine,
+            TopicRelationship.to_topic.in_(ids),
+            TopicRelationship.status != LinkStatus.rejected,
+        )
+        .order_by(Topic.position)
+    ).all()
+    day = local(db.get_one(User, task.user_id))
+    coming = (
+        t
+        for t in tasks_of(db, plan)
+        if t.id != task.id and t.status == TaskStatus.todo and t.due_on <= day
+    )
+    return Study(
+        # In the order of the documents, as the student would read them.
+        sorted(
+            passages.values(),
+            key=lambda p: (p[1].material.name, p[1].page.page_no, p[1].chunk.position),
+        ),
+        learn_first,
+        next(coming, None),
+    )
+
+
+def _sources(
+    db: Session, user_id: uuid.UUID, topic_ids: Sequence[uuid.UUID]
+) -> Sequence[TopicSource]:
+    return db.scalars(
+        select(TopicSource).where(
+            TopicSource.user_id == user_id, TopicSource.topic_id.in_(topic_ids)
+        )
+    ).all()
 
 
 def get_task(db: Session, user_id: uuid.UUID, task_id: uuid.UUID) -> tuple[StudyTask, StudyPlan]:

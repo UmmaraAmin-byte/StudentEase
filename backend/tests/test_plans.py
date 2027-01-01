@@ -218,3 +218,15 @@ def test_the_daily_check_of_one_student_touches_nobody_else(student, new_student
     tasks.check_plans.delay(other.get("me").json()["id"])
     assert notices(other) == []
     assert not [n for n in notices(student) if n["type"] == "tasks_moved"]
+
+
+def test_a_task_shows_what_it_needs(student, new_student, ready) -> None:  # type: ignore[no-untyped-def]  # noqa: F811
+    todo = with_plan(student, ready)["tasks"]
+    task = next(t for t in todo if t["topic"] == "Unit testing")
+    found = student.get(f"study-tasks/{task['id']}").json()
+    assert found["course_id"] == ready and found["task"] == task
+    [passage] = found["passages"]
+    assert passage["quote"] in passage["text"] and passage["material_name"] == "unit.txt"
+    today = [t["id"] for t in todo if t["due_on"] == str(date.today()) and t["id"] != task["id"]]
+    assert (found["next"] and found["next"]["id"]) == (today[0] if today else None)
+    assert new_student().get(f"study-tasks/{task['id']}").status_code == 404

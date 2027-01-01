@@ -96,7 +96,7 @@ function NewTest({ courseId, topics }: { courseId: string; topics: Topic[] }) {
   const [search] = useSearchParams()
   const navigate = useNavigate()
   const create = useCreateTest(courseId, (id) => navigate(`/courses/${courseId}/tests/${id}`))
-  const [mode, setMode] = useState<NewAssessment['mode']>('quiz')
+  const [mode, setMode] = useState<NewAssessment['mode']>(search.get('mode') === 'mock' ? 'mock' : 'quiz')
   const [missing, setMissing] = useState(false)
   const errors = fieldErrors(create.error)
   const only = topics.some((t) => t.id === search.get('topic')) ? search.get('topic') : null
@@ -156,7 +156,7 @@ function NewTest({ courseId, topics }: { courseId: string; topics: Topic[] }) {
                 type="number"
                 min={5}
                 max={240}
-                defaultValue={30}
+                defaultValue={Number(search.get('minutes')) || 30}
                 required
                 error={errors.minutes}
               />

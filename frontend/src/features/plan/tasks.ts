@@ -10,6 +10,19 @@ export const activityNames: Record<StudyTask['activity'], string> = {
 export const taskName = (task: Pick<StudyTask, 'activity' | 'topic'>) =>
   task.activity === 'mock' && !task.topic ? 'Mock exam' : `${activityNames[task.activity]}: ${task.topic ?? 'deleted topic'}`
 
+export const startNames: Record<StudyTask['activity'], string> = {
+  read: 'Start reading',
+  practice: 'Start practising',
+  revise: 'Start revising',
+  mock: 'Set up the exam',
+}
+
+/** Where a task is done. A mock exam is set up on the tests page. */
+export const taskPage = (courseId: string, task: Pick<StudyTask, 'id' | 'activity' | 'minutes'>) =>
+  task.activity === 'mock'
+    ? `/courses/${courseId}/tests?mode=mock&minutes=${task.minutes}`
+    : `/courses/${courseId}/study/${task.id}`
+
 export type Day = { day: string; tasks: StudyTask[]; minutes: number }
 
 /** Tasks by day, in the order they came. Skipped ones take no time. */
