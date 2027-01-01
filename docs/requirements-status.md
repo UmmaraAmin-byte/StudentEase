@@ -103,3 +103,4 @@ These parts work with prepared answers, but nobody has measured how good the rea
 - Tables without drawn lines are read as plain text.
 - Pictures and diagrams on a page with text are counted, but not described.
 - Virus scanning was checked by hand against a real ClamAV with a test signature. The automatic tests use a stand-in for its network protocol.
+| Android app | Verified on emulators | `app.spec.ts` in `frontend/e2e-android` runs a student's journey on Android 14 and 15 against the Docker setup: connect, sign up, upload, open, print, export, sign-in kept, server lost and found. On Android 8 it installs and says what to update. It has not been tried on a real phone. |
