@@ -20,7 +20,8 @@ adb shell content call --uri content://media --method scan_volume --arg external
 # The release build is what students get, so see that it starts as well.
 adb uninstall "$app"
 adb install "$1/release/app-release.apk"
+# It opens the server on the internet, which may sleep. So see only that the app stays open here.
+# android/try-online.sh does the rest.
 adb shell am start -W -n "$app/.MainActivity"
-sleep 5
-adb shell uiautomator dump /sdcard/ui.xml
-adb shell cat /sdcard/ui.xml | grep -q "Connect to ExamReady"
+sleep 10
+adb shell pidof "$app"

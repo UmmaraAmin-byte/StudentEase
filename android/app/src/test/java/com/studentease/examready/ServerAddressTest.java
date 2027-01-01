@@ -44,6 +44,31 @@ public class ServerAddressTest {
     }
 
     @Test
+    public void streamlitPutsAPathInFront() throws Invalid {
+        gives("readyexam.streamlit.app", "https://readyexam.streamlit.app");
+        gives("https://readyexam.streamlit.app/~/+/app/login", "https://readyexam.streamlit.app");
+        String online = "https://readyexam.streamlit.app";
+        assertEquals(online + "/~/+/app/", ServerAddress.site(online));
+        assertEquals(online + "/~/+/api/v1/health", ServerAddress.health(online));
+        assertTrue(ServerAddress.sleeps(online));
+        for (String own : new String[] {"http://192.168.1.5:8080", "https://streamlit.app.example.com"}) {
+            assertEquals(own, ServerAddress.site(own));
+            assertEquals(own + "/api/v1/health", ServerAddress.health(own));
+            assertFalse(ServerAddress.sleeps(own));
+        }
+    }
+
+    @Test
+    public void onlyStreamlitWakesTheServer() {
+        assertTrue(ServerAddress.wakes("https", "readyexam.streamlit.app"));
+        assertTrue(ServerAddress.wakes("https", "share.streamlit.io"));
+        assertFalse(ServerAddress.wakes("http", "share.streamlit.io"));
+        assertFalse(ServerAddress.wakes("https", "evilstreamlit.io"));
+        assertFalse(ServerAddress.wakes("https", "share.streamlit.io.example.com"));
+        assertFalse(ServerAddress.wakes("mailto", null));
+    }
+
+    @Test
     public void typingMistakes() {
         for (String typed :
                 new String[] {

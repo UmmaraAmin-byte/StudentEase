@@ -13,6 +13,7 @@ import android.net.http.SslError;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Message;
+import android.os.SystemClock;
 import android.print.PrintAttributes;
 import android.print.PrintManager;
 import android.view.View;
@@ -32,6 +33,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 import java.io.File;
@@ -44,14 +46,17 @@ import java.util.concurrent.Executors;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Asks once for the server's address, then shows the web app from that server. */
+/** Shows the web app from its server. Asks for the address of the server if it knows none. */
 public final class MainActivity extends Activity implements PageBridge.Listener {
     private static final String CHANGE_SERVER = "com.studentease.examready.CHANGE_SERVER";
-    private static final String SERVER = "server";
+    /** Not "server", which version 1.0 used for a computer on the same Wi-Fi. */
+    private static final String SERVER = "address";
     private static final String PAGE = "page";
     private static final int PICK_FILES = 1;
     private static final int SAVE_FILE = 2;
     private static final int SAVE_SIGN_IN_MS = 3000;
+    private static final int WAKING_CHECK_MS = 5000;
+    private static final long LONG_AWAY_MS = 60 * 60 * 1000;
     /** The oldest browser engine that the web app's styles work in. */
     private static final int OLDEST_WEBVIEW = 111;
     private static final Pattern ENGINE = Pattern.compile("Chrome/(\\d{1,6})");
@@ -60,7 +65,9 @@ public final class MainActivity extends Activity implements PageBridge.Listener 
     private SharedPreferences saved;
     private FileOpener opener;
     private View connectScreen;
-    private ViewGroup webScreen;
+    private View form;
+    private LinearLayout webScreen;
+    private View wakeHint;
     private ViewGroup popupScreen;
     private ViewGroup popupHolder;
     private EditText address;
@@ -69,6 +76,11 @@ public final class MainActivity extends Activity implements PageBridge.Listener 
     private WebView web;
     private WebView popup;
     private String server;
+    /** While true, the page is the one that wakes the server, not ExamReady. */
+    private boolean waking;
+    /** Counts the tries to connect, so that the answer to an older one changes nothing. */
+    private int attempt;
+    private long leftAt;
     private File fileToSave;
     private ValueCallback<Uri[]> picking;
 
@@ -77,7 +89,9 @@ public final class MainActivity extends Activity implements PageBridge.Listener 
         super.onCreate(state);
         setContentView(R.layout.main);
         connectScreen = findViewById(R.id.connect);
+        form = findViewById(R.id.form);
         webScreen = findViewById(R.id.web);
+        wakeHint = findViewById(R.id.wake_hint);
         popupScreen = findViewById(R.id.popup);
         popupHolder = findViewById(R.id.popup_web);
         address = findViewById(R.id.address);
@@ -102,7 +116,7 @@ public final class MainActivity extends Activity implements PageBridge.Listener 
             return;
         }
         String page = state == null ? null : state.getString(PAGE);
-        connect(last, ServerAddress.sameServer(last, page) ? page : last);
+        connect(last, ServerAddress.sameServer(last, page) ? page : ServerAddress.site(last));
     }
 
     /** New phones draw apps behind the status bar, the gesture bar and the keyboard. */
@@ -146,7 +160,7 @@ public final class MainActivity extends Activity implements PageBridge.Listener 
             String typed = ServerAddress.parse(address.getText().toString());
             address.setText(typed);
             getSystemService(InputMethodManager.class).hideSoftInputFromWindow(address.getWindowToken(), 0);
-            connect(typed, typed);
+            connect(typed, ServerAddress.site(typed));
         } catch (ServerAddress.Invalid e) {
             boolean https = e.problem == ServerAddress.Problem.NEEDS_HTTPS;
             say(getString(https ? R.string.needs_https : R.string.not_an_address));
@@ -155,17 +169,33 @@ public final class MainActivity extends Activity implements PageBridge.Listener 
 
     private void connect(String to, String page) {
         message.setVisibility(View.GONE);
+        form.setVisibility(View.GONE);
         go.setEnabled(false);
         go.setText(getString(R.string.connecting, Uri.parse(to).getHost()));
+        attempt++;
+        check(to, page, attempt);
+    }
+
+    private void check(String to, String page, int mine) {
+        if (isDestroyed() || mine != attempt) {
+            return;
+        }
         background.execute(
                 () -> {
                     ServerCheck.Result result = ServerCheck.run(to);
-                    runOnUiThread(() -> connected(to, page, result));
+                    runOnUiThread(() -> checked(to, page, mine, result));
                 });
     }
 
-    private void connected(String to, String page, ServerCheck.Result result) {
-        if (isDestroyed()) {
+    private void checked(String to, String page, int mine, ServerCheck.Result result) {
+        if (isDestroyed() || mine != attempt) {
+            return;
+        }
+        if (result != ServerCheck.Result.OK && ServerAddress.sleeps(to)) {
+            if (!waking) {
+                open(to, to, true);
+            }
+            webScreen.postDelayed(() -> check(to, page, mine), WAKING_CHECK_MS);
             return;
         }
         if (result != ServerCheck.Result.OK) {
@@ -178,21 +208,33 @@ public final class MainActivity extends Activity implements PageBridge.Listener 
             showConnect(getString(text, to));
             return;
         }
-        server = to;
         saved.edit().putString(SERVER, to).apply();
+        open(to, page, false);
+    }
+
+    private void open(String to, String page, boolean toWake) {
+        closePopup();
         closeWeb();
+        server = to;
+        waking = toWake;
+        wakeHint.setVisibility(toWake ? View.VISIBLE : View.GONE);
         web = newWebView();
-        web.addJavascriptInterface(new PageBridge(this, this), PageBridge.NAME);
-        webScreen.addView(web);
+        if (!toWake) {
+            web.addJavascriptInterface(new PageBridge(this, this), PageBridge.NAME);
+        }
+        webScreen.addView(
+                web, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         web.loadUrl(page);
     }
 
     /** Shows the form, with the reason if something went wrong. */
     private void showConnect(String reason) {
+        attempt++;
         closePopup();
         closeWeb();
         webScreen.setVisibility(View.GONE);
         connectScreen.setVisibility(View.VISIBLE);
+        form.setVisibility(View.VISIBLE);
         go.setEnabled(true);
         go.setText(R.string.connect);
         if (reason == null) {
@@ -253,6 +295,7 @@ public final class MainActivity extends Activity implements PageBridge.Listener 
             webScreen.removeView(web);
             web.destroy();
             web = null;
+            waking = false;
         }
     }
 
@@ -281,14 +324,17 @@ public final class MainActivity extends Activity implements PageBridge.Listener 
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
             String url = request.getUrl().toString();
-            if (ServerAddress.sameServer(server, url) || url.equals("about:blank")) {
+            Uri to = request.getUrl();
+            if (ServerAddress.sameServer(server, url)
+                    || url.equals("about:blank")
+                    || (waking && ServerAddress.wakes(to.getScheme(), to.getHost()))) {
                 return false;
             }
             if (view == popup) {
                 // Not now: the WebView is still in the middle of this call.
                 view.post(MainActivity.this::closePopup);
             }
-            openOutside(request.getUrl());
+            openOutside(to);
             return true;
         }
 
@@ -301,14 +347,17 @@ public final class MainActivity extends Activity implements PageBridge.Listener 
 
         @Override
         public void onPageFinished(WebView view, String url) {
-            if (view == web && ServerAddress.sameServer(server, url)) {
+            if (view != web || !(waking || ServerAddress.sameServer(server, url))) {
+                return;
+            }
+            if (!waking) {
                 view.evaluateJavascript(PageBridge.SCRIPT, null);
                 // The page renews the sign-in as it opens. Save the new one soon: the server ends
                 // the session when it sees the old one again.
                 view.postDelayed(() -> CookieManager.getInstance().flush(), SAVE_SIGN_IN_MS);
-                connectScreen.setVisibility(View.GONE);
-                webScreen.setVisibility(View.VISIBLE);
             }
+            connectScreen.setVisibility(View.GONE);
+            webScreen.setVisibility(View.VISIBLE);
         }
 
         @Override
@@ -330,7 +379,10 @@ public final class MainActivity extends Activity implements PageBridge.Listener 
                         if (view == popup) {
                             closePopup();
                         } else if (view == web) {
-                            showConnect(getString(R.string.unreachable, server));
+                            showConnect(
+                                    ServerAddress.sleeps(server)
+                                            ? getString(R.string.offline)
+                                            : getString(R.string.unreachable, server));
                         }
                     });
         }
@@ -338,13 +390,13 @@ public final class MainActivity extends Activity implements PageBridge.Listener 
         @Override
         public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
             // Android stops the page's process when memory runs out. Load the page again.
-            String page = web == null ? null : web.getUrl();
+            String page = web == null || waking ? null : web.getUrl();
             closePopup();
             closeWeb();
             if (server != null) {
                 webScreen.setVisibility(View.GONE);
                 connectScreen.setVisibility(View.VISIBLE);
-                connect(server, ServerAddress.sameServer(server, page) ? page : server);
+                connect(server, ServerAddress.sameServer(server, page) ? page : ServerAddress.site(server));
             }
             return true;
         }
@@ -498,7 +550,7 @@ public final class MainActivity extends Activity implements PageBridge.Listener 
     @Override
     protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
-        if (web != null) {
+        if (web != null && !waking) {
             state.putString(PAGE, web.getUrl());
         }
     }
@@ -507,7 +559,28 @@ public final class MainActivity extends Activity implements PageBridge.Listener 
     protected void onPause() {
         // Keeps the sign-in even if Android ends the app in the next second.
         CookieManager.getInstance().flush();
+        leftAt = SystemClock.elapsedRealtime();
         super.onPause();
+    }
+
+    /** The server may have gone to sleep while the app stayed open in the background. */
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        boolean longAway = SystemClock.elapsedRealtime() - leftAt > LONG_AWAY_MS;
+        if (web == null || waking || !longAway || !ServerAddress.sleeps(server)) {
+            return;
+        }
+        String to = server;
+        int mine = attempt;
+        background.execute(
+                () -> {
+                    ServerCheck.Result result = ServerCheck.run(to);
+                    // Without internet, or with an answer, what the student was doing stays there.
+                    if (result == ServerCheck.Result.DOWN || result == ServerCheck.Result.NOT_EXAMREADY) {
+                        runOnUiThread(() -> checked(to, ServerAddress.site(to), mine, result));
+                    }
+                });
     }
 
     @Override
