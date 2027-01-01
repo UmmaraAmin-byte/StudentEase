@@ -48,7 +48,7 @@ test('a student uses ExamReady on a phone', async () => {
     await device.fill(id('address'), 'http://example.com')
     await device.tap(id('go'))
     await device.wait({ text: /.*must use https.*/ })
-    await device.fill(id('address'), `${SERVER}:9`)
+    await device.fill(id('address'), `${SERVER.split(':')[0]}:9`)
     await device.tap(id('go'))
     await device.wait({ text: /^Nothing answers.*/ })
     await shot('2-nothing-answers')
@@ -117,7 +117,7 @@ test('a student uses ExamReady on a phone', async () => {
   await test.step('download my data', async () => {
     await page.getByRole('link', { name: 'Profile' }).click()
     await page.getByRole('button', { name: 'Download my data' }).click()
-    await device.tap({ text: /^save$/i })
+    await device.tap({ text: /^(Save|SAVE)$/ })
     const size = async () => Number((await shell('stat -c %s /sdcard/Download/examready-export.zip')).trim())
     await expect.poll(size, WAIT).toBeGreaterThan(1000)
     await new Promise((done) => setTimeout(done, 2000))
