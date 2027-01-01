@@ -25,7 +25,8 @@
       <h1>Know what to study next.</h1>
       <p class="lead">ExamReady reads your course notes, tests what you know and plans your days until the exam.</p>
       <p><a class="button" href="ExamReady.apk" download>Download for Android</a></p>
-      <p class="small">Needs Android 8 or later. Less than 1 MB. Version 1.0. The app works on the same Wi-Fi as the computer that runs ExamReady.</p>
+      <p class="small">Needs Android 8 or later. Less than 1 MB. Version 1.0. It needs the internet.</p>
+      <p><a class="web" href="https://readyexam.streamlit.app">Or use ExamReady in your browser</a></p>
       <div class="scan">
         <img src="img/qr.svg" width="112" height="112" alt="QR code that opens this page">
         <p>Reading this on a computer? Point your phone’s camera here to open this page on it.</p>
@@ -65,26 +66,21 @@
           <li><h3>Open the file</h3><p>Tap the download notification, or open <b>Files</b>, then <b>Downloads</b>, and tap <b>ExamReady.apk</b>.</p></li>
           <li><h3>Allow the install</h3><p>Android asks about installing from this source. Tap <b>Settings</b>, turn on <b>Allow from this source</b>, and go back.</p></li>
           <li><h3>Install and open</h3><p>Tap <b>Install</b>, then <b>Open</b>. If Play Protect doesn’t know the app, tap <b>More details</b>, then <b>Install anyway</b>.</p></li>
-          <li><h3>Connect</h3><p id="server">Join the same Wi-Fi as the computer that runs ExamReady. Type the address that the person running it gives you, such as <b>192.168.1.20:8080</b>, and tap <b>Connect</b>. The app remembers it.</p></li>
+          <li><h3>Wake it up, if it asks</h3><p id="server">ExamReady goes to sleep when nobody has used it for 12 hours. If you see a button to wake it up, tap it and wait a minute or two.</p></li>
           <li><h3>Create your account</h3><p>Enter your name, your email and a password of at least 10 characters. Then add your first course.</p></li>
         </ol>
         <p>You can now turn <b>Allow from this source</b> off again in your phone’s settings. The app keeps working.</p>
       </div>
-      <figure>
-        <img src="img/connect.webp" width="540" height="850" loading="lazy" alt="The app’s first screen, Connect to ExamReady, with a field for the server address and a Connect button">
-        <figcaption>Step 5: the first screen of the app</figcaption>
-      </figure>
     </div>
   </section>
 
   <section class="help">
     <h2>If something doesn’t work</h2>
     <dl>
-      <div><dt>“Nothing answers”</dt><dd>Check the address for typing mistakes, and that your phone is on the same Wi-Fi as the computer that runs ExamReady. That computer must be on. Its address can change, so ask for the current one.</dd></div>
+      <div><dt>“Nothing answers”</dt><dd>Check that your phone is online, and try again after two minutes. ExamReady may just be waking up.</dd></div>
       <div><dt>“This phone’s web component is too old”</dt><dd>Update <b>Android System WebView</b> and <b>Chrome</b> in the Play Store, then open ExamReady again.</dd></div>
       <div><dt>“App not installed”</dt><dd>Check that your phone has Android 8 or later and some free space. If an older ExamReady is on the phone, remove it and try again.</dd></div>
-      <div><dt>You need another server</dt><dd>Hold the app’s icon and choose <b>Change server</b>.</dd></div>
-      <div><dt>You have an iPhone or a computer</dt><dd>The app file is only for Android. On the same Wi-Fi, type the address in your browser instead, with <b>http://</b> in front. It has the same features.</dd></div>
+      <div><dt>You have an iPhone or a computer</dt><dd>The app file is only for Android. Open <a href="https://readyexam.streamlit.app">readyexam.streamlit.app</a> in your browser instead. It has the same features.</dd></div>
     </dl>
   </section>
 
