@@ -45,6 +45,8 @@ test('a student uses ExamReady on the internet', async () => {
       await device.tap({ text: 'Lecture 1.pdf' })
       await page.getByRole('button', { name: 'Upload', exact: true }).click()
       await page.getByRole('link', { name: 'Lecture 1.pdf' }).click(WAIT)
+      // These appear when the document was read.
+      await expect(page.getByRole('navigation', { name: 'Pages' })).toBeVisible({ timeout: 180_000 })
       await shell('rm -f /sdcard/Download/*.pdf')
       await page.getByRole('button', { name: 'Open original' }).click({ noWaitAfter: true })
       const files = async () => (await shell('ls /sdcard/Download/')).trim()
@@ -63,6 +65,7 @@ test('a student uses ExamReady on the internet', async () => {
     })
   } finally {
     await shell(`am start -W -n ${APP}/.MainActivity`)
+    page = await openPage()
     await page.getByRole('link', { name: 'Profile' }).click()
     await page.getByRole('button', { name: 'Delete my account' }).click()
     const dialog = page.getByRole('dialog')
