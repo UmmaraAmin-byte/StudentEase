@@ -52,6 +52,11 @@ HEADERS = {
         "font-src 'self' data:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
     ),
 }
+# Streamlit's proxy replaces many error answers (401 and 422, for example) with its own, drops most
+# headers, and passes on only the cookies it knows. So an error travels as 404 with its real status
+# in the content type, which frontend/src/lib/api.ts reads, and the login cookie has a known name.
+PASSED_ON = {200, 204, 206, 304, 307, 404, 405}
+COOKIE, KNOWN_COOKIE = b"examready_refresh=", b"_streamlit_session="
 CELERY = [sys.executable, "-m", "celery", "-A", "app.workers.tasks", "worker", "--loglevel=INFO"]
 SERVICES = {
     "redis": (ROOT, ["redis-server", "--bind", "127.0.0.1", "--save", "", "--maxmemory", "100mb"]),
@@ -198,6 +203,27 @@ async def _answer(scope: Scope, receive: Receive, send: Send) -> None:
 _zipped = GZipMiddleware(_answer, minimum_size=1000)
 
 
+def _for_proxy(message: Message) -> None:
+    status: int = message["status"]
+    headers = []
+    for name, value in message.get("headers", []):
+        if name == b"content-type" and status >= 400:
+            value += b"; status=%d" % status
+        elif name == b"set-cookie" and value.startswith(COOKIE):
+            value = KNOWN_COOKIE + value.removeprefix(COOKIE)
+        headers.append((name, value))
+    if status not in PASSED_ON:
+        message["status"] = 404 if status >= 400 else 200
+    message["headers"] = headers
+
+
+def _from_proxy(headers: list[tuple[bytes, bytes]]) -> list[tuple[bytes, bytes]]:
+    return [
+        (name, value.replace(KNOWN_COOKIE, COOKIE) if name == b"cookie" else value)
+        for name, value in headers
+    ]
+
+
 class Website:
     """Answers /app and /api. Everything else belongs to Streamlit."""
 
@@ -210,12 +236,26 @@ class Website:
             await self.app(scope, receive, send)
             return
 
+        if path == "/api/check":  # temporary
+            from starlette.requests import Request
+
+            asked = Request(scope)
+            seen = {"headers": sorted(asked.headers), "cookies": sorted(asked.cookies)}
+            reply = JSONResponse(seen, int(asked.query_params.get("status", "200")))
+            reply.headers["Content-Disposition"] = "inline"
+            reply.headers["Content-Security-Policy"] = "default-src 'self'"
+            reply.set_cookie("_streamlit_session", "check", path="/~/+/api/check", max_age=300)
+            await reply(scope, receive, send)
+            return
+
         async def with_headers(message: Message) -> None:
             if message["type"] == "http.response.start":
+                _for_proxy(message)
                 mine = [(k.lower().encode(), v.encode()) for k, v in HEADERS.items()]
                 message["headers"] = [*message.get("headers", []), *mine]
             await send(message)
 
+        scope = {**scope, "headers": _from_proxy(scope["headers"])}
         # A student's file is passed on as it is.
         answer = _answer if path.startswith("/api/v1/files/") else _zipped
         await answer(scope, receive, with_headers)

@@ -65,12 +65,20 @@ export function whenSignedOut(callback: () => void) {
   onSignedOut = callback
 }
 
+/** Streamlit's proxy replaces many errors, so there the real status comes in the content type. */
+async function send(input: RequestInfo, init?: RequestInit): Promise<Response> {
+  const response = await fetch(input, init)
+  const status = /; status=(\d{3})$/.exec(response.headers.get('content-type') ?? '')?.[1]
+  if (!status) return response
+  return new Response(response.body, { status: Number(status), headers: response.headers })
+}
+
 let refreshing: Promise<boolean> | null = null
 
 /** Renew the session. The lock stops two tabs from using the same refresh token at once. */
 export function refreshSession(): Promise<boolean> {
   const renew = async () => {
-    const response = await fetch(`${PREFIX}/api/v1/auth/refresh`, { method: 'POST' })
+    const response = await send(`${PREFIX}/api/v1/auth/refresh`, { method: 'POST' })
     if (response.ok) accessToken = (await response.json()).access_token
     else if (response.status === 401) accessToken = null
     else throw new ApiError(response.status, 'The server is not responding. Try again in a moment.')
@@ -93,14 +101,14 @@ const session: Middleware = {
 
 async function fetchWithRenewal(request: Request): Promise<Response> {
   const retry = request.clone()
-  const response = await fetch(request)
+  const response = await send(request)
   if (response.status !== 401 || request.url.includes('/auth/')) return response
   if (!(await refreshSession())) {
     onSignedOut()
     return response
   }
   retry.headers.set('Authorization', `Bearer ${accessToken}`)
-  return fetch(retry)
+  return send(retry)
 }
 
 export const api = createClient<paths>({
