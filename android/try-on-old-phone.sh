@@ -6,5 +6,6 @@ adb shell am start -W -n com.studentease.examready/.MainActivity
 sleep 10
 adb shell uiautomator dump /sdcard/ui.xml
 adb shell cat /sdcard/ui.xml > /tmp/ui.xml
-cat /tmp/ui.xml
+grep -o 'text="[^"]*"' /tmp/ui.xml
+adb logcat -d -t 400 | grep -iE "webview|chromium|AndroidRuntime" || true
 grep -q "web component is too old" /tmp/ui.xml

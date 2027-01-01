@@ -88,7 +88,8 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 26
-          arch: x86_64
+          target: google_apis
+          arch: x86
           script: ./android/try-on-old-phone.sh apk
   # Temporary, removed before the merge: hands the results over in a draft release.
   results:
