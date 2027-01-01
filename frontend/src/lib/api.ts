@@ -50,6 +50,9 @@ export class ApiError extends Error {
   }
 }
 
+/** What the host puts in front of every address. Empty, except on Streamlit Community Cloud. */
+const PREFIX: string = import.meta.env.VITE_PATH_PREFIX ?? ''
+
 // Kept in memory only. The refresh token sits in a cookie that scripts cannot read.
 let accessToken: string | null = null
 let onSignedOut = () => {}
@@ -67,7 +70,7 @@ let refreshing: Promise<boolean> | null = null
 /** Renew the session. The lock stops two tabs from using the same refresh token at once. */
 export function refreshSession(): Promise<boolean> {
   const renew = async () => {
-    const response = await fetch('/api/v1/auth/refresh', { method: 'POST' })
+    const response = await fetch(`${PREFIX}/api/v1/auth/refresh`, { method: 'POST' })
     if (response.ok) accessToken = (await response.json()).access_token
     else if (response.status === 401) accessToken = null
     else throw new ApiError(response.status, 'The server is not responding. Try again in a moment.')
@@ -101,7 +104,7 @@ async function fetchWithRenewal(request: Request): Promise<Response> {
 }
 
 export const api = createClient<paths>({
-  baseUrl: window.location.origin,
+  baseUrl: window.location.origin + PREFIX,
   fetch: fetchWithRenewal,
 })
 api.use(session)

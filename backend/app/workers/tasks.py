@@ -63,7 +63,8 @@ from app.services import (
 log = logging.getLogger("examready")
 QUEUE_ERRORS = (QueueError, redis.RedisError)
 TEMPORARY = (ClientError, BotoCoreError, OperationalError, redis.RedisError)
-MEMORY_LIMIT = 8 * 1024**3
+
+HOUSEKEEPING = float(get_settings().housekeeping_seconds)
 
 celery_app = Celery("examready", broker=get_settings().redis_url)
 celery_app.conf.update(
@@ -82,9 +83,9 @@ celery_app.conf.update(
     task_routes={"app.workers.tasks.process_material": {"queue": operations.QUEUES[1]}},
     beat_schedule={
         "plans": {"task": "app.workers.tasks.check_all_plans", "schedule": 3600.0},
-        "stuck": {"task": "app.workers.tasks.end_stuck_files", "schedule": 120.0},
+        "stuck": {"task": "app.workers.tasks.end_stuck_files", "schedule": HOUSEKEEPING},
         "watch": {"task": "app.workers.tasks.watch", "schedule": 120.0},
-        "payments": {"task": "app.workers.tasks.check_payments", "schedule": 600.0},
+        "payments": {"task": "app.workers.tasks.check_payments", "schedule": 5 * HOUSEKEEPING},
     },
     # The times are kept in memory. By default Celery saves them in a small SQLite file, and when
     # that file could not be locked once, no scheduled job ran again until the next restart.
@@ -241,7 +242,8 @@ def _extract(material: Material, folder: Path) -> list[ExtractedPage]:
     # A clean environment: no database password, storage key or LLM key.
     env = {"PATH": os.environ["PATH"], "HOME": str(folder), "LANG": "C.UTF-8"}
     command = [sys.executable, "-m", "app.ingestion.extract"]
-    command += [str(source), str(material.kind), str(folder), str(MEMORY_LIMIT)]
+    memory = get_settings().extract_memory_mb * 1024**2
+    command += [str(source), str(material.kind), str(folder), str(memory)]
     root = Path(__file__).parents[2]
     process = subprocess.Popen(  # noqa: S603
         command,

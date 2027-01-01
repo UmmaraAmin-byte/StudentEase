@@ -56,7 +56,7 @@ export default function App() {
   return (
     <QueryClientProvider client={queries}>
       <SessionProvider>
-        <BrowserRouter>
+        <BrowserRouter basename={import.meta.env.BASE_URL}>
           <Routes>
             <Route element={<PublicOnly />}>
               <Route index element={<LandingPage />} />

@@ -25,7 +25,7 @@ def _set_cookie(response: Response, token: str) -> None:
         COOKIE,
         token,
         max_age=settings.refresh_token_days * 86400,
-        path=COOKIE_PATH,
+        path=settings.path_prefix + COOKIE_PATH,
         httponly=True,
         secure=settings.cookie_secure,
         samesite="strict",
@@ -129,4 +129,4 @@ def refresh(response: Response, db: Db, token: RefreshCookie = None) -> TokenOut
 def logout(response: Response, db: Db, token: RefreshCookie = None) -> None:
     if token:
         auth.log_out(db, token)
-    response.delete_cookie(COOKIE, path=COOKIE_PATH)
+    response.delete_cookie(COOKIE, path=get_settings().path_prefix + COOKIE_PATH)

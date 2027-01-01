@@ -65,6 +65,8 @@ jobs:
           npm test
       - name: API types are up to date
         run: ./infra/api-types.sh && git diff --exit-code frontend
+      - name: The website for Streamlit is up to date
+        run: ./cloud/build-site.sh && git diff --exit-code cloud/site && test -z "$(git status --porcelain cloud/site)"
       - name: Browser tests
         # A stand-in on the same machine answers for Gemini, so no key is needed.
         env: { GEMINI_URL: "http://127.0.0.1:4180", GEMINI_API_KEY: stand-in, REGISTER_ATTEMPTS_PER_WINDOW: "200", GEMINI_REQUESTS_PER_MINUTE: "0", GEMINI_REQUESTS_PER_DAY: "0", PRICE_PKR: "500" }

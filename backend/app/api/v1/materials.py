@@ -236,7 +236,7 @@ def _link(key: str, content_type: str, name: str | None) -> str:
         "exp": datetime.now(UTC) + timedelta(minutes=settings.file_link_minutes),
     }
     token = jwt.encode(claims, settings.jwt_secret.get_secret_value(), algorithm="HS256")
-    return f"/api/v1/files/{token}"
+    return f"{settings.path_prefix}/api/v1/files/{token}"
 
 
 @router.get("/files/{token}", response_class=StreamingResponse)

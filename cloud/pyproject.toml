@@ -1,0 +1,68 @@
+# Everything for Streamlit Community Cloud in one environment: backend/pyproject.toml and
+# ml/pyproject.toml together, and Streamlit itself. After a change there: cd cloud && uv lock
+[project]
+name = "examready-cloud"
+version = "0.1.0"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "streamlit>=1.69",
+  "fastapi",
+  "uvicorn[standard]",
+  "sqlalchemy>=2",
+  "psycopg[binary]",
+  "alembic",
+  "pydantic-settings",
+  "pydantic[email]",
+  "argon2-cffi",
+  "pyjwt",
+  "redis",
+  "tzdata",
+  "python-multipart",
+  "boto3",
+  "celery[redis]",
+  "httpx",
+  "pgvector",
+  "numpy",
+  "onnxruntime",
+  "tokenizers",
+  "rapidocr",
+  "opencv-python-headless",
+  "pypdfium2",
+  "pdfplumber",
+  "python-pptx",
+  "openpyxl",
+  "pillow",
+  "fpdf2",
+  "langgraph>=1.3.6",
+  "langgraph-checkpoint-postgres>=3.3.1",
+  "xgboost-cpu",
+]
+
+[tool.uv]
+package = false
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+override-dependencies = ["opencv-python; sys_platform == 'never'"]
+# The versions that were tested.
+constraint-dependencies = [
+  "boto3==1.45.11",
+  "celery==5.7.0",
+  "fastapi==0.170.9",
+  "kombu==5.7.0",
+  "langgraph==1.3.6",
+  "langgraph-checkpoint-postgres==3.3.1",
+  "numpy==2.6.0",
+  "onnxruntime==1.32.0",
+  "pdfplumber==0.11.11",
+  "pgvector==0.5.1",
+  "pillow==13.0.0",
+  "psycopg==3.3.11",
+  "pydantic==2.14.4",
+  "pypdfium2==5.16.1",
+  "rapidocr==3.10.1",
+  "redis==8.2.1",
+  "sqlalchemy==2.1.10",
+  "starlette==1.11.2",
+  "tokenizers==1.0.1",
+  "uvicorn==0.58.0",
+  "xgboost-cpu==3.5.0",
+]

@@ -4,6 +4,7 @@ import jwt
 import pytest
 from sqlalchemy import text
 
+from app.config import get_settings
 from app.db.session import get_engine
 from tests.conftest import AGREED, PASSWORD, Student
 
@@ -151,3 +152,14 @@ def test_profile_changes_survive_a_new_login(student: Student) -> None:
 def test_bad_profile_changes_are_refused(student: Student, body: dict) -> None:
     assert student.patch("me", json=body).status_code == 422
     assert student.get("me").json()["role"] == "student"
+
+
+def test_cookie_follows_the_prefix_of_the_host(
+    visitor: Student, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(get_settings(), "path_prefix", "/~/+")
+    r = visitor.post(
+        "auth/register",
+        json={"email": visitor.email, "password": PASSWORD, "full_name": "Ana", **AGREED},
+    )
+    assert "Path=/~/+/api/v1/auth;" in r.headers["set-cookie"]

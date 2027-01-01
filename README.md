@@ -92,6 +92,8 @@ curl -fsSLO https://raw.githubusercontent.com/UmmaraAmin-byte/StudentEase/main/i
 
 For a demonstration, a Windows computer with Docker can do without a server and without a domain: double-click `infra\online.cmd`. The first time, it asks you to sign in to a free [Cloudflare](https://dash.cloudflare.com/sign-up) account. It then shows an address that works on any phone while the computer is on, and that stays the same. `infra\online.cmd off` closes it. One upload can be 100 MB at most this way, and the network must let UDP port 7844 out.
 
+Without any computer of your own, a demonstration can run for free on Streamlit and Neon. See [cloud](cloud/README.md).
+
 Then follow the [launch list](docs/launch.md): email, payments, the AI key and the first administrator.
 
 ## Test
