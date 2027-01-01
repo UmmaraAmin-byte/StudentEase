@@ -24,7 +24,7 @@ ExamReady is not a Streamlit app. `streamlit_app.py` uses Streamlit's [own web s
 
    Never give the app the role `neondb_owner`. It skips the rules in the database that keep students apart.
 2. **Files.** Make a second Neon project in `aws-us-east-2`, because not every region stores files. Add a private bucket `examready` and a credential with `storage:read` and `storage:write`.
-3. **App.** On [Streamlit](https://share.streamlit.io), deploy this repository with the main file `cloud/streamlit_app.py` and Python 3.13. Under Secrets:
+3. **App.** On [Streamlit](https://share.streamlit.io), deploy this repository with the main file `cloud/streamlit_app.py` and Python 3.13 or 3.14. Under Secrets:
 
    ```toml
    DATABASE_URL = "postgresql+psycopg://examready:PASSWORD@HOST/examready?sslmode=require"   # the address without "-pooler"
