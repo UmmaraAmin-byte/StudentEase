@@ -46,7 +46,7 @@ test('agents propose a plan, and the student approves, changes and follows it', 
   // A task opens what it needs, and leads to the next one
   await page.getByText('How this plan works').click()
   await expect(page.getByText('takes the task out of your plan')).toBeVisible()
-  await page.getByRole('link', { name: /^Start (reading|practising|revising): / }).first().click()
+  await page.getByRole('link', { name: /^Start (reading|practising|revising): .*(Unit|Integration) testing$/ }).first().click()
   await expect(page.getByRole('heading', { level: 1, name: /^(Read|Practise|Revise): / })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Prepare 5 questions' })).toBeVisible()
   await pageIsSound(page)

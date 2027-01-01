@@ -69,6 +69,16 @@ export function Result({ courseId, testId }: { courseId: string; testId: string 
         </section>
       )}
 
+      {marks < max && (
+        <p>
+          What you got wrong is now in your{' '}
+          <Link to={`/courses/${courseId}/review`} className="font-semibold text-brand underline">
+            review cards
+          </Link>
+          , so you can practise it until it sticks.
+        </p>
+      )}
+
       {weak.length > 0 && (
         <section>
           <h2 className="mb-3 text-2xl font-bold">Revise next</h2>

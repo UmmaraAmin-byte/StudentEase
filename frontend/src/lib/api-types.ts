@@ -1056,6 +1056,64 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/courses/{course_id}/cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Cards
+         * @description The cards to do now.
+         */
+        get: operations["read_cards_api_v1_courses__course_id__cards_get"];
+        put?: never;
+        /** Review Card */
+        post: operations["review_card_api_v1_courses__course_id__cards_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/courses/{course_id}/mistakes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Mistakes
+         * @description Every wrong answer of the course, newest first.
+         */
+        get: operations["read_mistakes_api_v1_courses__course_id__mistakes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Waiting */
+        get: operations["read_waiting_api_v1_me_cards_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/courses/{course_id}/agent-runs": {
         parameters: {
             query?: never;
@@ -1571,6 +1629,75 @@ export interface components {
          * @enum {string}
          */
         CallStatus: "running" | "done" | "failed" | "refused" | "declined";
+        /** CardDue */
+        CardDue: {
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
+        };
+        /** CardIn */
+        CardIn: {
+            /** Question Id */
+            question_id?: string | null;
+            /** Topic Id */
+            topic_id?: string | null;
+            /** Chunk Id */
+            chunk_id?: string | null;
+            /** Right */
+            right: boolean;
+        };
+        /**
+         * CardOut
+         * @description Both sides of a card: a wrong answer, or a sentence from the notes.
+         */
+        CardOut: {
+            /** Question Id */
+            question_id?: string | null;
+            /**
+             * Topic Id
+             * Format: uuid
+             */
+            topic_id: string;
+            /** Chunk Id */
+            chunk_id?: string | null;
+            /** Topic */
+            topic: string;
+            type?: components["schemas"]["QuestionType"] | null;
+            /** Front */
+            front: string;
+            /**
+             * Options
+             * @default []
+             */
+            options: string[];
+            /** Key */
+            key?: string | null;
+            /** Answer */
+            answer: string;
+            /** Explanation */
+            explanation?: string | null;
+            /** Given */
+            given?: string | null;
+            /** Misconception */
+            misconception?: string | null;
+            /** Learned */
+            learned: boolean;
+            source: components["schemas"]["PassageRef"] | null;
+        };
+        /** CardsWaiting */
+        CardsWaiting: {
+            /**
+             * Course Id
+             * Format: uuid
+             */
+            course_id: string;
+            /** Course */
+            course: string;
+            /** Waiting */
+            waiting: number;
+        };
         /**
          * Category
          * @enum {string}
@@ -1747,6 +1874,17 @@ export interface components {
             counts: {
                 [key: string]: number;
             };
+        };
+        /** DeckOut */
+        DeckOut: {
+            /** Today */
+            today: components["schemas"]["CardOut"][];
+            /** Waiting */
+            waiting: number;
+            /** Learned */
+            learned: number;
+            /** Total */
+            total: number;
         };
         /** DeleteIn */
         DeleteIn: {
@@ -5163,6 +5301,123 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_cards_api_v1_courses__course_id__cards_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeckOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_card_api_v1_courses__course_id__cards_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardDue"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_mistakes_api_v1_courses__course_id__mistakes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_waiting_api_v1_me_cards_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardsWaiting"][];
                 };
             };
         };

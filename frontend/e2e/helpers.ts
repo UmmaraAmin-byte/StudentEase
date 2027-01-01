@@ -74,7 +74,7 @@ export async function courseWithTopics(page: Page) {
   await page.getByRole('button', { name: 'Upload', exact: true }).click()
   await expect(page.getByRole('link', { name: 'syllabus.txt' })).toBeVisible({ timeout: 30_000 })
   await expect(page.getByRole('link', { name: 'lecture 1.txt' })).toBeVisible({ timeout: 30_000 })
-  await page.getByRole('link', { name: 'Topics' }).click()
+  await page.getByRole('link', { name: 'Topics', exact: true }).click()
   await page.getByRole('link', { name: 'Choose in your profile' }).click()
   await page.getByLabel('Send passages of my documents').click()
   await expect(page.getByLabel('Send passages of my documents')).toBeChecked()

@@ -152,6 +152,10 @@ The AI never chooses the days. `services/planning.py` does, by fixed rules:
 
 A new plan needs the student's approval if it is the first one, or if it changes a lot. Small changes start at once and can be undone. Every hour the worker looks for missed tasks and moves them to free days. If more than a quarter of the tasks would move, it asks first.
 
+## How the review cards work
+
+Cards are wrong answers, and the sentences that the topic map took from the student's notes. They need no AI requests. After each right answer a card stays away longer: 1, 3, 7, 14 and 30 days, and every card comes back before the exam. A wrong answer starts again at one day, and only the first try of a day counts. At most 10 new sentences start each day. Reviews do not change the estimates, because a question that was seen before shows memory of the question. The code is in `services/cards.py`. The revision sheet puts the same content on a few pages to print.
+
 ## How the agents work
 
 An orchestrator reads the goal and the log and picks one of six specialists. The specialist asks for tools. Both are answers of Gemini, and both are only proposals. `agents/graph.py` decides:

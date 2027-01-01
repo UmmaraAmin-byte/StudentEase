@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 
-import { Button, buttonClass } from '../../components/ui/button'
+import { Button } from '../../components/ui/button'
 import { ConfirmDialog, Dialog } from '../../components/ui/dialog'
 import { LoadError, Loading } from '../../components/ui/states'
 import { ApiError } from '../../lib/api'
@@ -10,6 +10,18 @@ import { CourseMaterials } from '../materials/course-materials'
 import { useSemesters } from '../semesters/queries'
 import { CourseForm, formatNames } from './course-form'
 import { useCourse, useDeleteCourse } from './queries'
+import { FirstSteps } from './steps'
+
+const places = [
+  ['plan', 'Study plan', 'What to do each day until the exam.'],
+  ['review', 'Review cards', 'Wrong answers and key sentences, until they stick.'],
+  ['tests', 'Practice tests', 'Quizzes and timed mock exams from your notes.'],
+  ['topics', 'Topics', 'What the exam covers and where your notes explain it.'],
+  ['progress', 'Progress', 'What you know, and how ready you are.'],
+  ['assistant', 'Ask a question', 'Answers from your documents, with the page.'],
+  ['sheet', 'Revision sheet', 'The weakest topics on a few pages to print.'],
+  ['agents', 'AI agents', 'Give a goal, such as a quiz on your weak topics.'],
+] as const
 
 export function CoursePage() {
   const { courseId = '' } = useParams()
@@ -71,25 +83,22 @@ export function CoursePage() {
         ))}
       </dl>
 
-      <nav aria-label="Course" className="mt-6 flex flex-wrap gap-3">
-        <Link to={`/courses/${courseId}/plan`} className={buttonClass()}>
-          Study plan
-        </Link>
-        <Link to={`/courses/${courseId}/topics`} className={buttonClass('secondary')}>
-          Topics
-        </Link>
-        <Link to={`/courses/${courseId}/tests`} className={buttonClass('secondary')}>
-          Practice tests
-        </Link>
-        <Link to={`/courses/${courseId}/assistant`} className={buttonClass('secondary')}>
-          Ask a question
-        </Link>
-        <Link to={`/courses/${courseId}/progress`} className={buttonClass('secondary')}>
-          Progress
-        </Link>
-        <Link to={`/courses/${courseId}/agents`} className={buttonClass('secondary')}>
-          AI agents
-        </Link>
+      <FirstSteps courseId={courseId} onCoursePage />
+
+      <nav aria-label="Course" className="mt-8">
+        <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {places.map(([path, name, text]) => (
+            <li key={path} className="relative rounded-2xl border border-line bg-surface p-4 hover:bg-page">
+              <Link
+                to={`/courses/${courseId}/${path}`}
+                className="text-lg font-bold text-brand underline-offset-4 after:absolute after:inset-0 after:rounded-2xl hover:underline"
+              >
+                {name}
+              </Link>
+              <p className="mt-1 text-sm text-muted">{text}</p>
+            </li>
+          ))}
+        </ul>
       </nav>
 
       <CourseMaterials courseId={courseId} />

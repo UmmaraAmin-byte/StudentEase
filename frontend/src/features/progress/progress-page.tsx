@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router'
 import { Button, buttonClass } from '../../components/ui/button'
 import { Empty, LoadError, Loading } from '../../components/ui/states'
 import { useCourse } from '../courses/queries'
+import { LastWeek } from './last-week'
 import { MasteryList } from './mastery-list'
 import { NextTasks, PastTests } from './next-and-past'
 import { useMastery, useReadiness } from './queries'
@@ -64,6 +65,7 @@ export function ProgressPage() {
         </Empty>
       ) : (
         <>
+          <LastWeek topics={mastery.data.topics} />
           {readiness.data && <ReadinessReport readiness={readiness.data} />}
           <MasteryList courseId={courseId} mastery={mastery.data} />
           <NextTasks courseId={courseId} />

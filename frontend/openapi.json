@@ -3526,6 +3526,194 @@
     }
    }
   },
+  "/api/v1/courses/{course_id}/cards": {
+   "get": {
+    "tags": [
+     "cards"
+    ],
+    "summary": "Read Cards",
+    "description": "The cards to do now.",
+    "operationId": "read_cards_api_v1_courses__course_id__cards_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "course_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Course Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DeckOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "cards"
+    ],
+    "summary": "Review Card",
+    "operationId": "review_card_api_v1_courses__course_id__cards_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "course_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Course Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CardIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CardDue"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/courses/{course_id}/mistakes": {
+   "get": {
+    "tags": [
+     "cards"
+    ],
+    "summary": "Read Mistakes",
+    "description": "Every wrong answer of the course, newest first.",
+    "operationId": "read_mistakes_api_v1_courses__course_id__mistakes_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "course_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Course Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/CardOut"
+         },
+         "title": "Response Read Mistakes Api V1 Courses  Course Id  Mistakes Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/me/cards": {
+   "get": {
+    "tags": [
+     "cards"
+    ],
+    "summary": "Read Waiting",
+    "operationId": "read_waiting_api_v1_me_cards_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/CardsWaiting"
+         },
+         "type": "array",
+         "title": "Response Read Waiting Api V1 Me Cards Get"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
   "/api/v1/courses/{course_id}/agent-runs": {
    "post": {
     "tags": [
@@ -4917,6 +5105,226 @@
     ],
     "title": "CallStatus"
    },
+   "CardDue": {
+    "properties": {
+     "due_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Due On"
+     }
+    },
+    "type": "object",
+    "required": [
+     "due_on"
+    ],
+    "title": "CardDue"
+   },
+   "CardIn": {
+    "properties": {
+     "question_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Question Id"
+     },
+     "topic_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Topic Id"
+     },
+     "chunk_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Chunk Id"
+     },
+     "right": {
+      "type": "boolean",
+      "title": "Right"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "right"
+    ],
+    "title": "CardIn"
+   },
+   "CardOut": {
+    "properties": {
+     "question_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Question Id"
+     },
+     "topic_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Topic Id"
+     },
+     "chunk_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Chunk Id"
+     },
+     "topic": {
+      "type": "string",
+      "title": "Topic"
+     },
+     "type": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/QuestionType"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "front": {
+      "type": "string",
+      "title": "Front"
+     },
+     "options": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Options",
+      "default": []
+     },
+     "key": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Key"
+     },
+     "answer": {
+      "type": "string",
+      "title": "Answer"
+     },
+     "explanation": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Explanation"
+     },
+     "given": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Given"
+     },
+     "misconception": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Misconception"
+     },
+     "learned": {
+      "type": "boolean",
+      "title": "Learned"
+     },
+     "source": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PassageRef"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "topic_id",
+     "topic",
+     "front",
+     "answer",
+     "learned",
+     "source"
+    ],
+    "title": "CardOut",
+    "description": "Both sides of a card: a wrong answer, or a sentence from the notes."
+   },
+   "CardsWaiting": {
+    "properties": {
+     "course_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Course Id"
+     },
+     "course": {
+      "type": "string",
+      "title": "Course"
+     },
+     "waiting": {
+      "type": "integer",
+      "title": "Waiting"
+     }
+    },
+    "type": "object",
+    "required": [
+     "course_id",
+     "course",
+     "waiting"
+    ],
+    "title": "CardsWaiting"
+   },
    "Category": {
     "type": "string",
     "enum": [
@@ -5474,6 +5882,37 @@
      "counts"
     ],
     "title": "DayOut"
+   },
+   "DeckOut": {
+    "properties": {
+     "today": {
+      "items": {
+       "$ref": "#/components/schemas/CardOut"
+      },
+      "type": "array",
+      "title": "Today"
+     },
+     "waiting": {
+      "type": "integer",
+      "title": "Waiting"
+     },
+     "learned": {
+      "type": "integer",
+      "title": "Learned"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "today",
+     "waiting",
+     "learned",
+     "total"
+    ],
+    "title": "DeckOut"
    },
    "DeleteIn": {
     "properties": {

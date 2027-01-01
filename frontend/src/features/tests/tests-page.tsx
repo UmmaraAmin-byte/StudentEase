@@ -1,5 +1,5 @@
 import type { FormEvent } from 'react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 
 import { NeedsAi } from '../../components/ai-notice'
@@ -96,7 +96,9 @@ function NewTest({ courseId, topics }: { courseId: string; topics: Topic[] }) {
   const [search] = useSearchParams()
   const navigate = useNavigate()
   const create = useCreateTest(courseId, (id) => navigate(`/courses/${courseId}/tests/${id}`))
-  const [mode, setMode] = useState<NewAssessment['mode']>(search.get('mode') === 'mock' ? 'mock' : 'quiz')
+  const [mode, setMode] = useState<NewAssessment['mode']>(
+    () => modes.find(([m]) => m === search.get('mode'))?.[0] ?? 'quiz',
+  )
   const [missing, setMissing] = useState(false)
   const errors = fieldErrors(create.error)
   const only = topics.some((t) => t.id === search.get('topic')) ? search.get('topic') : null
@@ -186,12 +188,29 @@ function NewTest({ courseId, topics }: { courseId: string; topics: Topic[] }) {
   )
 }
 
+const MANY = 8
+
 type ChoicesProps = { legend: string; name: string; options: [string, string][]; start: string[] }
 
 function Choices({ legend, name, options, start }: ChoicesProps) {
+  const box = useRef<HTMLFieldSetElement>(null)
+  const setAll = (on: boolean) =>
+    box.current?.querySelectorAll('input').forEach((input) => {
+      input.checked = on
+    })
   return (
-    <fieldset>
+    <fieldset ref={box}>
       <legend className="mb-1 font-semibold">{legend}</legend>
+      {options.length > MANY && (
+        <div className="-ml-4 flex flex-wrap">
+          <Button variant="quiet" onClick={() => setAll(true)}>
+            Choose all {options.length}
+          </Button>
+          <Button variant="quiet" onClick={() => setAll(false)}>
+            Choose none
+          </Button>
+        </div>
+      )}
       <div className="grid max-h-64 gap-x-6 overflow-y-auto sm:grid-cols-2">
         {options.map(([value, label]) => (
           <label key={value} className="flex min-h-11 items-center gap-3">

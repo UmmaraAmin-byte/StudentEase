@@ -8,6 +8,8 @@ import { cn } from '../../lib/cn'
 import { countdown, daysUntil, formatExam } from '../../lib/dates'
 import { formatNames } from '../courses/course-form'
 import { useCourses } from '../courses/queries'
+import { FirstSteps } from '../courses/steps'
+import { CardsDue } from './cards-due'
 import { ReadinessList } from './readiness-list'
 import { Today } from './today'
 
@@ -74,7 +76,9 @@ export function DashboardPage() {
         </div>
       )}
 
+      {courses.data.length > 0 && <FirstSteps courseId={(next?.course ?? courses.data[0]).id} />}
       <Today />
+      <CardsDue />
 
       {exams.length > 0 && (
         <section aria-labelledby="exams" className="mt-10 rounded-2xl border border-line bg-surface">

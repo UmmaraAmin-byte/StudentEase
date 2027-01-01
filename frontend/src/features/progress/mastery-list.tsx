@@ -22,6 +22,8 @@ export function trend(history: TopicMastery['history']): string | null {
 export function MasteryList({ courseId, mastery }: { courseId: string; mastery: Mastery }) {
   const known = mastery.topics.filter((t) => t.enough && t.now)
   const unknown = mastery.topics.filter((t) => !t.enough)
+  // The ones that are nearly there come first.
+  unknown.sort((a, b) => (b.now?.answers_used ?? 0) - (a.now?.answers_used ?? 0))
   known.sort((a, b) => a.now!.probability - b.now!.probability)
   return (
     <div className="space-y-10">
@@ -45,20 +47,36 @@ export function MasteryList({ courseId, mastery }: { courseId: string; mastery: 
           <p className="mt-1 mb-5 max-w-prose text-muted">
             An estimate needs {mastery.answers_needed} answers on a topic.
           </p>
-          <ul className="divide-y divide-line rounded-2xl border border-line bg-surface">
-            {unknown.map((t) => (
-              <li key={t.topic_id} className="flex flex-wrap items-center gap-x-4 px-4 py-2">
-                <span className="min-w-40 flex-1 font-semibold wrap-anywhere">{t.name}</span>
-                <span className="text-sm text-muted">
-                  {plural(t.now?.answers_used ?? 0, 'answer')} of {mastery.answers_needed}
-                </span>
-                <Practise courseId={courseId} topic={t} />
-              </li>
-            ))}
-          </ul>
+          <Unknown courseId={courseId} topics={unknown.slice(0, SHOWN)} needed={mastery.answers_needed} />
+          {unknown.length > SHOWN && (
+            <details className="mt-3">
+              <summary className="min-h-11 cursor-pointer py-2 font-semibold text-brand">
+                Show {unknown.length - SHOWN} more
+              </summary>
+              <Unknown courseId={courseId} topics={unknown.slice(SHOWN)} needed={mastery.answers_needed} />
+            </details>
+          )}
         </section>
       )}
     </div>
+  )
+}
+
+const SHOWN = 8
+
+function Unknown({ courseId, topics, needed }: { courseId: string; topics: TopicMastery[]; needed: number }) {
+  return (
+    <ul className="divide-y divide-line rounded-2xl border border-line bg-surface">
+      {topics.map((t) => (
+        <li key={t.topic_id} className="flex flex-wrap items-center gap-x-4 px-4 py-2">
+          <span className="min-w-40 flex-1 font-semibold wrap-anywhere">{t.name}</span>
+          <span className="text-sm text-muted">
+            {plural(t.now?.answers_used ?? 0, 'answer')} of {needed}
+          </span>
+          <Practise courseId={courseId} topic={t} />
+        </li>
+      ))}
+    </ul>
   )
 }
 
