@@ -50,6 +50,13 @@ PUBLIC = {
     ("POST", "/api/v1/auth/refresh"),
     ("POST", "/api/v1/auth/logout"),
     ("GET", "/api/v1/health"),
+    ("GET", "/api/v1/site"),
+    # Each needs a token from an email. Tested in test_launch.py.
+    ("POST", "/api/v1/auth/forgot"),
+    ("POST", "/api/v1/auth/reset"),
+    ("POST", "/api/v1/auth/confirm"),
+    # Safepay signs its messages. Tested in test_launch.py.
+    ("POST", "/api/v1/payments/safepay"),
     # The signed token in the address is the permission. Tested in test_materials.py.
     ("GET", "/api/v1/files/{token}"),
 }
@@ -277,6 +284,7 @@ CHANGES = {
     ("POST", "/api/v1/agent-runs/{run_id}/reply"): {"text": "Taken"},
     ("POST", "/api/v1/agent-runs/{run_id}/cancel"): None,
     ("POST", "/api/v1/agent-runs/{run_id}/resume"): None,
+    ("PATCH", "/api/v1/admin/accounts/{account_id}"): {"closed": True},
 }
 
 
@@ -294,6 +302,7 @@ def test_a_stranger_gets_not_found(pair, operation) -> None:  # type: ignore[no-
         batch_id=owner.batch["id"],
         material_id=owner.batch["files"][0]["id"],
         number=1,
+        account_id=owner.get("me").json()["id"],
         **owner.map,
     )
     before = owner.get(f"courses/{course['id']}/materials").json()
@@ -378,8 +387,9 @@ def test_every_table_with_an_owner_has_row_level_security() -> None:
                 "WHERE c.relkind = 'r' AND c.relnamespace = 'public'::regnamespace"
             )
         ).all()
-    # Refresh tokens are looked up before anyone is known to be logged in.
-    assert {name for name, protected in rows if not protected} == {"refresh_tokens"}
+    # These are looked up before anyone is known to be logged in, or by a message from Safepay.
+    open_tables = {"refresh_tokens", "email_links", "payments"}
+    assert {name for name, protected in rows if not protected} == open_tables
 
 
 def test_the_database_refuses_writes_for_someone_else(pair) -> None:  # type: ignore[no-untyped-def]

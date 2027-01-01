@@ -15,6 +15,8 @@ os.environ.setdefault("S3_SECRET_KEY", "local-secret")
 os.environ["S3_BUCKET"] = "examready-test"
 os.environ["GEMINI_API_KEY"] = ""
 os.environ["CLAMAV_HOST"] = ""
+# The tests replace the clock, so a limit for each minute would stop them by chance.
+os.environ["GEMINI_REQUESTS_PER_MINUTE"] = "0"
 
 import pytest
 from alembic import command
@@ -24,7 +26,7 @@ from sqlalchemy import text
 
 from app.db.session import get_engine
 from app.main import app
-from app.platform.rate_limit import get_redis
+from app.platform.store import get_redis
 from app.services import mastery
 from app.workers.tasks import celery_app
 
@@ -32,6 +34,7 @@ from app.workers.tasks import celery_app
 celery_app.conf.task_always_eager = True
 
 PASSWORD = "correct horse battery"
+AGREED = {"is_adult": True, "accepts_terms": True}
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -95,7 +98,7 @@ class Student(TestClient):
     def sign_up(self) -> "Student":
         r = self.post(
             "auth/register",
-            json={"email": self.email, "password": PASSWORD, "full_name": "Test Student"},
+            json={"email": self.email, "password": PASSWORD, "full_name": "Test Student", **AGREED},
         )
         assert r.status_code == 201, r.text
         self.use(r.json()["access_token"])

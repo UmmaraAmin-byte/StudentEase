@@ -37,8 +37,11 @@ class Package:
         self.manifest = json.loads(text)
         # It covers every model file, because the manifest holds their fingerprints.
         self.fingerprint = hashlib.sha256(text).hexdigest()
-        if self.manifest["features"] != list(FEATURES):
+        wanted = self.manifest["features"]
+        if not set(wanted) <= set(FEATURES):
             raise BadPackage("The model was trained with other inputs than this code makes")
+        # A model may leave out an input that its training data did not have.
+        self._columns = [FEATURES.index(f) for f in wanted]
         self._models = []
         for name, expected in sorted(self.manifest["files"].items()):
             data = (folder / Path(name).name).read_bytes()
@@ -66,7 +69,8 @@ class Package:
 
     def _probability(self, model, rows: np.ndarray) -> np.ndarray:  # type: ignore[no-untyped-def]
         c = self.manifest["calibration"]
-        return 1 / (1 + np.exp(-(c["slope"] * model(rows) + c["shift"])))
+        margin = model(rows[:, self._columns])
+        return 1 / (1 + np.exp(-(c["slope"] * margin + c["shift"])))
 
     def predict(self, rows: list[list[float]]) -> list[float]:
         """The chance of a right answer for each row of inputs."""

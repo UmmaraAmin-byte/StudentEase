@@ -78,6 +78,7 @@ def test_export_holds_every_kind_of_record_and_no_secret(student, busy) -> None:
     assert data["profile"]["email"] == student.email
     owned = {m.class_.__tablename__ for m in Base.registry.mappers if "user_id" in m.columns} - {
         "refresh_tokens",
+        "email_links",
         "document_chunks",
     }
     assert owned <= set(data)

@@ -21,6 +21,7 @@ from app.agents import runs
 from app.config import get_settings
 from app.db.models import (
     Category,
+    LinkPurpose,
     Material,
     Page,
     Purpose,
@@ -29,6 +30,7 @@ from app.db.models import (
     Stage,
     Status,
     UploadBatch,
+    User,
 )
 from app.db.session import act_as, get_engine
 from app.errors import AppError
@@ -36,14 +38,17 @@ from app.ingestion import archives
 from app.ingestion.chunking import split_page
 from app.ingestion.filetypes import BadFile
 from app.ingestion.pages import Block, ExtractedPage, Extraction, page_text, parse_text
-from app.platform import llm, storage
-from app.platform.rate_limit import get_redis
+from app.platform import counters, llm, storage
+from app.platform.store import get_redis
 from app.services import (
     assessments,
     consents,
     documents,
+    email_links,
     mastery,
     materials,
+    operations,
+    payments,
     plans,
     readiness,
     topic_builder,
@@ -68,6 +73,8 @@ celery_app.conf.update(
     beat_schedule={
         "plans": {"task": "app.workers.tasks.check_all_plans", "schedule": 3600.0},
         "stuck": {"task": "app.workers.tasks.end_stuck_files", "schedule": 120.0},
+        "watch": {"task": "app.workers.tasks.watch", "schedule": 120.0},
+        "payments": {"task": "app.workers.tasks.check_payments", "schedule": 600.0},
     },
     beat_schedule_filename=str(Path(tempfile.gettempdir()) / "examready-beat"),
 )
@@ -144,6 +151,7 @@ def process_material(self, user_id: str, material_id: str, version: str) -> None
         _set_status(*job, Status.failed, "Processing failed. Try again.")
     except Exception:
         # The document's name and text stay out of the log.
+        counters.add("files_failed")
         log.exception("Processing failed, material=%s", material_id)
         _set_status(*job, Status.failed, "Processing failed. Try again.")
 
@@ -361,6 +369,7 @@ def build_map(self, user_id: str, course_id: str) -> None:  # type: ignore[no-un
             raise self.retry(exc=error, countdown=30) from error
         finish(Status.failed, "The map could not be built. Try again.")
     except Exception:
+        counters.add("jobs_failed")
         log.exception("The topic map was not built, course=%s", course_id)
         finish(Status.failed, "The map could not be built. Try again.")
 
@@ -385,6 +394,7 @@ def _run_test_job(self, user_id: str, assessment_id: str, job, stage: Stage | No
             raise self.retry(exc=error, countdown=30) from error
         note = "Something went wrong on our side. Try again."
     except Exception:
+        counters.add("jobs_failed")
         log.exception("A test job failed, test=%s", assessment_id)
         note = "Something went wrong on our side. Try again."
     with _own_session(user_id) as db:
@@ -447,6 +457,7 @@ def run_agents(self, user_id: str, run_id: str) -> None:  # type: ignore[no-unty
         if self.request.retries < self.max_retries:
             raise self.retry(exc=error, countdown=30) from error
     except Exception:
+        counters.add("jobs_failed")
         log.exception("The agents failed, run=%s", run_id)
     with _own_session(user_id) as db:
         run = runs.get(db, uuid.UUID(user_id), uuid.UUID(run_id), lock=True)
@@ -461,6 +472,31 @@ def end_stuck_files() -> None:
             act_as(db, user_id)
             materials.end_stuck(db, user_id)
             db.commit()
+
+
+@celery_app.task
+def watch() -> None:
+    operations.watch()
+
+
+@celery_app.task
+def check_payments() -> None:
+    with Session(get_engine()) as db:
+        payments.check_open(db)
+
+
+@celery_app.task(bind=True, max_retries=4)
+def send_link(self, email: str, purpose: str) -> None:  # type: ignore[no-untyped-def]
+    """The link is made here, so it is never in the queue."""
+    with Session(get_engine(), expire_on_commit=False) as db:
+        user = db.scalar(select(User).where(User.email == email))
+        if user is None or user.closed_at:
+            return
+        try:
+            email_links.send(db, user, LinkPurpose(purpose))
+        except OSError as error:
+            log.warning("An email could not be sent: %s", type(error).__name__)
+            raise self.retry(exc=error, countdown=30 * 4**self.request.retries) from error
 
 
 @celery_app.task

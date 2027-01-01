@@ -2,14 +2,16 @@ from typing import Annotated
 
 from fastapi import APIRouter, Cookie, Request, Response
 
-from app.api.deps import Db
-from app.api.v1.schemas import LoginIn, RegisterIn, TokenOut
+from app.api.deps import CurrentUser, Db
+from app.api.v1.schemas import EmailIn, LoginIn, PasswordIn, RegisterIn, ResetIn, TokenIn, TokenOut
 from app.config import get_settings
-from app.db.models import User
+from app.db.models import LinkPurpose, User
 from app.errors import AppError
+from app.platform import counters, mail
 from app.platform.rate_limit import limit
-from app.platform.security import create_access_token
-from app.services import auth
+from app.platform.security import check_password, create_access_token
+from app.services import auth, email_links
+from app.workers import tasks
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 COOKIE = "examready_refresh"
@@ -43,7 +45,65 @@ def _ip(request: Request) -> str:
 @router.post("/register", status_code=201)
 def register(body: RegisterIn, request: Request, response: Response, db: Db) -> TokenOut:
     limit("register", _ip(request), get_settings().register_attempts_per_window)
-    return _start_session(db, response, auth.register(db, **body.model_dump()))
+    given = body.model_dump(exclude={"is_adult", "accepts_terms"})
+    user = auth.register(db, **given)
+    token = _start_session(db, response, user)
+    counters.add("signups")
+    if mail.is_configured():
+        db.commit()
+        _send(user.email, LinkPurpose.confirm)
+    return token
+
+
+def _send(email: str, purpose: LinkPurpose) -> None:
+    """The worker sends it, so the answer takes the same time for a known and an unknown email."""
+    try:
+        tasks.send_link.delay(email, purpose.value)
+    except tasks.QUEUE_ERRORS:
+        raise AppError(503, "try_later", "The email could not be sent. Try later.") from None
+
+
+@router.post("/forgot", status_code=204)
+def forgot_password(body: EmailIn, request: Request) -> None:
+    """The answer is the same whether or not the account exists."""
+    limit("forgot", _ip(request), 20)
+    limit("forgot", body.email.lower(), 3)
+    if not mail.is_configured():
+        message = "This server cannot send email. Write to its operator for a new password."
+        raise AppError(503, "no_email", message)
+    _send(body.email.lower(), LinkPurpose.reset)
+
+
+@router.post("/reset", status_code=204)
+def reset_password(body: ResetIn, request: Request, db: Db) -> None:
+    """Choose a new password with the link from the email. Ends every session."""
+    limit("link", _ip(request), 30)
+    user = email_links.use(db, body.token, LinkPurpose.reset)
+    auth.set_password(db, user, body.password)
+
+
+@router.post("/confirm", status_code=204)
+def confirm_email(body: TokenIn, request: Request, db: Db) -> None:
+    limit("link", _ip(request), 30)
+    email_links.use(db, body.token, LinkPurpose.confirm)
+
+
+@router.post("/confirm/send", status_code=204)
+def send_confirmation(user: CurrentUser) -> None:
+    limit("confirm", str(user.id), 3)
+    if mail.is_configured() and not user.email_confirmed_at:
+        _send(user.email, LinkPurpose.confirm)
+
+
+@router.post("/password")
+def change_password(body: PasswordIn, user: CurrentUser, response: Response, db: Db) -> TokenOut:
+    """Ends every other session."""
+    limit("password", str(user.id), 10)
+    if not check_password(body.current, user.password_hash):
+        message = "This password is not correct"
+        raise AppError(422, "wrong_password", message, {"current": message})
+    auth.set_password(db, user, body.new)
+    return _start_session(db, response, user)
 
 
 @router.post("/login")

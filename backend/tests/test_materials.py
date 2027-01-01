@@ -344,6 +344,7 @@ def test_consents_are_off_until_given_and_can_be_withdrawn(student: Student) -> 
         "model_training": False,
         "course_llm": False,
         "ai_available": False,
+        "free_key": True,
     }
     assert student.get("me/consents").json() == off
     allow(student)

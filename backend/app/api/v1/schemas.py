@@ -86,6 +86,100 @@ class RegisterIn(Input):
     password: Annotated[str, Field(min_length=10, max_length=128)]
     full_name: Annotated[str, _name(120)]
     time_zone: TimeZone = "UTC"
+    # The student is 18 or older and accepts the terms of use. Both are needed to register.
+    is_adult: Literal[True]
+    accepts_terms: Literal[True]
+
+
+class EmailIn(Input):
+    email: EmailStr
+
+
+class TokenIn(Input):
+    token: Annotated[str, Field(max_length=200)]
+
+
+class ResetIn(TokenIn):
+    password: Annotated[str, Field(min_length=10, max_length=128)]
+
+
+class PasswordIn(Input):
+    current: Annotated[str, Field(min_length=1, max_length=128)]
+    new: Annotated[str, Field(min_length=10, max_length=128)]
+
+
+class TermsIn(Input):
+    is_adult: Literal[True]
+    accepts_terms: Literal[True]
+
+
+class SiteOut(Output):
+    """What a visitor may know about this server."""
+
+    operator_name: str
+    operator_contact: str
+    signups_open: bool
+    sends_email: bool
+    free_key: bool
+    price_pkr: int
+    pass_days: int
+    trial_days: int
+    pays_online: bool
+    test_payments: bool
+
+
+class CheckoutOut(Output):
+    url: str
+
+
+class PaidIn(Input):
+    tracker: Annotated[str, Field(max_length=80)]
+
+
+class PaidOut(Output):
+    paid: bool
+
+
+class DayOut(Output):
+    day: date
+    counts: dict[str, int]
+
+
+class OverviewOut(Output):
+    problems: list[str]
+    students: int
+    new_this_week: int
+    active_today: int
+    paying: int
+    income_pkr: int
+    ai_used: int
+    ai_allowed: int
+    waiting_jobs: int
+    last_backup: datetime | None
+    model: str | None
+    days: list[DayOut]
+
+
+class AccountOut(Output):
+    id: uuid.UUID
+    email: str
+    full_name: str
+    created_at: datetime
+    email_confirmed_at: datetime | None
+    access_until: datetime | None
+    closed_at: datetime | None
+    role: Role
+
+
+class AccountsOut(Output):
+    items: list[AccountOut]
+    total: int
+
+
+class AccountPatch(Patch):
+    _required = ("closed", "add_days")
+    closed: bool | None = None
+    add_days: Annotated[int, Field(ge=-366, le=366)] | None = None
 
 
 class LoginIn(Input):
@@ -107,6 +201,10 @@ class UserOut(Output):
     daily_minutes: int
     time_zone: str
     role: Role
+    email_confirmed: bool
+    must_confirm_email: bool
+    terms_accepted: bool
+    access_until: datetime | None
 
 
 class UserPatch(Patch):
@@ -186,6 +284,8 @@ class ConsentsBody(Input):
 class ConsentsOut(ConsentsBody):
     # False when this server has no LLM key, so these permissions have no effect yet.
     ai_available: bool
+    # True if Google may use what is sent and people there may read it.
+    free_key: bool
 
 
 class MaterialOut(Output):

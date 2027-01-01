@@ -5,6 +5,7 @@ from app import errors
 from app.api.deps import Db
 from app.api.v1 import (
     academics,
+    admin,
     agents,
     assessments,
     assistant,
@@ -13,9 +14,11 @@ from app.api.v1 import (
     me,
     plans,
     progress,
+    site,
     topics,
 )
-from app.platform.rate_limit import get_redis
+from app.platform.store import get_redis
+from app.services import operations
 
 PREFIX = "/api/v1"
 
@@ -38,6 +41,8 @@ for module in (
     progress,
     plans,
     agents,
+    site,
+    admin,
 ):
     app.include_router(module.router, prefix=PREFIX)
 
@@ -46,4 +51,4 @@ for module in (
 def health(db: Db) -> dict[str, str]:
     db.execute(text("SELECT 1"))
     get_redis().ping()
-    return {"status": "ok"}
+    return operations.health()

@@ -5,7 +5,7 @@ import pytest
 from sqlalchemy import text
 
 from app.db.session import get_engine
-from tests.conftest import PASSWORD, Student
+from tests.conftest import AGREED, PASSWORD, Student
 
 COOKIE = "examready_refresh"
 
@@ -36,7 +36,7 @@ def test_wrong_password_and_unknown_email_look_the_same(student: Student) -> Non
 def test_email_can_be_used_once(student: Student) -> None:
     r = Student().post(
         "auth/register",
-        json={"email": student.email.upper(), "password": PASSWORD, "full_name": "Copy"},
+        json={"email": student.email.upper(), "password": PASSWORD, "full_name": "Copy", **AGREED},
     )
     assert r.status_code == 409
     assert "email" in r.json()["error"]["fields"]
@@ -44,7 +44,8 @@ def test_email_can_be_used_once(student: Student) -> None:
 
 def test_short_password_is_refused_without_echoing_it(visitor: Student) -> None:
     r = visitor.post(
-        "auth/register", json={"email": "a@example.com", "password": "short", "full_name": "A"}
+        "auth/register",
+        json={"email": "a@example.com", "password": "short", "full_name": "A", **AGREED},
     )
     assert r.status_code == 422
     assert "password" in r.json()["error"]["fields"]
@@ -54,7 +55,7 @@ def test_short_password_is_refused_without_echoing_it(visitor: Student) -> None:
 def test_refresh_cookie_is_protected(visitor: Student) -> None:
     r = visitor.post(
         "auth/register",
-        json={"email": "c@example.com", "password": PASSWORD, "full_name": "C"},
+        json={"email": "c@example.com", "password": PASSWORD, "full_name": "C", **AGREED},
     )
     cookie = r.headers["set-cookie"].lower()
     for flag in ("httponly", "secure", "samesite=strict", "path=/api/v1/auth"):

@@ -1,15 +1,8 @@
 import hashlib
-from functools import lru_cache
-
-import redis
 
 from app.config import get_settings
 from app.errors import AppError
-
-
-@lru_cache
-def get_redis() -> redis.Redis:
-    return redis.Redis.from_url(get_settings().redis_url, socket_timeout=2)
+from app.platform.store import get_redis
 
 
 def limit(action: str, subject: str, allowed: int) -> None:

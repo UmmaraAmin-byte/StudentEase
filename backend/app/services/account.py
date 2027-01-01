@@ -19,6 +19,7 @@ from app.db.models import (
     AssessmentItem,
     Base,
     Consent,
+    EmailLink,
     Question,
     RefreshToken,
     Stage,
@@ -30,7 +31,7 @@ from app.platform import security, storage
 
 log = logging.getLogger("examready")
 # Secrets, and columns that only the search needs. A passage can be found in its page.
-LEFT_OUT_TABLES = {RefreshToken.__tablename__, "document_chunks"}
+LEFT_OUT_TABLES = {RefreshToken.__tablename__, EmailLink.__tablename__, "document_chunks"}
 LEFT_OUT = {"password_hash", "user_id"}
 
 README = """Your data from ExamReady AI.

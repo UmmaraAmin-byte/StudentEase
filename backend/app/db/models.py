@@ -19,6 +19,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     func,
+    true,
 )
 from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
@@ -205,6 +206,16 @@ class NoticeType(enum.StrEnum):
     tasks_today = "tasks_today"
 
 
+class LinkPurpose(enum.StrEnum):
+    confirm = "confirm"  # the email address belongs to the student
+    reset = "reset"  # a new password
+
+
+class PaymentStatus(enum.StrEnum):
+    started = "started"
+    paid = "paid"
+
+
 def _text_enum(cls: type[enum.StrEnum], name: str) -> Enum:
     return Enum(cls, name=name, native_enum=False, length=20, create_constraint=True)
 
@@ -229,6 +240,45 @@ class User(Record, Base):
     daily_minutes: Mapped[int] = mapped_column(default=120)
     time_zone: Mapped[str] = mapped_column(String(64), default="UTC")
     role: Mapped[Role] = mapped_column(_text_enum(Role, "role"), default=Role.student)
+    email_confirmed_at: Mapped[datetime | None]
+    # The version of the terms that was accepted. An older one must be accepted again.
+    terms_version: Mapped[str | None] = mapped_column(String(20))
+    terms_accepted_at: Mapped[datetime | None]
+    # Paid until this time. The free trial is counted from created_at.
+    paid_until: Mapped[datetime | None]
+    # Set by an administrator. The student can no longer log in.
+    closed_at: Mapped[datetime | None]
+
+
+class EmailLink(Record, Base):
+    """A link sent by email. Only its hash is kept, and it works once."""
+
+    __tablename__ = "email_links"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    purpose: Mapped[LinkPurpose] = mapped_column(_text_enum(LinkPurpose, "purpose"))
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    expires_at: Mapped[datetime]
+    used_at: Mapped[datetime | None]
+
+
+class Payment(Record, Base):
+    """One attempt to buy a pass. It stays after the account is deleted, without the student,
+    because the business must keep its sales."""
+
+    __tablename__ = "payments"
+
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), index=True
+    )
+    tracker: Mapped[str] = mapped_column(String(80), unique=True)
+    amount: Mapped[int]  # in paisa, as Safepay counts
+    days: Mapped[int]
+    environment: Mapped[str] = mapped_column(String(20))
+    status: Mapped[PaymentStatus] = mapped_column(_text_enum(PaymentStatus, "status"))
+    paid_at: Mapped[datetime | None]
 
 
 class RefreshToken(Record, Base):
@@ -300,6 +350,9 @@ class Consent(Record, Base):
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     purpose: Mapped[Purpose] = mapped_column(_text_enum(Purpose, "purpose"))
     withdrawn_at: Mapped[datetime | None]
+    # True if it was given while Google could use what is sent. A permission for a paid key, where
+    # Google may not, does not cover a free one.
+    free_key: Mapped[bool] = mapped_column(server_default=true())
 
 
 class UploadBatch(Record, Base):

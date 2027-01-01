@@ -56,10 +56,10 @@ uses it as mastery: the chance of answering a medium question on the topic today
 
 ## Data
 
-EdNet KT1 (Choi et al., 2020), practice for the TOEIC English test in South Korea, under
-[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The model may therefore not be
-used commercially. We take the first {report["data"]["students"]:,} students of the first file, the first answer to each
-question, and at most {report["data"]["most_answers"]} answers per student.
+XES3G5M (Liu et al., 2023), school mathematics in China, under the
+[MIT licence](https://github.com/ai4ed/XES3G5M/blob/main/LICENSE), which allows commercial use. We take
+{report["data"]["students"]:,} of its 18,066 students, drawn at random, the first answer to each question, and at most
+{report["data"]["most_answers"]} answers per student. It has no response times, so the model does not use the pace of a student.
 
 | Group | Students | Answers |
 | --- | --- | --- |
@@ -119,16 +119,17 @@ repeats it on test students as a check.
 | --- | --- | --- | --- | --- | --- |
 {evidence}
 
-## A different population
+## University students
 
-XES3G5M (Liu et al., 2023): school mathematics in China, {other["students"]:,} students, {other["answers"]:,} answers, no
-response times. The model was not trained or adjusted on it. ROC-AUC {other["roc_auc"]:.3f}, Brier score {other["brier"]:.4f}
-(always guessing that population's average gives {other["average_guess_brier"]:.4f}), calibration error {other["calibration_error"]:.3f}.
+DBE-KT22 (Abdelrahman et al., 2022): a database course at the Australian National University,
+{other["students"]:,} students, {other["answers"]:,} answers. The teachers set the level of each question, as the question writer
+does in the app. The model was not trained or adjusted on it. ROC-AUC {other["roc_auc"]:.3f}, Brier score {other["brier"]:.4f}
+(always guessing these students' average gives {other["average_guess_brier"]:.4f}), calibration error {other["calibration_error"]:.3f}.
 
 ## Limits
 
-- No university students. EdNet users practise English for one test, so the predictions for a
-  university course are a transfer that has not been measured.
+- It learned from school children. The test above covers one course at one university, and its
+  students chose what to practise. Other courses are not measured.
 - In training, a level is the measured share of wrong answers. In the app it is the level the
   question was written for, which can be wrong.
 - Multiple-choice answers can be lucky guesses, in the data and in the app.

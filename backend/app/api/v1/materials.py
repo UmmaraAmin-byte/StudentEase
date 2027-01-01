@@ -30,7 +30,7 @@ from app.errors import AppError, NotFound
 from app.ingestion.archives import clean_path
 from app.ingestion.filetypes import CONTENT_TYPES, BadFile, detect
 from app.platform import llm, storage
-from app.services import academics, consents, documents, materials, sources
+from app.services import academics, access, consents, documents, materials, sources
 
 router = APIRouter(tags=["materials"])
 
@@ -57,6 +57,7 @@ def upload(
     """
     settings = get_settings()
     academics.get_course(db, user.id, course_id)
+    access.require(db, user.id)
     if len(files) > settings.max_batch_files:
         raise AppError(413, "too_many_files", f"Send at most {settings.max_batch_files} files")
     if sum(f.size or 0 for f in files) > settings.max_batch_bytes:
@@ -293,6 +294,7 @@ def _consents_out(db: Db, user: CurrentUser) -> ConsentsOut:
         model_training=Purpose.model_training in given,
         course_llm=Purpose.course_llm in given,
         ai_available=llm.is_configured(),
+        free_key=not get_settings().gemini_paid,
     )
 
 

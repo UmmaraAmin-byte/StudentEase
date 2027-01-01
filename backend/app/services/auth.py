@@ -9,15 +9,21 @@ from app.config import get_settings
 from app.db.models import RefreshToken, User
 from app.errors import AppError
 from app.platform import security
+from app.services import access
+
+CLOSED = "This account was closed. Write to the operator of this site."
 
 
 def register(db: Session, *, email: str, password: str, full_name: str, time_zone: str) -> User:
+    if not get_settings().signups_open:
+        raise AppError(403, "signups_closed", "New accounts are closed at the moment")
     user = User(
         email=email.lower(),
         password_hash=security.hash_password(password),
         full_name=full_name,
         time_zone=time_zone,
     )
+    access.accept_terms(user)  # the request is refused without it
     try:
         with db.begin_nested():
             db.add(user)
@@ -31,7 +37,23 @@ def log_in(db: Session, *, email: str, password: str) -> User:
     user = db.scalar(select(User).where(User.email == email.lower()))
     if not security.check_password(password, user.password_hash if user else None) or not user:
         raise AppError(401, "wrong_login", "Email or password is incorrect")
+    if user.closed_at:
+        raise AppError(403, "account_closed", CLOSED)
     return user
+
+
+def set_password(db: Session, user: User, password: str) -> None:
+    """Every session ends, because someone else may hold one."""
+    user.password_hash = security.hash_password(password)
+    end_sessions(db, user.id)
+
+
+def end_sessions(db: Session, user_id: uuid.UUID) -> None:
+    db.execute(
+        update(RefreshToken)
+        .where(RefreshToken.user_id == user_id, RefreshToken.revoked_at.is_(None))
+        .values(revoked_at=datetime.now(UTC))
+    )
 
 
 def issue_refresh_token(db: Session, user_id: uuid.UUID, family_id: uuid.UUID | None = None) -> str:

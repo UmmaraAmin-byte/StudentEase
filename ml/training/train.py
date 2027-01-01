@@ -32,7 +32,8 @@ ENSEMBLE = 20
 RESAMPLES = 200
 LATER = 5  # answers after a prediction that show how good it was
 EVIDENCE = (0, 1, 3, 5, 10)  # lower ends of the groups of answers on a topic
-FEATURE_LIST = list(FEATURES)
+# XES3G5M has no response times, so a model trained on it cannot learn what a slow answer means.
+FEATURE_LIST = [f for f in FEATURES if f != "slowness"]
 # More success may never lower a prediction, and a harder question may never raise it. Without this
 # rule a right answer can lower a student's mastery, which nobody could explain to them.
 DIRECTIONS = {
@@ -240,7 +241,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--name", default=datetime.now(UTC).strftime("mastery-%Y%m%d"))
     name = parser.parse_args().name
-    data = pd.read_parquet(DATA / "ednet_inputs.parquet")
+    data = pd.read_parquet(DATA / "xes_inputs.parquet")
     check_splits(data)
     train = data[data.group == "train"]
     validation = data[data.group == "validation"]
@@ -407,7 +408,7 @@ def _experiments(
         y = c.is_correct.to_numpy()
         return {"roc_auc": float(roc_auc_score(y, p)), "brier": brier(y, p), "answers": len(c)}
 
-    past = ["attempts", "correct", "incorrect", "success_rate", "recent_rate", "slowness"]
+    past = ["attempts", "correct", "incorrect", "success_rate", "recent_rate"]
     past += ["gap_days", "is_new_topic"]
     cutoff = data["at"].quantile(0.7)
     return {
@@ -443,7 +444,7 @@ def _importance(model: Learner, test: pd.DataFrame) -> dict[str, float]:
 
 
 def _other_population(predict) -> dict:  # type: ignore[no-untyped-def]
-    other = pd.read_parquet(DATA / "xes_inputs.parquet")
+    other = pd.read_parquet(DATA / "dbe_inputs.parquet")
     y = other.is_correct.to_numpy()
     result = measure(y, predict(other))
     result["average_guess_brier"] = brier(y, np.full(len(y), y.mean()))

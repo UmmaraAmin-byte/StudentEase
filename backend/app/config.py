@@ -1,5 +1,6 @@
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -30,6 +31,34 @@ class Settings(BaseSettings):
     max_zip_ratio: int = 100
     # Seconds that one file may take to read. It covers a long scanned book.
     extract_timeout: int = 1500
+    # The address students use, for links in emails and the way back from a payment.
+    public_url: str = "http://localhost:8080"
+    # Shown in the terms and the privacy page. The law asks for a real name and address.
+    operator_name: str = ""
+    operator_contact: str = ""
+    signups_open: bool = True
+
+    # Any SMTP account. Without one, emails cannot be confirmed and a password is reset with
+    # `python -m app.admin reset-link EMAIL`.
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: SecretStr = SecretStr("")
+    smtp_encrypted: bool = True
+    mail_from: str = ""
+    # Gets a message when something on the server needs a person.
+    alert_email: str = ""
+
+    # 0 means that the app is free for everyone. Otherwise the price of one pass in rupees.
+    price_pkr: int = 0
+    pass_days: int = 30
+    trial_days: int = 7
+    # From the Safepay dashboard. Without them an administrator adds the days by hand.
+    safepay_environment: Literal["sandbox", "production"] = "sandbox"
+    safepay_api_key: str = ""
+    safepay_secret_key: SecretStr = SecretStr("")
+    safepay_webhook_secret: SecretStr = SecretStr("")
+
     models_dir: Path = Path("models")
     # Leave empty to turn virus scanning off, for example on a laptop.
     clamav_host: str = ""
@@ -44,8 +73,15 @@ class Settings(BaseSettings):
     gemini_url: str = "https://generativelanguage.googleapis.com/v1beta"
     gemini_model: str = "gemini-3.5-flash-lite"
     handwriting_pages_per_day: int = 100
-    # Other requests to the LLM by one student. A free key allows about 500 for the whole server.
+    # Set to true only if billing is on for the key's project. Google then does not use what is
+    # sent to improve its products, and students are told so.
+    gemini_paid: bool = False
+    # What the key allows for all students together. 0 means no limit of our own.
+    gemini_requests_per_day: int = 480
+    gemini_requests_per_minute: int = 14
+    # Requests by one student. When half of the day's requests are used, the fair share applies.
     llm_requests_per_day: int = 100
+    llm_fair_share: int = 20
 
 
 @lru_cache
@@ -53,4 +89,9 @@ def get_settings() -> Settings:
     settings = Settings()  # type: ignore[call-arg]
     if len(settings.jwt_secret.get_secret_value()) < 32:
         raise RuntimeError("JWT_SECRET must be at least 32 characters")
+    if settings.safepay_api_key and not (
+        settings.safepay_secret_key.get_secret_value()
+        and settings.safepay_webhook_secret.get_secret_value()
+    ):
+        raise RuntimeError("Safepay needs its API key, secret key and webhook secret")
     return settings

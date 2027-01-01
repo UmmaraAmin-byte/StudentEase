@@ -3,25 +3,49 @@ from fastapi.responses import StreamingResponse
 
 from app.api.deps import CurrentUser, Db
 from app.api.v1.auth import COOKIE, COOKIE_PATH
-from app.api.v1.schemas import DeleteIn, EventOut, UserOut, UserPatch
+from app.api.v1.schemas import DeleteIn, EventOut, TermsIn, UserOut, UserPatch
 from app.db.models import User
 from app.platform.rate_limit import limit
-from app.services import account, history
+from app.services import access, account, history
 
 router = APIRouter(prefix="/me", tags=["profile"])
 
 
-@router.get("", response_model=UserOut)
-def read_me(user: CurrentUser) -> User:
-    return user
+def _out(user: User) -> UserOut:
+    return UserOut(
+        id=user.id,
+        email=user.email,
+        full_name=user.full_name,
+        institution=user.institution,
+        programme=user.programme,
+        daily_minutes=user.daily_minutes,
+        time_zone=user.time_zone,
+        role=user.role,
+        email_confirmed=user.email_confirmed_at is not None,
+        must_confirm_email=access.must_confirm_email(user),
+        terms_accepted=access.terms_accepted(user),
+        access_until=access.until(user),
+    )
 
 
-@router.patch("", response_model=UserOut)
-def update_me(body: UserPatch, user: CurrentUser, db: Db) -> User:
+@router.get("")
+def read_me(user: CurrentUser) -> UserOut:
+    return _out(user)
+
+
+@router.post("/terms")
+def accept_terms(_: TermsIn, user: CurrentUser) -> UserOut:
+    """Needed again when the terms have changed."""
+    access.accept_terms(user)
+    return _out(user)
+
+
+@router.patch("")
+def update_me(body: UserPatch, user: CurrentUser, db: Db) -> UserOut:
     for name, value in body.model_dump(exclude_unset=True).items():
         setattr(user, name, value)
     db.flush()
-    return user
+    return _out(user)
 
 
 @router.delete("", status_code=204)

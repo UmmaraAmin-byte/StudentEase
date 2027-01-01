@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 from app.config import get_settings
+from app.platform import counters
 from app.platform.security import read_access_token
 
 log = logging.getLogger("examready")
@@ -60,6 +61,7 @@ def install(app: FastAPI) -> None:
             response = _refuse_early(request) or await call_next(request)
         except Exception:
             # The request body is not logged, because it can hold personal data.
+            counters.add("server_errors")
             log.exception("Unhandled error, request_id=%s", request.state.request_id)
             return _body(request, 500, "server_error", "Something went wrong on our side")
         response.headers["X-Request-ID"] = request.state.request_id

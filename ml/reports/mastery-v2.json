@@ -1,0 +1,547 @@
+{
+ "name": "mastery-v2",
+ "chosen": "XGBoost",
+ "features": [
+  "attempts",
+  "correct",
+  "incorrect",
+  "success_rate",
+  "recent_rate",
+  "overall_answers",
+  "overall_rate",
+  "level",
+  "gap_days",
+  "is_new_topic"
+ ],
+ "data": {
+  "students": 9000,
+  "most_answers": 300,
+  "sources": {
+   "xes3g5m_train.parquet": "0be9cb7fed2951ac28ecc0410df3fd075489cdddcafeb3f809fcd4cba817485d",
+   "xes3g5m.parquet": "973314486eb65f246dac4d856d6ac79e40c5223aa03f6e045ef43ca4256b4cbf",
+   "dbe_transaction.csv": "c5f554ed776bce9ce9a556b21afcab894e963bf8ea5adae94668a98282c13af6",
+   "dbe_questions.csv": "de82e5f851f6488622572208df300b41d2a878bcaf5d9e515b27de72bd577c3b",
+   "dbe_topics.csv": "e9726b6d87d30c352874abf0f9e1be9c066048dbbcf399e946e2eeb59d7065f3"
+  }
+ },
+ "sizes": {
+  "test": {
+   "answers": 466095,
+   "students": 1785
+  },
+  "train": {
+   "answers": 1654488,
+   "students": 6314
+  },
+  "validation": {
+   "answers": 236764,
+   "students": 901
+  }
+ },
+ "tried": [
+  {
+   "model": "Logistic regression",
+   "settings": {
+    "C": 0.01
+   },
+   "validation_brier": 0.14175793528556824
+  },
+  {
+   "model": "Logistic regression",
+   "settings": {
+    "C": 1.0
+   },
+   "validation_brier": 0.14175908267498016
+  },
+  {
+   "model": "Random Forest",
+   "settings": {
+    "min_samples_leaf": 30,
+    "trees": 150
+   },
+   "validation_brier": 0.14969885106167738
+  },
+  {
+   "model": "Random Forest",
+   "settings": {
+    "min_samples_leaf": 100,
+    "trees": 150
+   },
+   "validation_brier": 0.14971161319407922
+  },
+  {
+   "model": "XGBoost",
+   "settings": {
+    "max_depth": 3,
+    "trees": 491
+   },
+   "validation_brier": 0.14080707728862762
+  },
+  {
+   "model": "XGBoost",
+   "settings": {
+    "max_depth": 5,
+    "trees": 239
+   },
+   "validation_brier": 0.1406714916229248
+  },
+  {
+   "model": "XGBoost",
+   "settings": {
+    "max_depth": 7,
+    "trees": 150
+   },
+   "validation_brier": 0.1406179815530777
+  }
+ ],
+ "test": {
+  "Always the average": {
+   "accuracy": 0.7843937394737125,
+   "precision": 0.7843937394737125,
+   "recall": 1.0,
+   "f1": 0.8791711404513903,
+   "roc_auc": 0.5,
+   "brier": 0.16912020098447683,
+   "calibration_error": 0.008060670498615821,
+   "confusion": [
+    [
+     0,
+     100493
+    ],
+    [
+     0,
+     365602
+    ]
+   ],
+   "ranges": {
+    "brier": [
+     0.16581694058759613,
+     0.17235017000341174
+    ],
+    "roc_auc": [
+     0.5,
+     0.5
+    ]
+   }
+  },
+  "Average of the topic": {
+   "accuracy": 0.7853763717697037,
+   "precision": 0.7859956707625704,
+   "recall": 0.9981509947976215,
+   "f1": 0.8794594926779188,
+   "roc_auc": 0.61433235471057,
+   "brier": 0.16353457862990758,
+   "calibration_error": 0.0016221532504270464,
+   "confusion": [
+    [
+     1134,
+     99359
+    ],
+    [
+     676,
+     364926
+    ]
+   ],
+   "ranges": {
+    "brier": [
+     0.16046996578593578,
+     0.1666445490896931
+    ],
+    "roc_auc": [
+     0.6116593992741357,
+     0.6166797359976746
+    ]
+   }
+  },
+  "Logistic regression": {
+   "accuracy": 0.7988736201847263,
+   "precision": 0.8181024637735426,
+   "recall": 0.9561900646057735,
+   "f1": 0.8817728025990208,
+   "roc_auc": 0.7723430405187126,
+   "brier": 0.14093580842018127,
+   "calibration_error": 0.008132370914943964,
+   "confusion": [
+    [
+     22766,
+     77727
+    ],
+    [
+     16017,
+     349585
+    ]
+   ],
+   "ranges": {
+    "brier": [
+     0.13868143789948909,
+     0.14352818257301994
+    ],
+    "roc_auc": [
+     0.7679119325426451,
+     0.7765780011720055
+    ]
+   }
+  },
+  "Random Forest": {
+   "accuracy": 0.790055675345155,
+   "precision": 0.7911506926774102,
+   "recall": 0.99501370342613,
+   "f1": 0.8814482949121166,
+   "roc_auc": 0.752518513278609,
+   "brier": 0.14855401702492538,
+   "calibration_error": 0.048528091716797145,
+   "confusion": [
+    [
+     4462,
+     96031
+    ],
+    [
+     1823,
+     363779
+    ]
+   ],
+   "ranges": {
+    "brier": [
+     0.14611419103939655,
+     0.15122521274733358
+    ],
+    "roc_auc": [
+     0.7479500030899839,
+     0.7570433514917473
+    ]
+   }
+  },
+  "XGBoost": {
+   "accuracy": 0.8006500820648151,
+   "precision": 0.8201757475847623,
+   "recall": 0.9553065902265305,
+   "f1": 0.8825988072374407,
+   "roc_auc": 0.7763812516911361,
+   "brier": 0.1398719996213913,
+   "calibration_error": 0.004549596891750115,
+   "confusion": [
+    [
+     23917,
+     76576
+    ],
+    [
+     16340,
+     349262
+    ]
+   ],
+   "ranges": {
+    "brier": [
+     0.13753208559931254,
+     0.14249981184243316
+    ],
+    "roc_auc": [
+     0.7719618134701639,
+     0.7807152155707481
+    ]
+   }
+  },
+  "Random Forest, no direction rule": {
+   "accuracy": 0.8002102575655178,
+   "precision": 0.8185116694448276,
+   "recall": 0.9576287875886893,
+   "f1": 0.8826220184712035,
+   "roc_auc": 0.7756541789832032,
+   "brier": 0.14000247399186083,
+   "calibration_error": 0.0010937904566377342,
+   "confusion": [
+    [
+     22863,
+     77630
+    ],
+    [
+     15491,
+     350111
+    ]
+   ],
+   "ranges": {
+    "brier": [
+     0.13770525191345354,
+     0.14260481235991335
+    ],
+    "roc_auc": [
+     0.7712855084165184,
+     0.7797876144084543
+    ]
+   }
+  },
+  "XGBoost, no direction rule": {
+   "accuracy": 0.8006457910940903,
+   "precision": 0.8197199150177515,
+   "recall": 0.9561298898802523,
+   "f1": 0.8826858103842716,
+   "roc_auc": 0.7765046136535861,
+   "brier": 0.13975675404071808,
+   "calibration_error": 0.0023029974890624557,
+   "confusion": [
+    [
+     23614,
+     76879
+    ],
+    [
+     16039,
+     349563
+    ]
+   ],
+   "ranges": {
+    "brier": [
+     0.13749196185114998,
+     0.14234072147128474
+    ],
+    "roc_auc": [
+     0.7720812310330486,
+     0.7807406015647773
+    ]
+   }
+  },
+  "Chosen, calibrated": {
+   "accuracy": 0.8007058646842382,
+   "precision": 0.8183091489719312,
+   "recall": 0.9588131355955383,
+   "f1": 0.8830068339425022,
+   "roc_auc": 0.7763812537869192,
+   "brier": 0.139827698469162,
+   "calibration_error": 0.0028580385370651122,
+   "confusion": [
+    [
+     22661,
+     77832
+    ],
+    [
+     15058,
+     350544
+    ]
+   ],
+   "ranges": {
+    "brier": [
+     0.1374999318993048,
+     0.14244218176071793
+    ],
+    "roc_auc": [
+     0.7719574277963732,
+     0.7807186357158405
+    ]
+   }
+  }
+ },
+ "calibration": {
+  "slope": 0.955105185508728,
+  "shift": 0.03856648504734039
+ },
+ "spread_validation": {
+  "0": {
+   "spread": 0.1142442751225106,
+   "pairs": 12010,
+   "bias": 0.007184794626813656
+  },
+  "1": {
+   "spread": 0.1188982257153946,
+   "pairs": 8020,
+   "bias": -0.0007050001320250205
+  },
+  "3": {
+   "spread": 0.11752987798615332,
+   "pairs": 3766,
+   "bias": -0.008958990096381153
+  },
+  "5": {
+   "spread": 0.12326887420810292,
+   "pairs": 1755,
+   "bias": -0.0033987675925605232
+  },
+  "10": {
+   "spread": 0.11035135473154169,
+   "pairs": 336,
+   "bias": -0.008543801325417686
+  }
+ },
+ "spread_test": {
+  "0": {
+   "spread": 0.10893285368974767,
+   "pairs": 23440,
+   "bias": 0.012075377296236808
+  },
+  "1": {
+   "spread": 0.11250268444123757,
+   "pairs": 15657,
+   "bias": 0.0051766475993432655
+  },
+  "3": {
+   "spread": 0.11878031891405212,
+   "pairs": 7355,
+   "bias": -0.0027503583343721
+  },
+  "5": {
+   "spread": 0.11371790647518318,
+   "pairs": 3368,
+   "bias": -0.0006471080311757544
+  },
+  "10": {
+   "spread": 0.12207916470724757,
+   "pairs": 663,
+   "bias": -0.009865252900627036
+  }
+ },
+ "curve": [
+  {
+   "predicted": 0.41385674476623535,
+   "observed": 0.42147607809482945,
+   "answers": 46610
+  },
+  {
+   "predicted": 0.5875552296638489,
+   "observed": 0.5859686762497318,
+   "answers": 46610
+  },
+  {
+   "predicted": 0.6825271248817444,
+   "observed": 0.680647929628835,
+   "answers": 46610
+  },
+  {
+   "predicted": 0.7549607157707214,
+   "observed": 0.7520274619180434,
+   "answers": 46610
+  },
+  {
+   "predicted": 0.8076292276382446,
+   "observed": 0.8075305728384466,
+   "answers": 46610
+  },
+  {
+   "predicted": 0.8524118065834045,
+   "observed": 0.8518955566521488,
+   "answers": 46609
+  },
+  {
+   "predicted": 0.8892813920974731,
+   "observed": 0.8934969641056448,
+   "answers": 46609
+  },
+  {
+   "predicted": 0.9209123849868774,
+   "observed": 0.9263876075436075,
+   "answers": 46609
+  },
+  {
+   "predicted": 0.9458138346672058,
+   "observed": 0.9491729065201999,
+   "answers": 46609
+  },
+  {
+   "predicted": 0.9744508266448975,
+   "observed": 0.9753481087343646,
+   "answers": 46609
+  }
+ ],
+ "by_evidence": [
+  {
+   "from": 0,
+   "answers": 237966,
+   "roc_auc": 0.7727224801713213,
+   "brier": 0.14442412555217743,
+   "calibration_error": 0.003418981612545694
+  },
+  {
+   "from": 1,
+   "answers": 139780,
+   "roc_auc": 0.7802850517052657,
+   "brier": 0.1351039856672287,
+   "calibration_error": 0.003677946501389517
+  },
+  {
+   "from": 3,
+   "answers": 51855,
+   "roc_auc": 0.7781504007846025,
+   "brier": 0.13349808752536774,
+   "calibration_error": 0.005627087935936076
+  },
+  {
+   "from": 5,
+   "answers": 30791,
+   "roc_auc": 0.7769836172041381,
+   "brier": 0.13562284409999847,
+   "calibration_error": 0.004057978312706164
+  },
+  {
+   "from": 10,
+   "answers": 5703,
+   "roc_auc": 0.7838430821812928,
+   "brier": 0.14406801760196686,
+   "calibration_error": 0.010117201497423923
+  }
+ ],
+ "experiments": {
+  "All inputs": {
+   "roc_auc": 0.7763812516911361,
+   "brier": 0.1398719996213913,
+   "answers": 466095
+  },
+  "Without question level": {
+   "roc_auc": 0.699160964493036,
+   "brier": 0.1537729650735855,
+   "answers": 466095
+  },
+  "Without this student's history": {
+   "roc_auc": 0.6963147816651569,
+   "brier": 0.15350668132305145,
+   "answers": 466095
+  },
+  "Without the history on the topic": {
+   "roc_auc": 0.7728605378751883,
+   "brier": 0.1409267783164978,
+   "answers": 466095
+  },
+  "Trained on earlier dates, tested on new students later": {
+   "roc_auc": 0.7847530817184531,
+   "brier": 0.13253435492515564,
+   "answers": 140511
+  }
+ },
+ "importance": {
+  "level": 0.030106499791145325,
+  "overall_rate": 0.01992318034172058,
+  "overall_answers": 0.0011363774538040161,
+  "gap_days": 0.001035243272781372,
+  "recent_rate": 0.0007165521383285522,
+  "attempts": 0.00019732117652893066,
+  "correct": 0.00016321241855621338,
+  "incorrect": 0.00013040006160736084,
+  "success_rate": 5.0455331802368164e-05,
+  "is_new_topic": 2.562999725341797e-06
+ },
+ "other_population": {
+  "accuracy": 0.7684291119857249,
+  "precision": 0.7747135555526654,
+  "recall": 0.9838796257298351,
+  "f1": 0.8668575440843159,
+  "roc_auc": 0.6492270172430326,
+  "brier": 0.17809154093265533,
+  "calibration_error": 0.08887775512917695,
+  "confusion": [
+   [
+    2304,
+    34645
+   ],
+   [
+    1952,
+    119137
+   ]
+  ],
+  "average_guess_brier": 0.17913660190718816,
+  "answers": 158038,
+  "students": 1261
+ },
+ "libraries": {
+  "scikit-learn": "1.10.0",
+  "xgboost-cpu": "3.5.0",
+  "pandas": "3.1.2",
+  "numpy": "2.6.0",
+  "python": "3.13.18"
+ },
+ "seed": 20260
+}
