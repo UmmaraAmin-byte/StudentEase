@@ -79,7 +79,7 @@ final class FileOpener extends BroadcastReceiver {
         try {
             activity.startActivity(view);
         } catch (ActivityNotFoundException e) {
-            say(activity.getString(R.string.no_app));
+            say(activity.getString(R.string.no_viewer));
         }
     }
 

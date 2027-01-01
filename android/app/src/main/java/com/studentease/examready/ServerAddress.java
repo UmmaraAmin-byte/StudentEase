@@ -77,6 +77,7 @@ final class ServerAddress {
     /** Whether a link stays inside the app. Everything else opens in the browser. */
     static boolean sameServer(String server, String url) {
         return server != null
+                && url != null
                 && (url.equals(server)
                         || url.startsWith(server + "/")
                         || url.startsWith(server + "?")

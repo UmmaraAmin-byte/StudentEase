@@ -64,5 +64,7 @@ public class ServerAddressTest {
         assertFalse(ServerAddress.sameServer(server, "http://192.168.1.5:8080@evil.example/"));
         assertFalse(ServerAddress.sameServer(server, "https://example.com/?" + server + "/"));
         assertFalse(ServerAddress.sameServer(null, "about:blank"));
+        // The app starts without a page to go back to.
+        assertFalse(ServerAddress.sameServer(server, null));
     }
 }
