@@ -49,7 +49,7 @@ test('a student uses ExamReady on the internet', async () => {
       await expect(page.getByRole('navigation', { name: 'Pages' })).toBeVisible({ timeout: 180_000 })
       await shell('rm -f /sdcard/Download/*.pdf')
       await page.getByRole('button', { name: 'Open original' }).click({ noWaitAfter: true })
-      const files = async () => (await shell('ls /sdcard/Download/')).trim()
+      const files = async () => (await shell('ls /sdcard/Download/ | cat')).trim()
       await expect.poll(files, WAIT).toBe('Lecture 1.pdf')
       await new Promise((done) => setTimeout(done, 4000))
       const saved = execFileSync('adb', ['exec-out', 'cat "/sdcard/Download/Lecture 1.pdf"'], { maxBuffer: 1e8 })
