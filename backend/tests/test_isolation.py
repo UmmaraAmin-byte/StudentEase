@@ -276,6 +276,7 @@ CHANGES = {
     ("PATCH", "/api/v1/notifications/{notice_id}"): None,
     ("GET", "/api/v1/courses/{course_id}/plan"): None,
     ("POST", "/api/v1/courses/{course_id}/plan/undo"): None,
+    ("GET", "/api/v1/study-tasks/{task_id}"): None,
     ("PATCH", "/api/v1/study-tasks/{task_id}"): {"status": "skipped"},
     ("POST", "/api/v1/approvals/{approval_id}"): {"approve": True},
     ("POST", "/api/v1/courses/{course_id}/agent-runs"): {"goal": "Taken"},

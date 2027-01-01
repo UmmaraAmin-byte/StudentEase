@@ -37,7 +37,7 @@ A requirement is verified only when its test passes. "Verified with scripted AI 
 | ML-05 | Classify question difficulty | Partial | Classifiers beat the most common level on public exam questions (71% against 33%, [report](../ml/reports/difficulty.md)). No course questions have been labelled by hand yet, so the app does not use them. |
 | NFR-01 | Secure authentication | Verified | `test_every_private_endpoint_needs_a_login` |
 | NFR-02 | Private storage | Verified | `test_file_links_expire_and_cannot_be_forged` |
-| NFR-03 | Background processing | Verified on one machine | Files are read in the background. With 20 students uploading 5 MB each at the same moment, every upload was answered within 1 second (4 processors, 1 January 2027). |
+| NFR-03 | Background processing | Verified on one machine | Files are read in the background. With 20 students uploading 5 MB each at the same moment, every upload was answered within 1 second (4 processors, 1 January 2027). Topic maps, tests and agents have their own queue (`test_reading_files_does_not_hold_up_other_jobs`): with four scans, a long PDF and slides in line, a topic map started after 0.6 s instead of 130 s. |
 | NFR-04 | Reliable status and recovery | Verified | `test_a_temporary_failure_is_tried_again`, `test_a_file_does_not_hang_when_the_worker_dies` |
 | NFR-05 | Citations | Verified with scripted AI answers | A paragraph whose quote is not in its passage is never shown as coming from the documents (`test_assistant.py`) |
 | NFR-06 | Separate, fast prediction service | Verified on one machine | `test_the_service_is_fast_enough`: 95% of predictions for 500 answers and 40 topics within 200 ms |
