@@ -1,6 +1,7 @@
 name: Android
 on:
   push:
+    branches: [main]
     paths: &paths
       - android/**
       - frontend/e2e-android/**
