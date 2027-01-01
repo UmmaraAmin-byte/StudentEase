@@ -409,6 +409,7 @@ def test_days_can_be_added_by_hand(
     path = f"admin/accounts/{student.get('me').json()['id']}"
     boss.patch(path, json={"add_days": 30})
     assert access_days(student) == pytest.approx(37, abs=0.01)
+    assert boss.get("me").json()["access_until"] is None  # who runs the site needs no pass
 
 
 def test_the_operator_is_told_once(post, monkeypatch: pytest.MonkeyPatch) -> None:  # type: ignore[no-untyped-def]

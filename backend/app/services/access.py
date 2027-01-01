@@ -9,7 +9,7 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
-from app.db.models import User
+from app.db.models import Role, User
 from app.errors import AppError
 from app.platform import mail
 
@@ -18,9 +18,9 @@ TERMS_VERSION = "2027-01-01"
 
 
 def until(user: User) -> datetime | None:
-    """The end of the trial or of the paid time. None if the app is free."""
+    """The end of the trial or paid time. None if the app is free, or for an administrator."""
     settings = get_settings()
-    if not settings.price_pkr:
+    if not settings.price_pkr or user.role == Role.admin:
         return None
     trial = user.created_at + timedelta(days=settings.trial_days)
     return max(trial, user.paid_until) if user.paid_until else trial

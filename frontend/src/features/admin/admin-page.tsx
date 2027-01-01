@@ -134,7 +134,7 @@ function PersonRow({ person, sells }: { person: Person; sells: boolean }) {
         <p className="text-sm text-muted">{facts.join(', ')}</p>
         {change.error && !adding && <FormError error={change.error} />}
       </div>
-      {sells && (
+      {sells && person.role !== 'admin' && (
         <Button variant="secondary" aria-label={`Add days for ${person.email}`} onClick={() => setAdding(true)}>
           Add days
         </Button>

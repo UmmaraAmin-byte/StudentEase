@@ -13,7 +13,7 @@ What to do before paying students use ExamReady. Checked on 1 January 2027. Pric
    - Buy a pass with a test card. Your profile must show the new date. Then change to the live keys and `production`.
    - Refunds are made in the Safepay dashboard. Take the days back on the admin page with a negative number.
    - Until Safepay works, set the price and leave its keys empty. Students then write to you, pay by bank transfer, and you add the days on the admin page.
-5. **Price.** Set `PRICE_PKR`, `PASS_DAYS` and `TRIAL_DAYS`. Nothing renews by itself.
+5. **Price.** A new installation asks Rs 1,500 for 30 days after 7 free days. Change `PRICE_PKR`, `PASS_DAYS` and `TRIAL_DAYS` in `.env`. An `.env` without `PRICE_PKR` keeps the app free. Nothing renews by itself.
 6. **Paid Gemini.** See below. Turn billing on for the key in Google AI Studio, then set `GEMINI_PAID=true`, and raise `GEMINI_REQUESTS_PER_DAY` and `GEMINI_REQUESTS_PER_MINUTE` to what AI Studio shows for your key. Students are asked for permission again only if you ever go back to a free key.
 7. **Become the administrator:** `docker compose exec api python -m app.admin make-admin YOU@EXAMPLE.COM`. Then open `/admin`.
 8. **Copy the backups** to another computer. They hold private documents.
@@ -29,7 +29,15 @@ After a change in `.env`, run `docker compose -f docker-compose.yml -f docker-co
 | Students in the EU, UK or Switzerland | Not allowed | Allowed |
 | Price | 0 | $0.30 for a million input tokens and $2.50 for a million output tokens with Gemini 3.5 Flash-Lite. At least $5 is paid in advance. |
 
-A student may send 100 requests a day. If a request is 6,000 tokens in and 1,000 out, which is a guess, it costs about $0.0043, so 30 requests on each of 30 days cost about $4. Look at the real use in AI Studio during the trial before you set the price. `LLM_REQUESTS_PER_DAY` limits the most that one student can cost.
+A student may send 40 requests a day (`LLM_REQUESTS_PER_DAY`). If a request is 6,000 tokens in and 1,000 out, **which is a guess**, it costs about $0.0043. At Rs 276 to the dollar:
+
+| Student | AI for 30 days | Left of Rs 1,500 after about Rs 75 for Safepay |
+| --- | --- | --- |
+| 10 requests a day | Rs 360 | Rs 1,065 |
+| 30 requests a day | Rs 1,070 | Rs 355 |
+| 40 requests every day, the most possible | Rs 1,425 | Rs 0 |
+
+The server comes on top, about Rs 2,000 a month, and so do taxes. Look at the real use in AI Studio during the trials, then correct the price or the limit.
 
 Google requires that users of an app with Gemini are 18 or older. The sign-up asks for it.
 

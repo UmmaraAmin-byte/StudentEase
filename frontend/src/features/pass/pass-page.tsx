@@ -63,7 +63,7 @@ export function PassPage() {
         </p>
       )}
       {!end ? (
-        <p className={card}>This server is free to use. You do not need a pass.</p>
+        <p className={card}>{price_pkr ? 'You run this site, so you do not need a pass.' : 'This server is free to use. You do not need a pass.'}</p>
       ) : (
         <section className={card}>
           <h2 className="text-2xl font-bold">
