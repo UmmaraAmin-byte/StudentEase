@@ -87,3 +87,16 @@ jobs:
           api-level: 26
           arch: x86_64
           script: ./android/try-on-old-phone.sh apk
+  # Temporary, removed before the merge: hands the results over in a draft release.
+  results:
+    needs: [build, phone, old-phone]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: all }
+      - run: |
+          (cd all && zip -qr ../results.zip .)
+          gh release create "draft-android-${{ github.run_id }}" results.zip --draft --repo ${{ github.repository }} --title "Temporary build results"
+        env: { GH_TOKEN: "${{ github.token }}" }
