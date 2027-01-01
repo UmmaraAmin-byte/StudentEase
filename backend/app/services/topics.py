@@ -248,6 +248,9 @@ def read_map(db: Session, user_id: uuid.UUID, course_id: uuid.UUID) -> MapView:
             TopicRelationship.to_topic.in_(views),
         )
     ).all()
+    # In the order of the topics, so that the list does not change between two readings.
+    place = {id_: i for i, id_ in enumerate(views)}
+    links = sorted(links, key=lambda r: (place[r.from_topic], place[r.to_topic]))
     outdated = (
         row is not None
         and row.built_at is not None

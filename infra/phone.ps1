@@ -6,6 +6,9 @@ Set-Location (Join-Path $PSScriptRoot '..')
 
 $envFile = Join-Path (Get-Location) '.env'
 if (-not (Test-Path $envFile)) { throw 'There is no .env file yet. Set ExamReady up first, as the README says.' }
+if ($Phones -eq 'on' -and [IO.File]::ReadAllText($envFile) -match '(?m)^COOKIE_SECURE=true') {
+    throw 'ExamReady is set up for the internet, and a login over Wi-Fi would fail. Run infra\online.cmd off first.'
+}
 $bind = '127.0.0.1'
 if ($Phones -eq 'on') { $bind = '0.0.0.0' }
 $text = [IO.File]::ReadAllText($envFile)

@@ -106,6 +106,9 @@ jobs:
       - name: Install as on a public server
         run: |
           printf "DOMAIN=localhost\nOPERATOR_NAME=CI\nOPERATOR_CONTACT=ci@example.com\n" | cat .env.example - > .env
+          # Some of GitHub's machines use port 443 on 127.0.0.2 themselves, which blocks it for all addresses.
+          sed -i 's/"443:443/"127.0.0.1:443:443/g' docker-compose.server.yml
+          grep -c '127.0.0.1:443:443' docker-compose.server.yml
           ./infra/server.sh install
           for i in $(seq 60); do curl -skf https://localhost/api/v1/health && break; sleep 1; done
           crontab -l | grep backup.sh
@@ -116,4 +119,7 @@ jobs:
           echo insecure > /tmp/.curlrc   # the certificate of "localhost" is made on the spot
           CURL_HOME=/tmp ./infra/smoke.sh /tmp/sample.docx https://localhost
       - if: failure()
-        run: docker compose -f docker-compose.yml -f docker-compose.server.yml logs --tail 100
+        run: |
+          docker compose -f docker-compose.yml -f docker-compose.server.yml logs --tail 100
+          sudo ss -Hltnup '( sport = :80 or sport = :443 )'   # who holds the ports that Caddy needs
+          sudo ss -Htnp state all '( sport = :443 )'

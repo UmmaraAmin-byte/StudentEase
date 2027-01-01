@@ -82,6 +82,16 @@ infra/server.sh install     # asks three questions, starts everything with HTTPS
 infra/server.sh update      # later: backs up, gets the newest version and starts it
 ```
 
+Students can get such a server from Microsoft without a bank card, for as long as the $100 of [Azure for Students](https://azure.microsoft.com/free/students/) lasts. This makes the server and installs everything. Run it in [Azure Cloud Shell](https://shell.azure.com) with Bash:
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/UmmaraAmin-byte/StudentEase/main/infra/azure.sh && bash azure.sh
+```
+
+`bash azure.sh stop` turns the server off to save credit, and `bash azure.sh start` turns it on again.
+
+For a demonstration, a Windows computer with Docker can do without a server and without a domain: double-click `infra\online.cmd`. The first time, it asks you to sign in to a free [Cloudflare](https://dash.cloudflare.com/sign-up) account. It then shows an address that works on any phone while the computer is on, and that stays the same. `infra\online.cmd off` closes it. One upload can be 100 MB at most this way, and the network must let UDP port 7844 out.
+
 Then follow the [launch list](docs/launch.md): email, payments, the AI key and the first administrator.
 
 ## Test
@@ -125,6 +135,7 @@ npm run e2e
 | `frontend/e2e-android` | Tests of the Android app on an emulator |
 | `android` | The Android app |
 | `infra` | Setup scripts |
+| `site` | The download page for students. GitHub Pages shows it. |
 
 ## How a document is read
 

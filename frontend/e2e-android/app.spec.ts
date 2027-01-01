@@ -9,6 +9,8 @@ const APP = 'com.studentease.examready'
 const SERVER = process.env.SERVER ?? '10.0.2.2'
 const SHOTS = 'test-results/screens'
 const WAIT = { timeout: 60_000 }
+// For a click that puts another Android app in front. Our page then pauses, so waiting for it can hang.
+const AWAY = { noWaitAfter: true }
 
 let device: AndroidDevice
 const id = (name: string) => ({ res: `${APP}:id/${name}` })
@@ -83,7 +85,7 @@ test('a student uses ExamReady on a phone', async () => {
     await addSemester(page)
     await addCourse(page, 'Software Quality', inDays(20))
     await expect(page.getByRole('button', { name: 'Choose folder' })).toHaveCount(0)
-    await page.getByRole('button', { name: 'Choose files' }).click()
+    await page.getByRole('button', { name: 'Choose files' }).click(AWAY)
     await device.wait({ text: 'Lecture 1.pdf' })
     await shot('6-pick-a-file')
     await device.tap({ text: 'Lecture 1.pdf' })
@@ -101,7 +103,7 @@ test('a student uses ExamReady on a phone', async () => {
     const original = readFileSync('/tmp/sample/Lecture 1.pdf')
     await shell('rm -f /sdcard/Download/*.pdf')
     for (const count of ['1', '2']) {
-      await page.getByRole('button', { name: 'Open original' }).click()
+      await page.getByRole('button', { name: 'Open original' }).click(AWAY)
       await expect.poll(async () => (await shell('ls /sdcard/Download/*.pdf | wc -l')).trim(), WAIT).toBe(count)
       await new Promise((done) => setTimeout(done, 4000))
       // Whatever app showed the file, go back to ours.
@@ -119,7 +121,7 @@ test('a student uses ExamReady on a phone', async () => {
 
   await test.step('download my data', async () => {
     await page.getByRole('link', { name: 'Profile' }).click()
-    await page.getByRole('button', { name: 'Download my data' }).click()
+    await page.getByRole('button', { name: 'Download my data' }).click(AWAY)
     await device.tap({ text: /^(Save|SAVE)$/ })
     const size = async () => Number((await shell('stat -c %s /sdcard/Download/examready-export.zip')).trim())
     await expect.poll(size, WAIT).toBeGreaterThan(1000)
