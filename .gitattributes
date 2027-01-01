@@ -1,0 +1,3 @@
+# Git on Windows would otherwise give every text file Windows line endings. Shell scripts with
+# them do not run in the Linux containers.
+* text=auto eol=lf
