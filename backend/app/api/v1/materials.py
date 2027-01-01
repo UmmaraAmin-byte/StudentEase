@@ -124,6 +124,11 @@ def list_materials(
     course_id: uuid.UUID, user: CurrentUser, db: Db, limit: Limit = 50, offset: Offset = 0
 ) -> MaterialPage:
     academics.get_course(db, user.id, course_id)
+    # Before the files: a ZIP unpacked between the two would show neither itself nor its files, and
+    # the page would stop asking.
+    archives = [
+        ArchiveOut.model_validate(b) for b in materials.open_archives(db, user.id, course_id)
+    ]
     rows, total, review = materials.library(db, user.id, course_id, limit, offset)
     reading = materials.progress(rows)
     items = []
@@ -132,9 +137,6 @@ def list_materials(
         item.pages_read, item.pages_total = reading.get(row.id, (None, None))
         item.pages_to_review = review.get(row.id, 0)
         items.append(item)
-    archives = [
-        ArchiveOut.model_validate(b) for b in materials.open_archives(db, user.id, course_id)
-    ]
     return MaterialPage(
         items=items,
         total=total,
