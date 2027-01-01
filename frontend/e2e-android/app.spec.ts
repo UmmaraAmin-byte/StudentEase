@@ -15,7 +15,15 @@ const AWAY = { noWaitAfter: true }
 let device: AndroidDevice
 const id = (name: string) => ({ res: `${APP}:id/${name}` })
 const adb = (...args: string[]) => execFileSync('adb', args, { maxBuffer: 1e8 })
-const shell = async (command: string) => (await device.shell(command)).toString()
+// Playwright itself waits for ever here, and then nobody knows which command hung.
+const shell = async (command: string) => {
+  const late = new Promise<never>((_, reject) => {
+    setTimeout(() => reject(new Error(`No answer from the phone after 60 s: ${command}`)), 60_000).unref()
+  })
+  const answer = device.shell(command)
+  answer.catch(() => {})
+  return (await Promise.race([answer, late])).toString()
+}
 const compose = (...args: string[]) => execFileSync('docker', ['compose', ...args], { cwd: '..' })
 const shot = async (name: string) => {
   await new Promise((done) => setTimeout(done, 1500))

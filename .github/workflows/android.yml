@@ -80,6 +80,8 @@ jobs:
       - if: failure()
         run: |
           docker compose logs --tail 50
+          # What the phone said about the app, and about programs that hang
+          grep -E "studentease|ANR in|ActivityTaskManager|AndroidRuntime" frontend/test-results/phone.log | tail -60
           # If the emulator itself ended, the machine says why: no memory left, or a crash.
           sudo dmesg | grep -iE "out of memory|oom|segfault|trap|qemu" | tail
           free -m
