@@ -53,5 +53,6 @@ ExamReady is not a Streamlit app. `streamlit_app.py` uses Streamlit's [own web s
 - Streamlit gives about 2.7 GB of memory and sleeps after 12 hours without visitors. The first visitor then has to press a button and wait a minute or two.
 - A restart loses jobs that were waiting, and the counts of the daily limits. Accounts, courses, results and files stay.
 - Neon's free plan has 1 GB for the database, 5 GB for files and 100 hours of computing a month. Jobs on a timer therefore run less often here.
+- Streamlit's proxy changes some answers, and drops most headers and cookies. `examready_cloud.py` and `frontend/src/lib/api.ts` work around that. The security headers are lost too, so the page carries the content rules itself.
 - Visitors share the address of Streamlit's proxy, so the limit for new accounts counts all of them together: 60 in 15 minutes.
 - It holds everyone's data on free plans without backups. Use it for a demonstration, and the server from the main README for real students.
