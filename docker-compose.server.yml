@@ -1,0 +1,23 @@
+# Used together with docker-compose.yml on a public server. infra/server.sh starts both.
+x-always: &always
+  restart: unless-stopped
+  logging: { driver: json-file, options: { max-size: 10m, max-file: "5" } }
+services:
+  caddy:
+    <<: *always
+    image: caddy:2-alpine
+    # Gets and renews the HTTPS certificate by itself. The domain must point to this server.
+    command: caddy reverse-proxy --from ${DOMAIN:?Set DOMAIN in .env} --to web:80
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes: ["caddy:/data"]
+    depends_on: [web]
+  db: *always
+  redis: *always
+  s3: *always
+  ml: *always
+  api: *always
+  worker: *always
+  web: *always
+  clamav: *always
+volumes:
+  caddy:

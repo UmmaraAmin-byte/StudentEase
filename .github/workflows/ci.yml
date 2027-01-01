@@ -67,7 +67,7 @@ jobs:
         run: ./infra/api-types.sh && git diff --exit-code frontend
       - name: Browser tests
         # A stand-in on the same machine answers for Gemini, so no key is needed.
-        env: { GEMINI_URL: "http://127.0.0.1:4180", GEMINI_API_KEY: stand-in, REGISTER_ATTEMPTS_PER_WINDOW: "200" }
+        env: { GEMINI_URL: "http://127.0.0.1:4180", GEMINI_API_KEY: stand-in, REGISTER_ATTEMPTS_PER_WINDOW: "200", GEMINI_REQUESTS_PER_MINUTE: "0", GEMINI_REQUESTS_PER_DAY: "0", PRICE_PKR: "500" }
         run: |
           (cd backend && uv run alembic upgrade head)
           (cd backend && .venv/bin/uvicorn app.main:app --port 8000 &)
@@ -95,3 +95,23 @@ jobs:
         run: ./infra/restore-test.sh
       - if: failure()
         run: docker compose logs --tail 100
+  server:
+    # The cheapest servers have Arm processors, so the whole setup is tried on one.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install as on a public server
+        run: |
+          printf "DOMAIN=localhost\nOPERATOR_NAME=CI\nOPERATOR_CONTACT=ci@example.com\n" | cat .env.example - > .env
+          ./infra/server.sh install
+          for i in $(seq 60); do curl -skf https://localhost/api/v1/health && break; sleep 1; done
+          crontab -l | grep backup.sh
+          curl -s -o /dev/null -w '%{http_code}' http://localhost/ | grep 308
+      - name: Upload, read and search a Word file over HTTPS
+        run: |
+          unzip -p frontend/e2e/samples/SQE.zip "SQE/Past Papers/2025.docx" > /tmp/sample.docx
+          echo insecure > /tmp/.curlrc   # the certificate of "localhost" is made on the spot
+          CURL_HOME=/tmp ./infra/smoke.sh /tmp/sample.docx https://localhost
+      - if: failure()
+        run: docker compose -f docker-compose.yml -f docker-compose.server.yml logs --tail 100

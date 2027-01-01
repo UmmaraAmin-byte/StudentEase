@@ -216,6 +216,9 @@ def hidden_spread(data: pd.DataFrame, predict) -> dict[str, dict]:  # type: igno
         start = np.flatnonzero((place == low) & (size >= low + LATER))
         if high > 10**8:
             start = np.flatnonzero((place >= low) & (place % LATER == 0) & (size >= place + LATER))
+        if not len(start):
+            result[str(low)] = {"spread": 0.0, "pairs": 0, "bias": 0.0}
+            continue
         frozen = data.iloc[np.repeat(start, LATER)][FEATURE_LIST].copy()
         later = (start[:, None] + np.arange(LATER)).ravel()
         frozen["level"] = levels[later]
@@ -444,10 +447,23 @@ def _importance(model: Learner, test: pd.DataFrame) -> dict[str, float]:
 
 
 def _other_population(predict) -> dict:  # type: ignore[no-untyped-def]
+    """University students. Nothing found here changes the model."""
     other = pd.read_parquet(DATA / "dbe_inputs.parquet")
     y = other.is_correct.to_numpy()
-    result = measure(y, predict(other))
+    p = predict(other)
+    result = measure(y, p)
     result["average_guess_brier"] = brier(y, np.full(len(y), y.mean()))
+    result["average_prediction"], result["share_right"] = float(p.mean()), float(y.mean())
+    spreads = hidden_spread(other, predict)
+    result["spread"] = {k: v for k, v in spreads.items() if v["pairs"]}
+    # How well the same inputs could do here: fitted on one half of these students, tested on the
+    # other. It is thrown away.
+    half = pd.factorize(other.student)[0] % 2
+    best = np.empty(len(y))
+    for side in (0, 1):
+        line = Learner(make_pipeline(StandardScaler(), LogisticRegression(max_iter=500)))
+        best[half == side] = line.fit(other[half != side]).predict(other[half == side])
+    result["fitted_here"] = {k: measure(y, best)[k] for k in ("roc_auc", "brier")}
     return result | {"answers": len(y), "students": int(other.student.nunique())}
 
 

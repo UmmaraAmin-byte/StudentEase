@@ -12,6 +12,7 @@ from pathlib import Path
 import redis
 from botocore.exceptions import BotoCoreError, ClientError
 from celery import Celery
+from celery.signals import worker_ready
 from kombu.exceptions import OperationalError as QueueError
 from sqlalchemy import delete, select
 from sqlalchemy.exc import OperationalError
@@ -78,6 +79,11 @@ celery_app.conf.update(
     },
     beat_schedule_filename=str(Path(tempfile.gettempdir()) / "examready-beat"),
 )
+
+
+@worker_ready.connect
+def _started(**_: object) -> None:
+    operations.worker_is_alive()
 
 
 def _own_session(user_id: str) -> Session:

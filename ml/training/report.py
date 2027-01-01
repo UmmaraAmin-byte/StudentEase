@@ -1,6 +1,6 @@
 """Write the evaluation report from the saved numbers. Every number comes from the run.
 
-python -m training.report mastery-v1    write it again without training
+python -m training.report mastery-v2    write it again without training
 """
 
 import json
@@ -47,6 +47,11 @@ def write(report: dict) -> None:
         for n, e in zip(names, report["by_evidence"], strict=True)
     )
     other = report["other_population"]
+    elsewhere = "\n".join(
+        f"| {n} | {other['spread'][str(low)]['spread']:.3f} | {other['spread'][str(low)]['bias']:+.3f} |"
+        for n, low in zip(names, lows, strict=True)
+        if str(low) in other["spread"]
+    )
     text = f"""# Mastery model: {report["name"]}
 
 This file is written by `python -m training.train`. Every number comes from that run.
@@ -125,6 +130,16 @@ DBE-KT22 (Abdelrahman et al., 2022): a database course at the Australian Nationa
 {other["students"]:,} students, {other["answers"]:,} answers. The teachers set the level of each question, as the question writer
 does in the app. The model was not trained or adjusted on it. ROC-AUC {other["roc_auc"]:.3f}, Brier score {other["brier"]:.4f}
 (always guessing these students' average gives {other["average_guess_brier"]:.4f}), calibration error {other["calibration_error"]:.3f}.
+
+This is clearly weaker than on the school students. The model is too hopeful here: it expects
+{other["average_prediction"]:.1%} right answers on average, and {other["share_right"]:.1%} were right. A simple model fitted on half of these
+students with the same inputs reaches ROC-AUC {other["fitted_here"]["roc_auc"]:.3f} and Brier score {other["fitted_here"]["brier"]:.4f} on the other half, so
+these inputs cannot do much better on this course, but their level can be corrected. That needs
+answers from this app's own students. Until then the app says that the estimates can be too high.
+
+| Earlier answers on the topic | Spread here | Average error, below zero is too hopeful |
+| --- | --- | --- |
+{elsewhere}
 
 ## Limits
 

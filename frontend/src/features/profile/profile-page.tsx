@@ -7,6 +7,7 @@ import { SelectField, TextField } from '../../components/ui/field'
 import { fieldErrors, FormError, LoadError, Loading } from '../../components/ui/states'
 import { api, call, type Consents, type User } from '../../lib/api'
 import { Account } from './account'
+import { Password } from './password'
 import { formOptional, formText } from '../../lib/form'
 
 const zones = Intl.supportedValuesOf('timeZone')
@@ -102,7 +103,7 @@ function AiConsents() {
     queryFn: () => call(api.GET('/api/v1/me/consents')),
   })
   const save = useMutation({
-    mutationFn: (body: Omit<Consents, 'ai_available'>) => call(api.PUT('/api/v1/me/consents', { body })),
+    mutationFn: (body: Omit<Consents, 'ai_available' | 'free_key'>) => call(api.PUT('/api/v1/me/consents', { body })),
     onSuccess: (saved) => queries.setQueryData(['consents'], saved),
   })
 
@@ -114,9 +115,10 @@ function AiConsents() {
       ) : consents.data ? (
         <>
           <p className="mt-2">
-            Google may use what is sent to improve its products, and people at Google may read it. Do
-            not allow this for personal or confidential files. You must be 18 or older. You can turn
-            each one off at any time.
+            {consents.data.free_key
+              ? 'Google may use what is sent to improve its products, and people at Google may read it. Do not allow this for personal or confidential files.'
+              : 'Google does not use what is sent to improve its products. It can keep it for a limited time to detect abuse.'}{' '}
+            You can turn each one off at any time.
           </p>
           <FormError error={save.error} />
           {choices.map(({ key, label, hint }) => (
@@ -129,7 +131,7 @@ function AiConsents() {
                   disabled={save.isPending}
                   aria-describedby={`${key}-hint`}
                   onChange={(event) => {
-                    const { ai_available: _, ...given } = consents.data
+                    const { ai_available: _, free_key: __, ...given } = consents.data
                     save.mutate({ ...given, [key]: event.target.checked })
                   }}
                 />
@@ -164,6 +166,7 @@ export function ProfilePage() {
         <>
           <ProfileForm user={me.data} />
           <AiConsents />
+          <Password />
           <Account />
         </>
       ) : (

@@ -4,7 +4,7 @@ A separate service that estimates the chance that a student answers a question o
 
 | Report | Content |
 | --- | --- |
-| [Mastery model](reports/mastery-v1.md) | Three models compared, the one that was chosen, and its limits |
+| [Mastery model](reports/mastery-v2.md) | Three models compared, the one that was chosen, and its limits |
 | [Question difficulty](reports/difficulty.md) | Classifiers of question difficulty. The app does not use them yet, and the report says why. |
 
 ## Run
@@ -18,8 +18,8 @@ uv run pytest
 ## Train again
 
 ```sh
-uv run python -m training.prepare       # downloads about 300 MB once, then 20 seconds
-uv run python -m training.train --name mastery-v2
+uv run python -m training.prepare       # downloads about 60 MB once, then 30 seconds
+uv run python -m training.train --name mastery-v3
 uv run python -m training.difficulty
 ```
 
@@ -29,6 +29,8 @@ A finished training writes `models/<name>`, its report, and `models/active`, whi
 
 ## Why public data
 
-The app has no answers of its own yet, so the model learned from public ones. ASSISTments, named in the design, could not be downloaded here and may not be redistributed. Training uses [EdNet KT1](https://github.com/riiid/ednet) instead (CC BY-NC 4.0, so **the model may not be used commercially**). [XES3G5M](https://github.com/ai4ed/XES3G5M) (MIT) is a second test with other students.
+The app has no answers of its own yet, so the model learned from public ones: [XES3G5M](https://github.com/ai4ed/XES3G5M), school mathematics, under the MIT licence. **It may be used in a paid app.** The first version, `mastery-v1`, learned from EdNet, whose licence (CC BY-NC 4.0) forbids that, so its files were removed. Its [report](reports/mastery-v1.md) is kept for comparison. ASSISTments, named in the design, could not be downloaded here and may not be redistributed.
+
+DBE-KT22, a university database course, is used only to measure the finished model. Its own terms could not be read from here, so nothing is learned from it and it is not part of the app. The difficulty classifiers learned from RACE, which is meant for research, and the app does not use them.
 
 Answers of this app's students are copied to `training_interactions` only if the student allows it in the profile. Withdrawing deletes the copies. Train on them once about 200 students and 20,000 answers are there.

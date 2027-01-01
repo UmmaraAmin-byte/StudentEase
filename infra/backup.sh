@@ -13,4 +13,6 @@ docker compose exec -T db pg_dump -U postgres --format=custom examready > "$root
 docker compose exec -T worker python -m app.files_backup save > "$root/$name.part/files.tar"
 mv "$root/$name.part" "$root/$name"   # A folder without .part is complete.
 find "$root" -mindepth 1 -maxdepth 1 -type d -name '20??-??-??T*Z*' -mtime +13 -exec rm -r {} +
+# The admin page warns if this gets old.
+docker compose exec -T redis redis-cli set backup:last "$(date +%s)" > /dev/null
 echo "$root/$name"

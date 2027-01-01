@@ -60,7 +60,15 @@ Run the first one every day, for example with cron: `0 2 * * * /path/to/StudentE
 
 ## Put it on a server
 
-Set `COOKIE_SECURE=true`, and put a web server with HTTPS in front of port 8080. Only the web container needs to be reachable. Keep `.env` private. The free Gemini tier allows about 500 requests a day for all students together, so it fits a small group only.
+You need a server with Ubuntu or Debian, 8 GB of memory, 30 GB of disk and [Docker](https://docs.docker.com/engine/install/), and a domain whose DNS record points to it. Ports 80 and 443 must be open.
+
+```sh
+git clone https://github.com/UmmaraAmin-byte/StudentEase && cd StudentEase
+infra/server.sh install     # asks three questions, starts everything with HTTPS, plans daily backups
+infra/server.sh update      # later: backs up, gets the newest version and starts it
+```
+
+Then follow the [launch list](docs/launch.md): email, payments, the AI key and the first administrator.
 
 ## Test
 
@@ -77,7 +85,7 @@ cd ../frontend
 npm run lint && npm test
 npx playwright install chromium   # once
 # needs the prediction service, and the API on port 8000 and the worker, both started with
-# GEMINI_URL=http://127.0.0.1:4180 GEMINI_API_KEY=stand-in REGISTER_ATTEMPTS_PER_WINDOW=200
+# GEMINI_URL=http://127.0.0.1:4180 GEMINI_API_KEY=stand-in REGISTER_ATTEMPTS_PER_WINDOW=200 GEMINI_REQUESTS_PER_MINUTE=0 GEMINI_REQUESTS_PER_DAY=0 PRICE_PKR=500
 npm run e2e
 ```
 

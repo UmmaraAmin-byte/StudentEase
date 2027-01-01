@@ -98,6 +98,18 @@ DBE-KT22 (Abdelrahman et al., 2022): a database course at the Australian Nationa
 does in the app. The model was not trained or adjusted on it. ROC-AUC 0.649, Brier score 0.1781
 (always guessing these students' average gives 0.1791), calibration error 0.089.
 
+This is clearly weaker than on the school students. The model is too hopeful here: it expects
+85.5% right answers on average, and 76.6% were right. A simple model fitted on half of these
+students with the same inputs reaches ROC-AUC 0.685 and Brier score 0.1649 on the other half, so
+these inputs cannot do much better on this course, but their level can be corrected. That needs
+answers from this app's own students. Until then the app says that the estimates can be too high.
+
+| Earlier answers on the topic | Spread here | Average error, below zero is too hopeful |
+| --- | --- | --- |
+| 0 | 0.124 | -0.033 |
+| 1 to 2 | 0.137 | -0.056 |
+| 3 to 4 | 0.129 | -0.047 |
+
 ## Limits
 
 - It learned from school children. The test above covers one course at one university, and its

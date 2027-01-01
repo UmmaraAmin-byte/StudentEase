@@ -46,6 +46,176 @@
     }
    }
   },
+  "/api/v1/auth/forgot": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Forgot Password",
+    "description": "The answer is the same whether or not the account exists.",
+    "operationId": "forgot_password_api_v1_auth_forgot_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EmailIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/auth/reset": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Reset Password",
+    "description": "Choose a new password with the link from the email. Ends every session.",
+    "operationId": "reset_password_api_v1_auth_reset_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ResetIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/auth/confirm": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Confirm Email",
+    "operationId": "confirm_email_api_v1_auth_confirm_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TokenIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/auth/confirm/send": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Send Confirmation",
+    "operationId": "send_confirmation_api_v1_auth_confirm_send_post",
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/auth/password": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Change Password",
+    "description": "Ends every other session.",
+    "operationId": "change_password_api_v1_auth_password_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PasswordIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TokenOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
   "/api/v1/auth/login": {
    "post": {
     "tags": [
@@ -252,6 +422,53 @@
       "application/json": {
        "schema": {
         "$ref": "#/components/schemas/UserPatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UserOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/me/terms": {
+   "post": {
+    "tags": [
+     "profile"
+    ],
+    "summary": "Accept Terms",
+    "description": "Needed again when the terms have changed.",
+    "operationId": "accept_terms_api_v1_me_terms_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TermsIn"
        }
       }
      },
@@ -3573,6 +3790,273 @@
     }
    }
   },
+  "/api/v1/site": {
+   "get": {
+    "tags": [
+     "site"
+    ],
+    "summary": "Read Site",
+    "operationId": "read_site_api_v1_site_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SiteOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/me/pass": {
+   "post": {
+    "tags": [
+     "site"
+    ],
+    "summary": "Buy Pass",
+    "description": "Start a payment. The student pays on Safepay's own page.",
+    "operationId": "buy_pass_api_v1_me_pass_post",
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CheckoutOut"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/me/pass/check": {
+   "post": {
+    "tags": [
+     "site"
+    ],
+    "summary": "Check Pass",
+    "description": "Called when the student comes back from Safepay.",
+    "operationId": "check_pass_api_v1_me_pass_check_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PaidIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PaidOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/payments/safepay": {
+   "post": {
+    "tags": [
+     "site"
+    ],
+    "summary": "Safepay Event",
+    "description": "Safepay tells us about a payment. Its signature is checked.",
+    "operationId": "safepay_event_api_v1_payments_safepay_post",
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     }
+    }
+   }
+  },
+  "/api/v1/admin/overview": {
+   "get": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Read Overview",
+    "operationId": "read_overview_api_v1_admin_overview_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OverviewOut"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/accounts": {
+   "get": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Read Accounts",
+    "description": "Names and emails only. An administrator cannot open a student's courses or documents.",
+    "operationId": "read_accounts_api_v1_admin_accounts_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "Q"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100,
+       "minimum": 1,
+       "default": 20,
+       "title": "Limit"
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0,
+       "title": "Offset"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AccountsOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/admin/accounts/{account_id}": {
+   "patch": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Change Account",
+    "description": "Close or open an account, or add days that were paid in another way.",
+    "operationId": "change_account_api_v1_admin_accounts__account_id__patch",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "account_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Account Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AccountPatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AccountOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/health": {
    "get": {
     "tags": [
@@ -3601,6 +4085,131 @@
  },
  "components": {
   "schemas": {
+   "AccountOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "email": {
+      "type": "string",
+      "title": "Email"
+     },
+     "full_name": {
+      "type": "string",
+      "title": "Full Name"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "email_confirmed_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email Confirmed At"
+     },
+     "access_until": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Access Until"
+     },
+     "closed_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Closed At"
+     },
+     "role": {
+      "$ref": "#/components/schemas/Role"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "email",
+     "full_name",
+     "created_at",
+     "email_confirmed_at",
+     "access_until",
+     "closed_at",
+     "role"
+    ],
+    "title": "AccountOut"
+   },
+   "AccountPatch": {
+    "properties": {
+     "closed": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Closed"
+     },
+     "add_days": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 366.0,
+        "minimum": -366.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Add Days"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "AccountPatch"
+   },
+   "AccountsOut": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/AccountOut"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total"
+    ],
+    "title": "AccountsOut"
+   },
    "Activity": {
     "type": "string",
     "enum": [
@@ -4275,6 +4884,19 @@
     ],
     "title": "Category"
    },
+   "CheckoutOut": {
+    "properties": {
+     "url": {
+      "type": "string",
+      "title": "Url"
+     }
+    },
+    "type": "object",
+    "required": [
+     "url"
+    ],
+    "title": "CheckoutOut"
+   },
    "Confidence": {
     "type": "string",
     "enum": [
@@ -4352,6 +4974,10 @@
      "ai_available": {
       "type": "boolean",
       "title": "Ai Available"
+     },
+     "free_key": {
+      "type": "boolean",
+      "title": "Free Key"
      }
     },
     "additionalProperties": false,
@@ -4360,7 +4986,8 @@
      "handwriting_llm",
      "model_training",
      "course_llm",
-     "ai_available"
+     "ai_available",
+     "free_key"
     ],
     "title": "ConsentsOut"
    },
@@ -4779,6 +5406,28 @@
     ],
     "title": "Coverage"
    },
+   "DayOut": {
+    "properties": {
+     "day": {
+      "type": "string",
+      "format": "date",
+      "title": "Day"
+     },
+     "counts": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "Counts"
+     }
+    },
+    "type": "object",
+    "required": [
+     "day",
+     "counts"
+    ],
+    "title": "DayOut"
+   },
    "DeleteIn": {
     "properties": {
      "password": {
@@ -4802,6 +5451,21 @@
      "advanced"
     ],
     "title": "Depth"
+   },
+   "EmailIn": {
+    "properties": {
+     "email": {
+      "type": "string",
+      "format": "email",
+      "title": "Email"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "email"
+    ],
+    "title": "EmailIn"
    },
    "EventOut": {
     "properties": {
@@ -5616,6 +6280,95 @@
     ],
     "title": "OutcomeLine"
    },
+   "OverviewOut": {
+    "properties": {
+     "problems": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Problems"
+     },
+     "students": {
+      "type": "integer",
+      "title": "Students"
+     },
+     "new_this_week": {
+      "type": "integer",
+      "title": "New This Week"
+     },
+     "active_today": {
+      "type": "integer",
+      "title": "Active Today"
+     },
+     "paying": {
+      "type": "integer",
+      "title": "Paying"
+     },
+     "income_pkr": {
+      "type": "integer",
+      "title": "Income Pkr"
+     },
+     "ai_used": {
+      "type": "integer",
+      "title": "Ai Used"
+     },
+     "ai_allowed": {
+      "type": "integer",
+      "title": "Ai Allowed"
+     },
+     "waiting_jobs": {
+      "type": "integer",
+      "title": "Waiting Jobs"
+     },
+     "last_backup": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Backup"
+     },
+     "model": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model"
+     },
+     "days": {
+      "items": {
+       "$ref": "#/components/schemas/DayOut"
+      },
+      "type": "array",
+      "title": "Days"
+     }
+    },
+    "type": "object",
+    "required": [
+     "problems",
+     "students",
+     "new_this_week",
+     "active_today",
+     "paying",
+     "income_pkr",
+     "ai_used",
+     "ai_allowed",
+     "waiting_jobs",
+     "last_backup",
+     "model",
+     "days"
+    ],
+    "title": "OverviewOut"
+   },
    "PageOut": {
     "properties": {
      "page_no": {
@@ -5721,6 +6474,34 @@
     "title": "PagePatch",
     "description": "Leave out `text` to confirm the page as it is."
    },
+   "PaidIn": {
+    "properties": {
+     "tracker": {
+      "type": "string",
+      "maxLength": 80,
+      "title": "Tracker"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "tracker"
+    ],
+    "title": "PaidIn"
+   },
+   "PaidOut": {
+    "properties": {
+     "paid": {
+      "type": "boolean",
+      "title": "Paid"
+     }
+    },
+    "type": "object",
+    "required": [
+     "paid"
+    ],
+    "title": "PaidOut"
+   },
    "ParagraphOut": {
     "properties": {
      "text": {
@@ -5775,6 +6556,29 @@
      "quote"
     ],
     "title": "PassageRef"
+   },
+   "PasswordIn": {
+    "properties": {
+     "current": {
+      "type": "string",
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Current"
+     },
+     "new": {
+      "type": "string",
+      "maxLength": 128,
+      "minLength": 10,
+      "title": "New"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "current",
+     "new"
+    ],
+    "title": "PasswordIn"
    },
    "PlanOut": {
     "properties": {
@@ -6235,6 +7039,16 @@
       "type": "string",
       "title": "Time Zone",
       "default": "UTC"
+     },
+     "is_adult": {
+      "type": "boolean",
+      "const": true,
+      "title": "Is Adult"
+     },
+     "accepts_terms": {
+      "type": "boolean",
+      "const": true,
+      "title": "Accepts Terms"
      }
     },
     "additionalProperties": false,
@@ -6242,7 +7056,9 @@
     "required": [
      "email",
      "password",
-     "full_name"
+     "full_name",
+     "is_adult",
+     "accepts_terms"
     ],
     "title": "RegisterIn"
    },
@@ -6261,6 +7077,28 @@
      "text"
     ],
     "title": "ReplyIn"
+   },
+   "ResetIn": {
+    "properties": {
+     "token": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Token"
+     },
+     "password": {
+      "type": "string",
+      "maxLength": 128,
+      "minLength": 10,
+      "title": "Password"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "token",
+     "password"
+    ],
+    "title": "ResetIn"
    },
    "ResultOut": {
     "properties": {
@@ -6758,6 +7596,65 @@
     "type": "object",
     "title": "SemesterPatch"
    },
+   "SiteOut": {
+    "properties": {
+     "operator_name": {
+      "type": "string",
+      "title": "Operator Name"
+     },
+     "operator_contact": {
+      "type": "string",
+      "title": "Operator Contact"
+     },
+     "signups_open": {
+      "type": "boolean",
+      "title": "Signups Open"
+     },
+     "sends_email": {
+      "type": "boolean",
+      "title": "Sends Email"
+     },
+     "free_key": {
+      "type": "boolean",
+      "title": "Free Key"
+     },
+     "price_pkr": {
+      "type": "integer",
+      "title": "Price Pkr"
+     },
+     "pass_days": {
+      "type": "integer",
+      "title": "Pass Days"
+     },
+     "trial_days": {
+      "type": "integer",
+      "title": "Trial Days"
+     },
+     "pays_online": {
+      "type": "boolean",
+      "title": "Pays Online"
+     },
+     "test_payments": {
+      "type": "boolean",
+      "title": "Test Payments"
+     }
+    },
+    "type": "object",
+    "required": [
+     "operator_name",
+     "operator_contact",
+     "signups_open",
+     "sends_email",
+     "free_key",
+     "price_pkr",
+     "pass_days",
+     "trial_days",
+     "pays_online",
+     "test_payments"
+    ],
+    "title": "SiteOut",
+    "description": "What a visitor may know about this server."
+   },
    "SourceOut": {
     "properties": {
      "material_id": {
@@ -6972,6 +7869,27 @@
     ],
     "title": "TaskStatus"
    },
+   "TermsIn": {
+    "properties": {
+     "is_adult": {
+      "type": "boolean",
+      "const": true,
+      "title": "Is Adult"
+     },
+     "accepts_terms": {
+      "type": "boolean",
+      "const": true,
+      "title": "Accepts Terms"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "is_adult",
+     "accepts_terms"
+    ],
+    "title": "TermsIn"
+   },
    "TodayTask": {
     "properties": {
      "id": {
@@ -7087,6 +8005,21 @@
      "course"
     ],
     "title": "TodayTask"
+   },
+   "TokenIn": {
+    "properties": {
+     "token": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Token"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "token"
+    ],
+    "title": "TokenIn"
    },
    "TokenOut": {
     "properties": {
@@ -7374,6 +8307,30 @@
      },
      "role": {
       "$ref": "#/components/schemas/Role"
+     },
+     "email_confirmed": {
+      "type": "boolean",
+      "title": "Email Confirmed"
+     },
+     "must_confirm_email": {
+      "type": "boolean",
+      "title": "Must Confirm Email"
+     },
+     "terms_accepted": {
+      "type": "boolean",
+      "title": "Terms Accepted"
+     },
+     "access_until": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Access Until"
      }
     },
     "type": "object",
@@ -7385,7 +8342,11 @@
      "programme",
      "daily_minutes",
      "time_zone",
-     "role"
+     "role",
+     "email_confirmed",
+     "must_confirm_email",
+     "terms_accepted",
+     "access_until"
     ],
     "title": "UserOut"
    },

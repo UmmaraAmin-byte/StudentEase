@@ -30,14 +30,14 @@ A requirement is verified only when its test passes. "Verified with scripted AI 
 | AR-02 | Choose the right tools for a goal | Partial | 40 situations with expected tools are ready in `backend/evaluation/agents.py`. They have not been run, because no API key is set. |
 | Handwriting | Read handwritten pages | Partial | Consent, limits, checking and correction are tested with a stand-in for Gemini. Real handwriting has not been tried, because no API key is set. |
 | Formulas | Recognise mathematics | Partial | Only the handwriting reader is asked for formulas. Formulas in printed files are kept as plain characters and may lose their layout. |
-| ML-01 | Train and compare three models | Verified | [Report](../ml/reports/mastery-v1.md), written by one command. On 4,006 unseen students XGBoost reached ROC-AUC 0.732 and Brier 0.203, against 0.229 for the average of the topic. |
-| ML-02 | Split without leaks | Verified | `ml/tests/test_training.py`. A test on later dates with unseen students gave ROC-AUC 0.710. |
+| ML-01 | Train and compare three models | Verified | [Report](../ml/reports/mastery-v2.md), written by one command. On 1,785 unseen students XGBoost reached ROC-AUC 0.776 and Brier 0.140, against 0.164 for the average of the topic. On 1,261 university students, whom it never saw in any form, it reached only 0.649 and was about 9 points too hopeful. |
+| ML-02 | Split without leaks | Verified | `ml/tests/test_training.py`. A test on later dates with unseen students gave ROC-AUC 0.785. |
 | ML-03 | Versioned, reproducible model | Verified | `ml/tests/test_model.py`: a reloaded model predicts the same, and a changed file is refused |
 | ML-04 | Prediction affects the next study activity | Verified | `test_planning.py`: a lower estimate raises the priority |
 | ML-05 | Classify question difficulty | Partial | Classifiers beat the most common level on public exam questions (71% against 33%, [report](../ml/reports/difficulty.md)). No course questions have been labelled by hand yet, so the app does not use them. |
 | NFR-01 | Secure authentication | Verified | `test_every_private_endpoint_needs_a_login` |
 | NFR-02 | Private storage | Verified | `test_file_links_expire_and_cannot_be_forged` |
-| NFR-03 | Background processing | Partial | Files are read in the background. The 2 seconds for the answer to an upload have not been measured under load. |
+| NFR-03 | Background processing | Verified on one machine | Files are read in the background. With 20 students uploading 5 MB each at the same moment, every upload was answered within 1 second (4 processors, 1 January 2027). |
 | NFR-04 | Reliable status and recovery | Verified | `test_a_temporary_failure_is_tried_again`, `test_a_file_does_not_hang_when_the_worker_dies` |
 | NFR-05 | Citations | Verified with scripted AI answers | A paragraph whose quote is not in its passage is never shown as coming from the documents (`test_assistant.py`) |
 | NFR-06 | Separate, fast prediction service | Verified on one machine | `test_the_service_is_fast_enough`: 95% of predictions for 500 answers and 40 topics within 200 ms |
@@ -48,8 +48,19 @@ A requirement is verified only when its test passes. "Verified with scripted AI 
 | NFR-11 | Data deletion and export | Verified | `test_account.py`, `account.spec.ts`. Every table with an owner is checked. `infra/backup.sh` deletes backups after 14 days. |
 | NFR-12 | Every prediction names its model | Verified | `test_every_prediction_names_its_model` |
 | NFR-13 | Automated tests | Verified | The checks on GitHub fail below 80% line coverage of the backend. The browser tests cover the main journeys. |
-| NFR-14 | Backup and recovery | Verified in Docker | `infra/restore-test.sh` runs on every push: it saves, deletes everything, restores and compares. Someone must schedule the daily backup on the real server. |
+| NFR-14 | Backup and recovery | Verified in Docker | `infra/restore-test.sh` runs on every push: it saves, deletes everything, restores and compares. `infra/server.sh` schedules the daily backup, and the admin page warns if it is late. |
 | NFR-15 | No leaks between students | Verified | `test_isolation.py` |
+
+## Added for a public launch
+
+| Part | Status | Evidence |
+| --- | --- | --- |
+| Confirm an email address, replace a forgotten password | Verified with a stand-in for the mail server | `test_launch.py`, `launch.spec.ts`. One message was sent through a real local mail server by hand. |
+| Terms of use, privacy notice, 18 or older | Built | `launch.spec.ts`. **No lawyer has read the texts.** |
+| Free trial, passes, Safepay payments | Verified with a stand-in for Safepay | `test_launch.py`: a payment counts once, a false message opens nothing, a lost message is found later. It follows Safepay's own library, but has not been tried with a Safepay account. |
+| Fair sharing of the AI limit | Verified | `test_launch.py` |
+| Admin page, warnings by email | Verified | `test_launch.py`, `launch.spec.ts` |
+| Server with HTTPS, daily backups, updates | Verified in Docker on an Arm processor | The `server` job on GitHub runs `infra/server.sh install` on every push. A real domain has not been tried. |
 
 Not built, because the design lists them as advanced scope: the spoken viva, and sharing with other students.
 
@@ -74,7 +85,8 @@ These parts work with prepared answers, but nobody has measured how good the rea
 | Assistant answers stream in word by word | The answer appears when it is complete | Its quotes must be checked before anything is shown as coming from the documents. |
 | `assessment_results` table | Totals are added up from the answers when they are read | Topic totals always equal the sum of their questions, also after a mark is changed. |
 | Every question format in a quiz | A quiz has the three formats with a key. Written answers are in exams. | A quiz marks at once. Marking each written answer by itself would use up the free AI limit. |
-| ASSISTments for training | EdNet KT1 for training and XES3G5M as a second test | The ASSISTments host could not be reached and its terms forbid copies. EdNet does not allow commercial use. |
+| ASSISTments for training | XES3G5M for training and a university course (DBE-KT22) as a second test | The ASSISTments host could not be reached and its terms forbid copies. XES3G5M allows commercial use, which the app needs because students will pay. |
+| Response time as an input of the model | Kept in the code, not used by the model | XES3G5M has no response times. Training on answers from this app can add it. |
 | Random Forest and XGBoost without limits | Both must follow one rule: more right answers never lower a prediction | Otherwise a right answer could lower a student's estimate. It costs 0.0002 of the Brier score for XGBoost. |
 | `is_active` in `model_versions` | The file `ml/models/active` names the active model | The service that loads the model also decides which one it is. |
 | `revision_schedules` table | Revision days are tasks of the plan with their interval | One place for everything that is due |
@@ -83,7 +95,7 @@ These parts work with prepared answers, but nobody has measured how good the rea
 ## Known limits
 
 - How well Gemini leads the agents has not been measured. A wrong choice wastes a step, but cannot break a rule.
-- The prediction model learned from people who practise English tests, not from university students. How well it fits a university course has not been measured.
+- The prediction model learned from school mathematics. On one university course its estimates were about 9 points too high on average, and it ordered students less well. The Progress page says so. Training on answers from this app can correct it once about 200 students allow it.
 - Overall ability and question level decide most of a prediction. Two topics of one student look alike until each has several answers.
 - A question's key comes from the AI. The code checks its form and its source, but cannot check that the marked option is really right. Only an estimated mark can be challenged so far.
 - The minutes for each question format are our own estimate, set in `services/assessments.py`.

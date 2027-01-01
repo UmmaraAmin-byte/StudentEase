@@ -4,7 +4,7 @@
 set -eu
 api="${2:-http://localhost:8080}/api/v1"
 json='Content-Type: application/json'
-token=$(curl -sf "$api/auth/register" -H "$json" -d "{\"email\":\"smoke-$(date +%s)@example.com\",\"password\":\"correct horse battery\",\"full_name\":\"Smoke Test\"}" | jq -r .access_token)
+token=$(curl -sf "$api/auth/register" -H "$json" -d "{\"email\":\"smoke-$(date +%s)@example.com\",\"password\":\"correct horse battery\",\"full_name\":\"Smoke Test\",\"is_adult\":true,\"accepts_terms\":true}" | jq -r .access_token)
 auth="Authorization: Bearer $token"
 semester=$(curl -sf "$api/semesters" -H "$auth" -H "$json" -d '{"name":"S","starts_on":"2026-09-01","ends_on":"2027-01-31"}' | jq -r .id)
 course=$(curl -sf "$api/courses" -H "$auth" -H "$json" -d "{\"semester_id\":\"$semester\",\"title\":\"C\"}" | jq -r .id)

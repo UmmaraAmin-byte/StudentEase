@@ -4,6 +4,10 @@ import { BrowserRouter, Link, Route, Routes } from 'react-router'
 import { PublicOnly, StudentLayout } from './app/layout'
 import { SessionProvider } from './app/session'
 import { LoginPage, RegisterPage } from './features/auth/auth-pages'
+import { ConfirmPage, ForgotPage, ResetPage } from './features/auth/link-pages'
+import { AdminPage } from './features/admin/admin-page'
+import { PrivacyPage, TermsPage } from './features/legal/legal-pages'
+import { PassPage } from './features/pass/pass-page'
 import { AssistantPage } from './features/assistant/assistant-page'
 import { TestPage } from './features/tests/test-page'
 import { TestsPage } from './features/tests/tests-page'
@@ -54,7 +58,12 @@ export default function App() {
               <Route index element={<LandingPage />} />
               <Route path="login" element={<LoginPage />} />
               <Route path="register" element={<RegisterPage />} />
+              <Route path="forgot" element={<ForgotPage />} />
             </Route>
+            <Route path="reset" element={<ResetPage />} />
+            <Route path="confirm" element={<ConfirmPage />} />
+            <Route path="terms" element={<TermsPage />} />
+            <Route path="privacy" element={<PrivacyPage />} />
             <Route element={<StudentLayout />}>
               <Route path="dashboard" element={<DashboardPage />} />
               <Route path="semesters" element={<SemestersPage />} />
@@ -71,6 +80,8 @@ export default function App() {
               <Route path="courses/:courseId/materials/:materialId" element={<MaterialPage />} />
               <Route path="history" element={<HistoryPage />} />
               <Route path="profile" element={<ProfilePage />} />
+              <Route path="pass" element={<PassPage />} />
+              <Route path="admin" element={<AdminPage />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>

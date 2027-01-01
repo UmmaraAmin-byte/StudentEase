@@ -16,6 +16,9 @@ services:
       retries: 20
   redis:
     image: redis:7-alpine
+    # Waiting jobs and the limits survive a restart.
+    command: redis-server --appendonly yes
+    volumes: ["redis:/data"]
     ports: ["127.0.0.1:6379:6379"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
@@ -53,6 +56,27 @@ services:
       ML_URL: http://ml:8100
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       CLAMAV_HOST: ${CLAMAV_HOST:-}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
+      OPERATOR_NAME: ${OPERATOR_NAME:-}
+      OPERATOR_CONTACT: ${OPERATOR_CONTACT:-}
+      SIGNUPS_OPEN: ${SIGNUPS_OPEN:-true}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      ALERT_EMAIL: ${ALERT_EMAIL:-}
+      PRICE_PKR: ${PRICE_PKR:-0}
+      PASS_DAYS: ${PASS_DAYS:-30}
+      TRIAL_DAYS: ${TRIAL_DAYS:-7}
+      SAFEPAY_ENVIRONMENT: ${SAFEPAY_ENVIRONMENT:-sandbox}
+      SAFEPAY_API_KEY: ${SAFEPAY_API_KEY:-}
+      SAFEPAY_SECRET_KEY: ${SAFEPAY_SECRET_KEY:-}
+      SAFEPAY_WEBHOOK_SECRET: ${SAFEPAY_WEBHOOK_SECRET:-}
+      GEMINI_PAID: ${GEMINI_PAID:-false}
+      GEMINI_REQUESTS_PER_DAY: ${GEMINI_REQUESTS_PER_DAY:-480}
+      GEMINI_REQUESTS_PER_MINUTE: ${GEMINI_REQUESTS_PER_MINUTE:-14}
+      LLM_REQUESTS_PER_DAY: ${LLM_REQUESTS_PER_DAY:-100}
     depends_on: &ready
       db: { condition: service_healthy }
       redis: { condition: service_healthy }
@@ -75,5 +99,6 @@ services:
     depends_on: [api]
 volumes:
   db:
+  redis:
   files:
   signatures:

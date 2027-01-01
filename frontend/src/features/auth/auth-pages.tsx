@@ -9,8 +9,9 @@ import { TextField } from '../../components/ui/field'
 import { fieldErrors, FormError } from '../../components/ui/states'
 import { api, call } from '../../lib/api'
 import { formText } from '../../lib/form'
+import { Agree, agreed } from './agree'
 
-function AuthCard({ title, children, footer }: { title: string; children: ReactNode; footer: ReactNode }) {
+export function AuthCard({ title, children, footer }: { title: string; children: ReactNode; footer: ReactNode }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4 py-10">
       <Link to="/" className="mb-8 self-start">
@@ -68,6 +69,11 @@ export function LoginPage() {
         <Button type="submit" busy={login.isPending} className="w-full">
           Log in
         </Button>
+        <p>
+          <Link to="/forgot" className={link}>
+            Forgotten password?
+          </Link>
+        </p>
       </form>
     </AuthCard>
   )
@@ -77,7 +83,7 @@ export function RegisterPage() {
   const { signIn } = useSession()
   const register = useMutation({
     mutationFn: (body: { email: string; password: string; full_name: string; time_zone: string }) =>
-      call(api.POST('/api/v1/auth/register', { body })),
+      call(api.POST('/api/v1/auth/register', { body: { ...body, ...agreed } })),
     onSuccess: (token) => signIn(token.access_token),
   })
   const errors = fieldErrors(register.error)
@@ -120,6 +126,7 @@ export function RegisterPage() {
           hint="At least 10 characters. A few unrelated words work well."
           error={errors.password}
         />
+        <Agree />
         <Button type="submit" busy={register.isPending} className="w-full">
           Create account
         </Button>

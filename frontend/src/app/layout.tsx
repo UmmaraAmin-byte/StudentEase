@@ -5,6 +5,8 @@ import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router'
 import { Button } from '../components/ui/button'
 import { cn } from '../lib/cn'
 import { useNotices } from '../features/notifications/queries'
+import { LegalLinks } from '../features/legal/legal-pages'
+import { AccountNotes, NewTerms } from './account-notes'
 import { useMe, useSession } from './session'
 
 export function Logo() {
@@ -54,6 +56,8 @@ export function StudentLayout() {
   const { status, signOut } = useSession()
   const location = useLocation()
   const me = useMe()
+  const mustAccept = me.data && !me.data.terms_accepted && location.pathname !== '/profile'
+  const shown = me.data?.role === 'admin' ? [...links, ['/admin', 'Admin'] as const] : links
   const leave = useMutation({ mutationFn: signOut })
   if (status !== 'signed-in')
     return <Navigate to="/login" replace state={{ from: location.pathname }} />
@@ -72,7 +76,7 @@ export function StudentLayout() {
             <Logo />
           </Link>
           <nav aria-label="Main" className="order-last flex w-full justify-between gap-2 sm:justify-start sm:gap-6 sm:order-none sm:w-auto">
-            {links.map(([to, label]) => (
+            {shown.map(([to, label]) => (
               <NavLink
                 key={to}
                 to={to}
@@ -96,9 +100,13 @@ export function StudentLayout() {
           </div>
         </div>
       </header>
+      {me.data && <AccountNotes me={me.data} />}
       <main id="content" className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-        <Outlet />
+        {mustAccept ? <NewTerms /> : <Outlet />}
       </main>
+      <footer className="mx-auto max-w-6xl px-4 pb-6 print:hidden sm:px-6">
+        <LegalLinks />
+      </footer>
     </div>
   )
 }

@@ -19,3 +19,4 @@ backend/models/
 ml/data/
 celerybeat-schedule*
 backups/
+backup.log
