@@ -6,7 +6,6 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
-import android.content.pm.PackageInfo;
 import android.graphics.Bitmap;
 import android.graphics.Insets;
 import android.net.Uri;
@@ -42,6 +41,8 @@ import java.io.OutputStream;
 import java.nio.file.Files;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** Asks once for the server's address, then shows the web app from that server. */
 public final class MainActivity extends Activity implements PageBridge.Listener {
@@ -52,6 +53,7 @@ public final class MainActivity extends Activity implements PageBridge.Listener 
     private static final int SAVE_FILE = 2;
     /** The oldest browser engine that the web app's styles work in. */
     private static final int OLDEST_WEBVIEW = 111;
+    private static final Pattern ENGINE = Pattern.compile("Chrome/(\\d{1,6})");
 
     private final ExecutorService background = Executors.newSingleThreadExecutor();
     private SharedPreferences saved;
@@ -116,20 +118,18 @@ public final class MainActivity extends Activity implements PageBridge.Listener 
         return insets;
     }
 
+    /** Asks the engine itself. Its package is not always known before the first page. */
     private boolean webViewWorks() {
-        PackageInfo info = WebView.getCurrentWebViewPackage();
-        if (info == null || info.versionName == null) {
+        Matcher engine;
+        try {
+            engine = ENGINE.matcher(WebSettings.getDefaultUserAgent(this));
+        } catch (RuntimeException e) {
+            // Android has no better name for a WebView that is missing or turned off.
             say(getString(R.string.no_webview));
             go.setEnabled(false);
             return false;
         }
-        int version = 0;
-        try {
-            version = Integer.parseInt(info.versionName.split("\\.")[0]);
-        } catch (NumberFormatException ignored) {
-            // Some makers use their own numbers. Let the person try.
-            return true;
-        }
+        int version = engine.find() ? Integer.parseInt(engine.group(1)) : OLDEST_WEBVIEW;
         if (version < OLDEST_WEBVIEW) {
             say(getString(R.string.old_webview, version));
             go.setEnabled(false);
