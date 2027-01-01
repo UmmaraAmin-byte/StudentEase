@@ -1,6 +1,7 @@
 """Background jobs. Each one can run twice without harm, because a crashed worker's job is
 given to another worker."""
 
+import json
 import logging
 import os
 import subprocess  # noqa: S404
@@ -9,6 +10,7 @@ import tempfile
 import time
 import uuid
 from pathlib import Path
+from typing import Any
 
 import redis
 from botocore.exceptions import BotoCoreError, ClientError
@@ -91,6 +93,38 @@ celery_app.conf.update(
 @worker_ready.connect
 def _started(**_: object) -> None:
     operations.worker_is_alive()
+    try:
+        resume_lost_jobs()
+    except TEMPORARY + QUEUE_ERRORS:
+        log.exception("Interrupted jobs were not looked for")
+
+
+def resume_lost_jobs() -> int:
+    """After a restart of the computer, jobs that were cut off start again at once.
+
+    The queue alone would wait for its visibility timeout. Every job may safely run twice.
+    """
+    with celery_app.connection_for_read() as connection:
+        channel: Any = connection.default_channel
+        taken = channel.client.hgetall(channel.unacked_key)
+        if not taken:
+            return 0
+        # Read after the list above, so a job that was taken meanwhile is not touched.
+        inspect = celery_app.control.inspect(timeout=3)
+        running = {
+            job.get("request", job)["id"]
+            for answer in (inspect.active(), inspect.reserved(), inspect.scheduled())
+            for jobs in (answer or {}).values()
+            for job in jobs
+        }
+        lost = [
+            tag for tag, job in taken.items() if json.loads(job)[0]["headers"]["id"] not in running
+        ]
+        for tag in lost:
+            channel.qos.restore_by_tag(tag.decode() if isinstance(tag, bytes) else tag)
+    if lost:
+        log.warning("Interrupted jobs start again: %d", len(lost))
+    return len(lost)
 
 
 def _own_session(user_id: str) -> Session:

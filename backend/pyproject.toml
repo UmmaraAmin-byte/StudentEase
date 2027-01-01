@@ -39,6 +39,7 @@ dev = ["pytest", "pytest-cov", "ruff", "mypy", "python-docx", "boto3-stubs[s3]"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["unit", "integration", "security", "reliability"]
 
 [tool.ruff]
 line-length = 100
