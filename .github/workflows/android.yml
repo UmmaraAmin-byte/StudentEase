@@ -12,6 +12,8 @@ on:
   pull_request:
     paths: *paths
 permissions: { contents: read }
+# A newer push makes the older test useless.
+concurrency: { group: "android-${{ github.ref }}", cancel-in-progress: true }
 jobs:
   build:
     runs-on: ubuntu-latest

@@ -44,13 +44,13 @@ test('a student uses ExamReady on a phone', async () => {
     await shot('1-connect')
     await device.fill(id('address'), '192.168.1')
     await device.tap(id('go'))
-    await device.wait({ text: /^This is not an address/ })
+    await device.wait({ text: /^This is not an address.*/ })
     await device.fill(id('address'), 'http://example.com')
     await device.tap(id('go'))
-    await device.wait({ text: /must use https/ })
+    await device.wait({ text: /.*must use https.*/ })
     await device.fill(id('address'), `${SERVER}:9`)
     await device.tap(id('go'))
-    await device.wait({ text: /^Nothing answers/ })
+    await device.wait({ text: /^Nothing answers.*/ })
     await shot('2-nothing-answers')
   })
 
@@ -136,7 +136,7 @@ test('a student uses ExamReady on a phone', async () => {
   await test.step('say that the server is off, and come back', async () => {
     compose('stop', 'web')
     await start()
-    await device.wait({ text: /^Nothing answers/ })
+    await device.wait({ text: /^Nothing answers.*/ })
     compose('start', 'web')
     await expect
       .poll(() => fetch('http://localhost:8080/api/v1/health').then((r) => r.ok, () => false), WAIT)
