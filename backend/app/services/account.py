@@ -125,12 +125,16 @@ def pack(data: dict[str, Any], user_id: uuid.UUID) -> Iterator[bytes]:
 
 def remove(db: Session, user: User, password: str) -> None:
     """Delete the student with everything that belongs to them. It cannot be undone."""
-    from app.agents import runs
-    from app.workers import tasks
-
     if not security.check_password(password, user.password_hash):
         message = "This password is not correct"
         raise AppError(422, "wrong_password", message, {"password": message})
+    erase(db, user)
+
+
+def erase(db: Session, user: User) -> None:
+    from app.agents import runs
+    from app.workers import tasks
+
     user_id = user.id
     states = runs.ids(db, user_id)
     keys = select(Consent.id).where(Consent.user_id == user_id)

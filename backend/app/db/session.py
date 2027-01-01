@@ -7,10 +7,14 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 
+# As many as the threads that answer requests. PostgreSQL allows 100 in all.
+CONNECTIONS = 40
+
 
 @lru_cache
 def get_engine() -> Engine:
-    return create_engine(get_settings().database_url, pool_pre_ping=True)
+    url = get_settings().database_url
+    return create_engine(url, pool_pre_ping=True, pool_size=10, max_overflow=CONNECTIONS - 5)
 
 
 def get_db() -> Iterator[Session]:

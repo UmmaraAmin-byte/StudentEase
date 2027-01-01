@@ -13,6 +13,16 @@ docker compose up --build
 
 Open http://localhost:8080. The first build downloads about 1 GB, including LibreOffice and the search model.
 
+To look around with sample data, add a demo student with a month of work in three courses:
+
+```sh
+docker compose exec api python -m app.demo load     # prints the login. It takes about half a minute.
+docker compose exec api python -m app.demo reset    # starts the demo student again, with dates from today
+docker compose exec api python -m app.demo remove
+```
+
+It needs no AI key and touches no other account. Its questions and answers were written for this project, not by the AI.
+
 Two parts are optional and set in `.env`:
 
 - **AI features:** set `GEMINI_API_KEY`. A free key from [Google AI Studio](https://aistudio.google.com/apikey) works. It builds the topic map, answers questions, writes and marks practice tests, leads the agents, and reads handwriting, only for students who allow it in their profile. With a free key, Google may use what is sent and people there may read it, so do not use it for confidential files. Without a key, students can still add topics by hand, and handwriting gets basic text recognition.
@@ -80,6 +90,8 @@ Then follow the [launch list](docs/launch.md): email, payments, the AI key and t
 
 ## Test
 
+The [test report](docs/testing.md) shows what was tested, the results, and what was not tested.
+
 ```sh
 cd backend
 export TEST_DATABASE_URL=postgresql+psycopg://examready:YOUR_APP_DB_PASSWORD@127.0.0.1:5432/examready_test
@@ -94,6 +106,7 @@ npm run lint && npm test
 npx playwright install chromium   # once
 # needs the prediction service, and the API on port 8000 and the worker, both started with
 # GEMINI_URL=http://127.0.0.1:4180 GEMINI_API_KEY=stand-in REGISTER_ATTEMPTS_PER_WINDOW=200 GEMINI_REQUESTS_PER_MINUTE=0 GEMINI_REQUESTS_PER_DAY=0 PRICE_PKR=500
+(cd ../backend && uv run python -m app.demo reset)
 npm run e2e
 ```
 

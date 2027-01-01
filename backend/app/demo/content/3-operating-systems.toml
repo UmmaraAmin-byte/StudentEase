@@ -1,0 +1,106 @@
+# Written for this demo. It is not taken from any student's or teacher's documents.
+title = "Operating Systems"
+code = "CS-322"
+exam_in = 24
+exam_format = "mixed"
+target = 70
+uploaded = -2
+mapped = -2
+diagnostic = -1
+quizzes = []
+ready_quiz = 6
+
+[[topics]]
+name = "Processes and threads"
+weight = 20
+skill = [0.9, 0.9]
+advice = "List what threads of one process share and what each one owns."
+sections = [
+["Processes", "A process is a program in execution with its own address space. The operating system keeps its state, registers and open files in a process control block. In a context switch the state of one process is saved and that of another is loaded, which costs time without useful work."],
+["Threads", "Threads of one process share its memory and open files, but each thread has its own stack and registers. A race condition occurs when the result depends on the order in which threads run. A mutex lets only one thread at a time enter a critical section."],
+]
+questions = [
+["mcq", "medium", "What does each thread of a process have for itself?", "Its own stack", "Its own address space | Threads share the memory of the process", "Its own open files | Open files are shared", "Its own copy of the program | The code is shared", "Each thread has its own stack and registers.", "2.1"],
+["mcq", "medium", "Two threads add 1 to the same counter, and sometimes only one addition counts. What is this?", "A race condition", "A deadlock | Both threads finish", "A page fault | That is about memory pages", "A context switch | That is normal and only part of the cause", "The result depends on the order in which the threads run.", "2.2"],
+["mcq", "easy", "Where does the operating system keep the state of a process?", "In the process control block", "In the page table only | It holds addresses and not the state", "In the source code | The state changes while it runs", "In the mutex | A mutex protects a critical section", "The block holds state, registers and open files.", "1.2"],
+["tf", "medium", "A context switch does useful work for the program of the user.", "false", "It only saves and loads states, which costs time.", "1.3"],
+]
+
+[[topics]]
+name = "CPU scheduling"
+weight = 25
+after = "Processes and threads"
+why = "The scheduler chooses between processes"
+skill = [0.5, 0.5]
+advice = "Draw a Gantt chart for three processes and calculate each waiting time."
+sections = [
+["Scheduling algorithms", "First come, first served runs processes in the order of arrival, and one long process can make many short ones wait. Shortest job first gives the lowest average waiting time, but the length must be known or estimated. Round robin gives each process a short time slice in turn, which keeps response times short."],
+["Priorities", "Priority scheduling runs the most important process first. A process with low priority can wait for ever, which is called starvation. Aging prevents it by slowly raising the priority of waiting processes."],
+]
+questions = [
+["mcq", "medium", "Which algorithm gives the lowest average waiting time if all lengths are known?", "Shortest job first", "First come, first served | A long first process makes all others wait", "Round robin | It is good for response time, not for waiting time", "Priority scheduling | It follows importance and not length", "Short jobs first means that few processes wait for long ones.", "1.2"],
+["mcq", "medium", "What does aging do?", "It raises the priority of waiting processes", "It ends old processes | Nothing is ended", "It makes time slices longer | It changes priorities", "It sorts processes by length | That is shortest job first", "Aging prevents starvation.", "2.3"],
+["mcq", "easy", "What does round robin give to each process?", "A short time slice in turn", "The CPU until it ends | That is first come, first served", "A fixed priority | That is priority scheduling", "A page of memory | That is memory management", "Each process gets a slice in turn.", "1.3"],
+["tf", "medium", "Starvation means that a process waits for ever because others are always preferred.", "true", "It can happen with fixed priorities.", "2.2"],
+]
+
+[[topics]]
+name = "Deadlocks"
+weight = 20
+after = "Processes and threads"
+why = "Deadlocks happen between processes that hold resources"
+skill = [0.0, 0.0]
+advice = "Learn the four conditions, and for each one a way to break it."
+sections = [
+["The four conditions", "A deadlock is a set of processes in which each waits for a resource that another one holds. It needs four conditions at once: mutual exclusion, hold and wait, no preemption, and circular wait. If one of them cannot occur, no deadlock is possible."],
+["Dealing with deadlocks", "Prevention breaks one of the four conditions, for example by asking for resources always in the same order. Avoidance checks each request and grants it only if the system stays in a safe state, as in the banker's algorithm. Detection lets deadlocks happen, finds them and ends or rolls back a process."],
+]
+questions = [
+["mcq", "medium", "All programs must lock resources in the same fixed order. Which condition does this break?", "Circular wait", "Mutual exclusion | Resources are still used by one process at a time", "No preemption | Nothing is taken away", "Hold and wait | Processes still hold one and wait for another", "With one order for all, no circle can form.", "2.1"],
+["mcq", "medium", "What does the banker's algorithm do?", "It grants a request only if the state stays safe", "It ends a process after a deadlock | That is recovery after detection", "It breaks mutual exclusion | That would be prevention", "It ignores deadlocks | It checks every request", "It is an algorithm for avoidance.", "2.2"],
+["mcq", "easy", "How many conditions must hold at once for a deadlock?", "Four", "One | One alone is not enough", "Two | Hold and wait counts as one of four", "Three | Circular wait is often forgotten", "Mutual exclusion, hold and wait, no preemption and circular wait.", "1.2"],
+["tf", "medium", "If circular wait is impossible, a deadlock can still occur.", "false", "All four conditions are needed.", "1.3"],
+]
+
+[[topics]]
+name = "Memory management"
+weight = 15
+after = "Processes and threads"
+why = "Each process has its own address space"
+skill = [0.5, 0.5]
+advice = "Translate two virtual addresses by hand with a small page table."
+sections = [
+["Paging", "Paging divides virtual memory into pages and physical memory into frames of the same size. The page table says which frame holds each page. A page fault occurs when a page is used that is not in memory, and the operating system then loads it from disk."],
+["Page replacement", "When no frame is free, one page must leave. LRU removes the page that was not used for the longest time. If the working sets do not fit into memory, the system spends its time loading pages, which is called thrashing."],
+]
+questions = [
+["mcq", "medium", "When does a page fault occur?", "When a used page is not in memory", "When a page has wrong content | The content does not matter", "When two processes share a page | Sharing is allowed", "When the page table is full | The table has an entry for each page", "The page must first be loaded from disk.", "1.3"],
+["mcq", "medium", "Which page does LRU remove?", "The one not used for the longest time", "The one loaded first | That is first in, first out", "The one used most often | It would be needed again soon", "A random one | LRU follows the use", "LRU means least recently used.", "2.2"],
+["mcq", "easy", "What does the page table say?", "Which frame holds each page", "Which user owns a file | That belongs to the file system", "Which process runs next | That is scheduling", "How fast the disk is | It holds no speeds", "It maps pages to frames.", "1.2"],
+["tf", "medium", "Thrashing means that the system spends its time loading pages instead of working.", "true", "It happens when working sets do not fit into memory.", "2.3"],
+]
+
+[[topics]]
+name = "File systems"
+weight = 10
+skill = [1.0, 1.0]
+advice = "Compare linked and indexed allocation for reading the last block of a file."
+sections = [
+["Files and directories", "A directory maps names to files. An inode holds the attributes of a file and the addresses of its blocks, but not its name. So one file can have several names, which are called hard links."],
+["Allocation", "Contiguous allocation is fast to read but leaves gaps on the disk. Linked allocation has no gaps, but reading the last block means following the whole chain. Indexed allocation keeps the addresses in an index block, so each block is reached directly."],
+]
+questions = [
+["mcq", "medium", "What does an inode not hold?", "The name of the file", "The size of the file | Size is an attribute in the inode", "The addresses of the blocks | They are in the inode", "The owner of the file | The owner is an attribute", "Names are kept in directories.", "1.2"],
+["mcq", "medium", "Which allocation reaches every block directly and leaves no gaps?", "Indexed", "Contiguous | It leaves gaps", "Linked | The chain must be followed", "None of them | The index block gives direct addresses", "The addresses are in an index block.", "2.3"],
+["mcq", "easy", "What is a second name of the same file called?", "A hard link", "A frame | A frame is a piece of memory", "A driver | A driver controls a device", "A time slice | That belongs to scheduling", "One inode can have several names.", "1.3"],
+["tf", "medium", "With linked allocation the last block is reached as fast as the first.", "false", "The whole chain must be followed.", "2.2"],
+]
+
+# In the outline but without a lecture, so that the app shows a gap.
+[[topics]]
+name = "Input and output devices"
+weight = 10
+skill = [0, 0]
+advice = "Ask for the slides of this topic, because your documents do not cover it."
+sections = []
+questions = []
