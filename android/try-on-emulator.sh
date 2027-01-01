@@ -8,7 +8,7 @@ app=com.studentease.examready
 adb shell settings put global hide_error_dialogs 1
 mkdir -p frontend/test-results
 adb logcat > frontend/test-results/phone.log &
-trap "kill $!" EXIT
+trap "kill $! 2>/dev/null || true" EXIT
 adb install "$1/debug/app-debug.apk"
 # The file picker shows what is in Downloads.
 # The storage is ready a little later than the phone.

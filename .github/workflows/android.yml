@@ -75,7 +75,11 @@ jobs:
         if: always()
         with: { name: "screens-${{ matrix.api }}", path: frontend/test-results, if-no-files-found: ignore }
       - if: failure()
-        run: docker compose logs --tail 50
+        run: |
+          docker compose logs --tail 50
+          # If the emulator itself ended, the machine says why: no memory left, or a crash.
+          sudo dmesg | grep -iE "out of memory|oom|segfault|trap|qemu" | tail
+          free -m
   old-phone:
     # The oldest Android that the app installs on. Its WebView was never updated, so the app must say so.
     needs: build
