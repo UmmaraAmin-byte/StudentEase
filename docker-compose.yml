@@ -85,13 +85,16 @@ services:
   # Topic maps, tests, agents and everything else that a student waits for.
   worker:
     build: &worker { context: backend, target: worker }
-    command: celery -A app.workers.tasks worker --loglevel=INFO --queues=celery --concurrency=2 --beat --schedule=/tmp/beat
+    # Celery can stop when Redis restarts in the middle of a job. Then it starts again by itself.
+    restart: on-failure
+    command: celery -A app.workers.tasks worker --loglevel=INFO --queues=celery --concurrency=2 --beat
     environment: *app
     depends_on: *ready
     mem_limit: 2g
   # Reads uploaded files, one after another, so that they never hold up the worker above.
   reader:
     build: *worker
+    restart: on-failure
     command: celery -A app.workers.tasks worker --loglevel=INFO --queues=files --concurrency=${FILE_READERS:-1}
     environment: *app
     depends_on: *ready

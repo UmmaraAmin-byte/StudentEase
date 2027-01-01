@@ -2,12 +2,15 @@
 
 import asyncio
 import time
+from datetime import timedelta
+from pathlib import Path
 from typing import Any
 
 import httpx
 import pytest
 import redis
 from botocore.exceptions import EndpointConnectionError
+from celery.beat import Service
 from fastapi.testclient import TestClient
 from sqlalchemy.exc import OperationalError
 
@@ -153,3 +156,19 @@ def test_a_crowd_does_not_block_the_server(student: Student) -> None:
     started = time.monotonic()
     assert set(asyncio.run(crowd())) == {200}
     assert time.monotonic() - started < 20
+
+
+def test_the_schedule_needs_no_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Its file could not be locked once, and then no scheduled job ran until a restart."""
+    monkeypatch.chdir(tmp_path)
+    sent: list[str] = []
+    chosen = tasks.celery_app.conf.beat_scheduler
+    beat = Service(tasks.celery_app, scheduler_cls=chosen)
+    monkeypatch.setattr(beat.scheduler, "apply_async", lambda entry, **_: sent.append(entry.task))
+    for entry in beat.scheduler.schedule.values():
+        entry.last_run_at -= timedelta(hours=2)
+    while beat.scheduler.tick() == 0:
+        pass
+    beat.sync()
+    assert sorted(sent) == sorted(e["task"] for e in tasks.celery_app.conf.beat_schedule.values())
+    assert list(tmp_path.iterdir()) == []

@@ -15,7 +15,7 @@ from typing import Any
 import redis
 from botocore.exceptions import BotoCoreError, ClientError
 from celery import Celery
-from celery.signals import worker_ready
+from celery.signals import beat_embedded_init, worker_ready
 from kombu import Queue
 from kombu.exceptions import OperationalError as QueueError
 from sqlalchemy import delete, select
@@ -86,7 +86,9 @@ celery_app.conf.update(
         "watch": {"task": "app.workers.tasks.watch", "schedule": 120.0},
         "payments": {"task": "app.workers.tasks.check_payments", "schedule": 600.0},
     },
-    beat_schedule_filename=str(Path(tempfile.gettempdir()) / "examready-beat"),
+    # The times are kept in memory. By default Celery saves them in a small SQLite file, and when
+    # that file could not be locked once, no scheduled job ran again until the next restart.
+    beat_scheduler="celery.beat:Scheduler",
 )
 
 
@@ -97,6 +99,15 @@ def _started(**_: object) -> None:
         resume_lost_jobs()
     except TEMPORARY + QUEUE_ERRORS:
         log.exception("Interrupted jobs were not looked for")
+
+
+@beat_embedded_init.connect
+def _schedule_started(**_: object) -> None:
+    """Missed tasks move right after a start. A computer may never be on for a whole hour."""
+    try:
+        check_all_plans.delay()
+    except QUEUE_ERRORS:
+        log.exception("The plans are checked in an hour")
 
 
 def resume_lost_jobs() -> int:
