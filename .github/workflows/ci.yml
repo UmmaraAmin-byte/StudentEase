@@ -93,6 +93,17 @@ jobs:
         run: |
           unzip -p frontend/e2e/samples/SQE.zip "SQE/Past Papers/2025.docx" > /tmp/sample.docx
           ./infra/smoke.sh /tmp/sample.docx
+      - name: The web page finds the API again at a new address
+        run: |
+          address() { docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$(docker compose ps -q api)"; }
+          old=$(address)
+          docker compose rm --stop --force api
+          docker run -d --rm --name other --network examready_default redis:7-alpine   # takes the old address
+          docker compose up --detach --no-deps api
+          test "$old" != "$(address)"
+          for i in $(seq 60); do curl -sf http://localhost:8080/api/v1/health && break; sleep 1; done
+          curl -sf http://localhost:8080/api/v1/health
+          docker stop other
       - name: Back up, lose everything and restore
         run: ./infra/restore-test.sh
       - if: failure()
