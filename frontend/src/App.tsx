@@ -29,6 +29,7 @@ import { ReviewPage } from './features/review/review-page'
 import { SheetPage } from './features/review/sheet-page'
 import { HistoryPage } from './features/history/history-page'
 import { ApiError } from './lib/api'
+import { KeepPlace } from './lib/place'
 
 const queries = new QueryClient({
   defaultOptions: {
@@ -57,6 +58,7 @@ export default function App() {
     <QueryClientProvider client={queries}>
       <SessionProvider>
         <BrowserRouter basename={import.meta.env.BASE_URL}>
+          <KeepPlace />
           <Routes>
             <Route element={<PublicOnly />}>
               <Route index element={<LandingPage />} />
