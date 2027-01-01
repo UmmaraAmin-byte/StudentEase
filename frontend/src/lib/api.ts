@@ -53,6 +53,9 @@ export class ApiError extends Error {
 /** What the host puts in front of every address. Empty, except on Streamlit Community Cloud. */
 const PREFIX: string = import.meta.env.VITE_PATH_PREFIX ?? ''
 
+// Streamlit's proxy drops the Authorization header, and cloud/examready_cloud.py changes this back.
+const LOGIN_HEADER = PREFIX ? 'X-Xsrftoken' : 'Authorization'
+
 // Kept in memory only. The refresh token sits in a cookie that scripts cannot read.
 let accessToken: string | null = null
 let onSignedOut = () => {}
@@ -94,7 +97,7 @@ export function refreshSession(): Promise<boolean> {
 
 const session: Middleware = {
   onRequest({ request }) {
-    if (accessToken) request.headers.set('Authorization', `Bearer ${accessToken}`)
+    if (accessToken) request.headers.set(LOGIN_HEADER, `Bearer ${accessToken}`)
     return request
   },
 }
@@ -107,7 +110,7 @@ async function fetchWithRenewal(request: Request): Promise<Response> {
     onSignedOut()
     return response
   }
-  retry.headers.set('Authorization', `Bearer ${accessToken}`)
+  retry.headers.set(LOGIN_HEADER, `Bearer ${accessToken}`)
   return send(retry)
 }
 

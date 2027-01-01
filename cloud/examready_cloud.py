@@ -52,10 +52,11 @@ HEADERS = {
         "font-src 'self' data:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
     ),
 }
-# Streamlit's proxy replaces many error answers (401 and 422, for example) with its own, drops most
+# Streamlit's proxy answers 500 in place of many errors (401, 403 and 422, for example), drops most
 # headers, and passes on only the cookies it knows. So an error travels as 404 with its real status
-# in the content type, which frontend/src/lib/api.ts reads, and the login cookie has a known name.
-PASSED_ON = {200, 204, 206, 304, 307, 404, 405}
+# in the content type, and the login travels in a header and a cookie that Streamlit itself uses.
+# frontend/src/lib/api.ts does the other half.
+PASSED_ON = {200, 201, 202, 204, 206, 304, 307, 400, 404, 405, 409}
 COOKIE, KNOWN_COOKIE = b"examready_refresh=", b"_streamlit_session="
 CELERY = [sys.executable, "-m", "celery", "-A", "app.workers.tasks", "worker", "--loglevel=INFO"]
 SERVICES = {
@@ -213,15 +214,19 @@ def _for_proxy(message: Message) -> None:
             value = KNOWN_COOKIE + value.removeprefix(COOKIE)
         headers.append((name, value))
     if status not in PASSED_ON:
-        message["status"] = 404 if status >= 400 else 200
+        message["status"] = 404
     message["headers"] = headers
 
 
 def _from_proxy(headers: list[tuple[bytes, bytes]]) -> list[tuple[bytes, bytes]]:
-    return [
-        (name, value.replace(KNOWN_COOKIE, COOKIE) if name == b"cookie" else value)
-        for name, value in headers
-    ]
+    changed = []
+    for name, value in headers:
+        if name == b"cookie":
+            value = value.replace(KNOWN_COOKIE, COOKIE)
+        elif name == b"x-xsrftoken":
+            name = b"authorization"
+        changed.append((name, value))
+    return changed
 
 
 class Website:
@@ -234,18 +239,6 @@ class Website:
         path = scope.get("path", "")
         if scope["type"] != "http" or not (path == "/app" or path.startswith(("/app/", "/api/"))):
             await self.app(scope, receive, send)
-            return
-
-        if path == "/api/check":  # temporary
-            from starlette.requests import Request
-
-            asked = Request(scope)
-            seen = {"headers": sorted(asked.headers), "cookies": sorted(asked.cookies)}
-            reply = JSONResponse(seen, int(asked.query_params.get("status", "200")))
-            reply.headers["Content-Disposition"] = "inline"
-            reply.headers["Content-Security-Policy"] = "default-src 'self'"
-            reply.set_cookie("_streamlit_session", "check", path="/~/+/api/check", max_age=300)
-            await reply(scope, receive, send)
             return
 
         async def with_headers(message: Message) -> None:
