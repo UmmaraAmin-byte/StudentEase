@@ -11,10 +11,10 @@ Measured on 1 January 2027 on a test copy with made-up data, on Linux with 4 pro
 | System | Complete journeys in a real browser with every part running: register, upload, topic map, assistant, quiz, timed exam, plan, review cards, export, delete account, and the steps of the demonstration | 35 of 35 passed. These are 13 journeys, each at the size of a computer and of a phone, 2 more on a computer, and the 7 tests of the next row. |
 | Responsiveness | 34 pages of the sample data at 7 sizes: 320, 360, 740, 768, 1024, 1280 and 1920 pixels wide | No page scrolls sideways, and no page shows an error. The automatic accessibility check (WCAG 2.2 AA, at 360 and 1280 pixels) found nothing. |
 | Security | Another student's data (147 tests), logins, admin rights, SQL and script injection, other websites, orders hidden in documents, secrets in answers | 222 passed |
-| Reliability | Database, queue, storage or prediction service stopped, a job killed halfway, unusual input, 300 requests at the same moment | 10 automatic tests passed, and the checks by hand below |
+| Reliability | Database, queue, storage or prediction service stopped, a job killed halfway, unusual input, 300 requests at the same moment | 11 automatic tests passed, and the checks by hand below |
 | Performance | 20 to 200 students at once, and page speed | See below |
 
-The backend tests are 642 in all and run 92% of its lines.
+The backend tests are 643 in all and run 92% of its lines.
 
 ### Performance
 
@@ -37,6 +37,7 @@ Lighthouse gives the start page 98 of 100 for speed on a phone and 100 on a comp
 | --- | --- |
 | Database | Every request gets a clear "try again" message at once. Works again 0.4 s after the database is back. |
 | Queue (Redis) | Reading pages still works. Login gives a "try again" message. An upload is kept and marked as not started after 6 seconds, and can be tried again. |
+| Queue, for 10 seconds while the worker had a job | The worker ended and was started again, and scheduled jobs went on. |
 | File storage | Everything but uploads still works. An upload gives a "try again" message. |
 | Prediction service | All pages still work and show the last estimates. |
 | Worker, killed while it read a file | After its restart it read the file again. It was ready 47 seconds later. |
@@ -61,6 +62,8 @@ Lighthouse gives the start page 98 of 100 for speed on a phone and 100 on a comp
 7. Every start compiled the whole program again. Without that, loading it takes 2.3 instead of 5.7 seconds on the test computer.
 8. While the server was starting, the web app showed an error and waited for a click. It now opens by itself.
 9. The dashboard was one long column on a computer. It now has two.
+10. On a laptop, the clock for scheduled jobs (moving missed tasks, ending stuck files) stopped after 6 minutes, because its small file could not be locked. It now needs no file, and missed tasks are also moved right after every start.
+11. When the queue restarted in the middle of a job, the worker ended for good. Docker now starts it again.
 
 ## Failed on the way
 
@@ -75,7 +78,7 @@ Lighthouse gives the start page 98 of 100 for speed on a phone and 100 on a comp
 - An attack by a professional tester.
 - Running for days without a break, and many students asking the AI at the same time.
 - Payments with a real Safepay account, and email through a real provider.
-- The faster start on a slow computer.
+- How much shorter the start became on a slow computer. On a Windows laptop with 8 GB of memory the app was ready 142 seconds after `docker compose up`.
 
 ## Run the tests
 
