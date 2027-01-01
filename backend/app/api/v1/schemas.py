@@ -633,6 +633,61 @@ class MasteryOut(Output):
     topics: list[TopicMastery]
 
 
+# --- Cards -----------------------------------------------------------------------------
+
+
+class CardOut(Output):
+    """Both sides of a card: a wrong answer, or a sentence from the notes."""
+
+    question_id: uuid.UUID | None = None
+    topic_id: uuid.UUID
+    chunk_id: uuid.UUID | None = None
+    topic: str
+    # Empty for a sentence from the notes.
+    type: QuestionType | None = None
+    front: str
+    options: list[str] = []
+    # The option number, "true" or "false", where the app can tell if the choice is right.
+    key: str | None = None
+    answer: str
+    explanation: str | None = None
+    # What the student answered, and the mistake behind it.
+    given: str | None = None
+    misconception: str | None = None
+    learned: bool
+    source: PassageRef | None
+
+
+class DeckOut(Output):
+    today: list[CardOut]
+    waiting: int
+    learned: int
+    total: int
+
+
+class CardIn(Input):
+    question_id: uuid.UUID | None = None
+    topic_id: uuid.UUID | None = None
+    chunk_id: uuid.UUID | None = None
+    right: bool
+
+    @model_validator(mode="after")
+    def _one_kind(self):  # type: ignore[no-untyped-def]
+        if bool(self.question_id) == bool(self.topic_id and self.chunk_id):
+            raise ValueError("Name one question or one sentence")
+        return self
+
+
+class CardDue(Output):
+    due_on: date
+
+
+class CardsWaiting(Output):
+    course_id: uuid.UUID
+    course: str
+    waiting: int
+
+
 # --- Study plan ------------------------------------------------------------------------
 
 

@@ -2,7 +2,7 @@
 
 import re
 import uuid
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 from sqlalchemy import select, text
@@ -15,6 +15,7 @@ from app.db.models import (
     Approval,
     Assessment,
     AssessmentItem,
+    CardState,
     Chunk,
     Citation,
     Conversation,
@@ -152,6 +153,11 @@ def add_test_and_chat(
         )
         db.flush()
         db.add(GradeReview(**base, answer_id=answer.id, reason="r", old_marks=0, new_marks=1))
+        db.add(
+            CardState(
+                **base, course_id=course_id, question_id=question.id, step=0, due_on=date.today()
+            )
+        )
         ids = {
             "assessment_id": test.id,
             "item_id": item.id,
@@ -222,7 +228,7 @@ MAP_TABLES = (
     Mastery,
     MasteryHistory,
 )
-TEST_TABLES = (Assessment, AssessmentItem, Question, Answer, GradeReview)
+TEST_TABLES = (Assessment, AssessmentItem, Question, Answer, GradeReview, CardState)
 CHAT_TABLES = (Conversation, Message, Citation)
 FILE = object()  # send a file instead of JSON
 
@@ -273,6 +279,12 @@ CHANGES = {
     ("POST", "/api/v1/answers/{answer_id}/review"): {"reason": "Taken"},
     ("GET", "/api/v1/courses/{course_id}/mastery"): None,
     ("GET", "/api/v1/courses/{course_id}/readiness"): None,
+    ("GET", "/api/v1/courses/{course_id}/cards"): None,
+    ("POST", "/api/v1/courses/{course_id}/cards"): {
+        "question_id": str(uuid.uuid4()),
+        "right": True,
+    },
+    ("GET", "/api/v1/courses/{course_id}/mistakes"): None,
     ("PATCH", "/api/v1/notifications/{notice_id}"): None,
     ("GET", "/api/v1/courses/{course_id}/plan"): None,
     ("POST", "/api/v1/courses/{course_id}/plan/undo"): None,

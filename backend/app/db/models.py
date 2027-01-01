@@ -925,6 +925,35 @@ class StudyPlan(Record, Base):
     activated_at: Mapped[datetime | None]
 
 
+class CardState(Record, Base):
+    """When a wrong answer or a sentence from the notes comes back. Cards that were never seen
+    have no row."""
+
+    __tablename__ = "card_states"
+    __table_args__ = (
+        _owned("course_id", "courses"),
+        _owned("question_id", "questions"),
+        _owned("topic_id", "topics"),
+        _owned("chunk_id", "document_chunks"),
+        UniqueConstraint("question_id"),
+        UniqueConstraint("topic_id", "chunk_id"),
+        Index("ix_card_states_course_id", "course_id"),
+        Index("ix_card_states_chunk_id", "chunk_id"),
+        CheckConstraint(
+            "(question_id IS NULL) = (topic_id IS NOT NULL AND chunk_id IS NOT NULL)",
+            name="one_kind",
+        ),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    course_id: Mapped[uuid.UUID]
+    question_id: Mapped[uuid.UUID | None]
+    topic_id: Mapped[uuid.UUID | None]
+    chunk_id: Mapped[uuid.UUID | None]
+    step: Mapped[int]  # right answers in a row
+    due_on: Mapped[date]
+
+
 class StudyTask(Record, Base):
     __tablename__ = "study_tasks"
     __table_args__ = (
