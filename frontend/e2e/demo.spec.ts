@@ -90,9 +90,10 @@ test('the steps of the demonstration work without an AI', async ({ page }) => {
   await page.goto(`/courses/${id('CS-322')}/plan`)
   await page.getByRole('button', { name: 'Approve and start' }).click()
   await expect(page.getByRole('button', { name: 'Approve and start' })).toBeHidden()
-  await expect(page.getByRole('heading', { name: /^Today/ })).toBeVisible()
+  // Its first day depends on how much time the other courses need.
+  await expect(page.getByRole('heading', { name: /^Your plan until/ })).toBeVisible()
 
-  // A source of a topic opens the page of the lecture.
+  // The topic map
   await page.goto(`/courses/${id('SE-412')}/topics`)
   await expect(page.getByText('Integration testing').first()).toBeVisible()
 
