@@ -17,6 +17,8 @@ import { TestsPage } from './features/tests/tests-page'
 import { CoursePage } from './features/courses/course-page'
 import { DashboardPage } from './features/dashboard/dashboard-page'
 import { LandingPage } from './features/landing/landing-page'
+import { GradesPage } from './features/marks/grades-page'
+import { MarksPage } from './features/marks/marks-page'
 import { MaterialPage } from './features/materials/material-page'
 import { ProgressPage } from './features/progress/progress-page'
 import { ProfilePage } from './features/profile/profile-page'
@@ -82,6 +84,8 @@ export default function App() {
               <Route path="courses/:courseId/assignments" element={<AssignmentsPage />} />
               <Route path="courses/:courseId/assignments/:assignmentId" element={<AssignmentPage />} />
               <Route path="courses/:courseId/templates/:templateId" element={<TemplatePage />} />
+              <Route path="grades" element={<GradesPage />} />
+              <Route path="courses/:courseId/marks" element={<MarksPage />} />
               <Route path="courses/:courseId/progress" element={<ProgressPage />} />
               <Route path="courses/:courseId/plan" element={<PlanPage />} />
               <Route path="courses/:courseId/agents" element={<AgentsPage />} />

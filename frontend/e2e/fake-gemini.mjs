@@ -4,6 +4,8 @@ import { createServer } from 'node:http'
 
 const names = ['Unit testing', 'Integration testing', 'Regression testing']
 
+const points = { short: 2, scenario: 4, programming: 4, long: 6, project: 8 }
+
 function answer(rule, text) {
   const passages = [...text.matchAll(/<passage id="(\d+)">\n([\s\S]*?)\n<\/passage>/g)]
   const topics = [...text.matchAll(/<topic id="(\d+)">(.*?)<\/topic>/g)].map(([, id, name]) => [+id, name])
@@ -79,7 +81,7 @@ function answer(rule, text) {
               : [],
           is_true: type === 'true_false' ? true : null,
           accepted: [],
-          marking_points: type === 'short' ? ['Says what is tested', 'Says when'] : [],
+          marking_points: Array.from({ length: points[type] ?? 0 }, (_, i) => ['Says what is tested', 'Says when'][i] ?? `Point ${i + 1}`),
           explanation: 'Because the lecture says so.',
           passage: +passage,
           quote: quoted(content),

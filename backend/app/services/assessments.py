@@ -23,6 +23,7 @@ from app.db.models import (
     MarkedBy,
     Material,
     Mode,
+    Paper,
     Question,
     QuestionType,
     Stage,
@@ -31,7 +32,7 @@ from app.db.models import (
 from app.db.session import act_as
 from app.errors import AppError, NotFound
 from app.platform import llm
-from app.services import consents, marking, plans, questions
+from app.services import consents, marking, papers, plans, questions
 from app.services.questions import KEYED, Order
 
 log = logging.getLogger("examready")
@@ -47,6 +48,7 @@ MINUTES = {
     T.scenario: 8,
     T.programming: 12,
     T.long: 15,
+    T.project: 60,
 }
 MOST_QUESTIONS = 40
 MOST_DIAGNOSTIC_TOPICS = 20
@@ -68,6 +70,7 @@ def create(
     count: int,
     minutes: int | None,
     tool_call_id: uuid.UUID | None = None,
+    paper: Paper | None = None,
 ) -> Assessment:
     user_id = course.user_id
     consents.require_ai(db, user_id)
@@ -94,6 +97,8 @@ def create(
         types, level, minutes = [T.mcq], Level.medium, None
         topics = topics[:MOST_DIAGNOSTIC_TOPICS]
         count = len(topics) * (2 if len(topics) <= 8 else 1)
+    if paper:
+        types, minutes = list(papers.BLUEPRINTS[paper].counts), papers.time(paper, minutes)
     row = Assessment(
         user_id=user_id,
         course_id=course.id,
@@ -105,6 +110,7 @@ def create(
         topic_ids=[str(t.id) for t in topics],
         question_count=count,
         minutes=minutes,
+        paper=paper,
         tool_call_id=tool_call_id,
     )
     if mode == Mode.mock:
@@ -117,6 +123,8 @@ def create(
 def plan(row: Assessment, topics: Sequence[Topic]) -> list[Order]:
     """The questions to make. A quiz that adapts needs a choice at every level."""
     types = [T(t) for t in row.types]
+    if row.paper:
+        return _share(topics, papers.questions(row.paper, row.minutes), row.level)
     if row.mode == Mode.mock:
         return _exam(topics, types, row.level, row.minutes or 0)
     next_topic, next_type = cycle(topics), cycle(types)
@@ -130,7 +138,7 @@ def plan(row: Assessment, topics: Sequence[Topic]) -> list[Order]:
 def _exam(
     topics: Sequence[Topic], types: list[QuestionType], level: Level | None, minutes: int
 ) -> list[Order]:
-    """Fill the time with the chosen formats in turn. Topics share it by their exam weight."""
+    """Fill the time with the chosen formats in turn."""
     chosen: list[QuestionType] = []
     left = float(minutes)
     while len(chosen) < MOST_QUESTIONS:
@@ -142,10 +150,18 @@ def _exam(
     if not chosen:
         message = "This time is too short for the chosen question types"
         raise AppError(422, "invalid_input", message, {"minutes": message})
+    if T.project in types and T.project not in chosen:
+        message = "This time is too short for a project next to the other question types"
+        raise AppError(422, "invalid_input", message, {"minutes": message})
     if left > 0.2 * minutes and len(chosen) == MOST_QUESTIONS:
         message = f"An exam has at most {MOST_QUESTIONS} questions. Take less time or longer types."
         raise AppError(422, "invalid_input", message, {"minutes": message})
-    chosen.sort(key=list(T).index)
+    return _share(topics, chosen, level)
+
+
+def _share(topics: Sequence[Topic], chosen: list[QuestionType], level: Level | None) -> list[Order]:
+    """Give each question a topic. The topics share the time by their exam weight."""
+    chosen = sorted(chosen, key=list(T).index)
     known = [t.exam_weight for t in topics if t.exam_weight]
     usual = sum(known) / len(known) if known else 1
     weights = {t.id: usual if t.exam_weight is None else t.exam_weight for t in topics}
@@ -199,7 +215,7 @@ def prepare(db: Session, user_id: uuid.UUID, assessment_id: uuid.UUID) -> None:
         key=lambda t: order[str(t.id)],
     )
     orders = plan(row, topics) if topics else []
-    made = questions.supply(db, user_id, row.course_id, orders)
+    made = questions.supply(db, user_id, row.course_id, orders, row.paper)
 
     row = find(db, user_id, assessment_id, lock=True)
     if row is None:  # deleted meanwhile

@@ -689,6 +689,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/courses/{course_id}/papers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Papers
+         * @description The kinds of graded work that a practice test can imitate.
+         */
+        get: operations["list_papers_api_v1_courses__course_id__papers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/courses/{course_id}/assessments": {
         parameters: {
             query?: never;
@@ -1359,6 +1379,65 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/grading": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Grading
+         * @description The student's own rules, or those of COMSATS.
+         */
+        get: operations["read_grading_api_v1_me_grading_get"];
+        /** Save Grading */
+        put: operations["save_grading_api_v1_me_grading_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/marks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read All Marks
+         * @description One for each course, also for those without marks.
+         */
+        get: operations["read_all_marks_api_v1_me_marks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/courses/{course_id}/marks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Marks */
+        get: operations["read_marks_api_v1_courses__course_id__marks_get"];
+        /** Save Marks */
+        put: operations["save_marks_api_v1_courses__course_id__marks_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/courses/{course_id}/agent-runs": {
         parameters: {
             query?: never;
@@ -1725,6 +1804,7 @@ export interface components {
             question_count: number;
             /** Minutes */
             minutes: number | null;
+            paper: components["schemas"]["Paper"] | null;
             /**
              * Created At
              * Format: date-time
@@ -1777,6 +1857,7 @@ export interface components {
             question_count: number;
             /** Minutes */
             minutes?: number | null;
+            paper?: components["schemas"]["Paper"] | null;
         };
         /** AssessmentOut */
         AssessmentOut: {
@@ -1796,6 +1877,7 @@ export interface components {
             question_count: number;
             /** Minutes */
             minutes: number | null;
+            paper: components["schemas"]["Paper"] | null;
             /**
              * Created At
              * Format: date-time
@@ -1939,6 +2021,15 @@ export interface components {
             template_id?: string | null;
             /** Handed In */
             handed_in?: boolean | null;
+        };
+        /** Band */
+        Band: {
+            /** Letter */
+            letter: string;
+            /** Lowest */
+            lowest: number;
+            /** Points */
+            points: number;
         };
         /** BatchOut */
         BatchOut: {
@@ -2188,6 +2279,46 @@ export interface components {
             /** Target Grade */
             target_grade?: number | string | null;
         };
+        /** CourseMarksIn */
+        CourseMarksIn: {
+            /** Theory Credits */
+            theory_credits: number;
+            /** Lab Credits */
+            lab_credits: number;
+            /** Lab Share */
+            lab_share: number;
+            /** Parts */
+            parts: components["schemas"]["GradedPart"][];
+            /** Target */
+            target?: string | null;
+            /** Final Grade */
+            final_grade?: string | null;
+        };
+        /** CourseMarksOut */
+        CourseMarksOut: {
+            /**
+             * Course Id
+             * Format: uuid
+             */
+            course_id: string;
+            /** Theory Credits */
+            theory_credits: number;
+            /** Lab Credits */
+            lab_credits: number;
+            /** Lab Share */
+            lab_share: number;
+            /** Parts */
+            parts: components["schemas"]["GradedPart"][];
+            /** Target */
+            target: string | null;
+            /** Final Grade */
+            final_grade: string | null;
+            /**
+             * Saved
+             * @default false
+             */
+            saved: boolean;
+        };
         /** CourseOut */
         CourseOut: {
             /**
@@ -2312,6 +2443,15 @@ export interface components {
          * @enum {string}
          */
         DraftStage: "preparing" | "ready" | "failed";
+        /** EarlierSemester */
+        EarlierSemester: {
+            /** Name */
+            name: string;
+            /** Credits */
+            credits: number;
+            /** Gpa */
+            gpa: number;
+        };
         /** EmailIn */
         EmailIn: {
             /**
@@ -2351,6 +2491,69 @@ export interface components {
         FileOut: {
             /** Url */
             url: string | null;
+        };
+        /**
+         * GradedPart
+         * @description One row of a marking scheme, such as four quizzes that count 15% together.
+         */
+        GradedPart: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "quiz" | "assignment" | "midterm" | "final" | "other" | "lab_assignment" | "lab_midterm" | "lab_final" | "lab_other";
+            /** Name */
+            name: string;
+            /** Weight */
+            weight: number;
+            /** Marks */
+            marks: components["schemas"]["Mark"][];
+        };
+        /** GradingIn */
+        GradingIn: {
+            /** Name */
+            name: string;
+            /** Bands */
+            bands: components["schemas"]["Band"][];
+            /** Rounds */
+            rounds: boolean;
+            /** Passes Apart */
+            passes_apart: boolean;
+            /** Parts */
+            parts: components["schemas"]["GradedPart"][];
+            /**
+             * Earlier
+             * @default []
+             */
+            earlier: components["schemas"]["EarlierSemester"][];
+            /** Degree Credits */
+            degree_credits?: number | null;
+            /** Target Cgpa */
+            target_cgpa?: number | null;
+        };
+        /** GradingOut */
+        GradingOut: {
+            /** Name */
+            name: string;
+            /** Bands */
+            bands: components["schemas"]["Band"][];
+            /** Rounds */
+            rounds: boolean;
+            /** Passes Apart */
+            passes_apart: boolean;
+            /** Parts */
+            parts: components["schemas"]["GradedPart"][];
+            /** Earlier */
+            earlier: components["schemas"]["EarlierSemester"][];
+            /** Degree Credits */
+            degree_credits: number | null;
+            /** Target Cgpa */
+            target_cgpa: number | null;
+            /**
+             * Saved
+             * @default false
+             */
+            saved: boolean;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -2431,6 +2634,13 @@ export interface components {
             error: string | null;
             /** Built At */
             built_at: string | null;
+        };
+        /** Mark */
+        Mark: {
+            /** Got */
+            got?: number | null;
+            /** Out Of */
+            out_of: number;
         };
         /**
          * MarkedBy
@@ -2744,6 +2954,30 @@ export interface components {
             /** Paid */
             paid: boolean;
         };
+        /**
+         * Paper
+         * @description What a course is graded by. A practice test can imitate each of them.
+         * @enum {string}
+         */
+        Paper: "quiz" | "assignment" | "midterm" | "final" | "lab_assignment" | "lab_midterm" | "lab_final";
+        /**
+         * PaperOut
+         * @description What a practice test of this kind holds.
+         */
+        PaperOut: {
+            paper: components["schemas"]["Paper"];
+            /** Minutes */
+            minutes: number | null;
+            /** Shortest */
+            shortest: number | null;
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            like: components["schemas"]["Category"];
+            /** Examples */
+            examples: number;
+        };
         /** ParagraphOut */
         ParagraphOut: {
             /** Text */
@@ -2888,7 +3122,7 @@ export interface components {
          * QuestionType
          * @enum {string}
          */
-        QuestionType: "mcq" | "true_false" | "blank" | "short" | "long" | "scenario" | "programming";
+        QuestionType: "mcq" | "true_false" | "blank" | "short" | "long" | "scenario" | "programming" | "project";
         /**
          * ReadMethod
          * @enum {string}
@@ -5242,6 +5476,37 @@ export interface operations {
             };
         };
     };
+    list_papers_api_v1_courses__course_id__papers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaperOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_assessments_api_v1_courses__course_id__assessments_get: {
         parameters: {
             query?: never;
@@ -6619,6 +6884,145 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CardsWaiting"][];
+                };
+            };
+        };
+    };
+    read_grading_api_v1_me_grading_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingOut"];
+                };
+            };
+        };
+    };
+    save_grading_api_v1_me_grading_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_all_marks_api_v1_me_marks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseMarksOut"][];
+                };
+            };
+        };
+    };
+    read_marks_api_v1_courses__course_id__marks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseMarksOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_marks_api_v1_courses__course_id__marks_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CourseMarksIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseMarksOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

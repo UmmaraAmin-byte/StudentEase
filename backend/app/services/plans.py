@@ -19,6 +19,7 @@ from app.db.models import (
     LinkStatus,
     Mode,
     NoticeType,
+    Paper,
     PlanStatus,
     StudyPlan,
     StudyTask,
@@ -666,7 +667,8 @@ def tick_from_test(db: Session, test: Assessment) -> int:
         if task.status != TaskStatus.todo:
             continue
         if task.topic_id is None:
-            fits = test.mode == Mode.mock and None not in used
+            whole = test.mode == Mode.mock and test.paper in (None, Paper.midterm, Paper.final)
+            fits = whole and None not in used
         else:
             fits = (
                 task.activity in (Activity.practice, Activity.revise)

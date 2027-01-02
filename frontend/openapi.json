@@ -2466,6 +2466,59 @@
     }
    }
   },
+  "/api/v1/courses/{course_id}/papers": {
+   "get": {
+    "tags": [
+     "assessments"
+    ],
+    "summary": "List Papers",
+    "description": "The kinds of graded work that a practice test can imitate.",
+    "operationId": "list_papers_api_v1_courses__course_id__papers_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "course_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Course Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/PaperOut"
+         },
+         "title": "Response List Papers Api V1 Courses  Course Id  Papers Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/courses/{course_id}/assessments": {
    "post": {
     "tags": [
@@ -4651,6 +4704,212 @@
     ]
    }
   },
+  "/api/v1/me/grading": {
+   "get": {
+    "tags": [
+     "marks"
+    ],
+    "summary": "Read Grading",
+    "description": "The student's own rules, or those of COMSATS.",
+    "operationId": "read_grading_api_v1_me_grading_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GradingOut"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   },
+   "put": {
+    "tags": [
+     "marks"
+    ],
+    "summary": "Save Grading",
+    "operationId": "save_grading_api_v1_me_grading_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GradingIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GradingOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/me/marks": {
+   "get": {
+    "tags": [
+     "marks"
+    ],
+    "summary": "Read All Marks",
+    "description": "One for each course, also for those without marks.",
+    "operationId": "read_all_marks_api_v1_me_marks_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/CourseMarksOut"
+         },
+         "type": "array",
+         "title": "Response Read All Marks Api V1 Me Marks Get"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/courses/{course_id}/marks": {
+   "get": {
+    "tags": [
+     "marks"
+    ],
+    "summary": "Read Marks",
+    "operationId": "read_marks_api_v1_courses__course_id__marks_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "course_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Course Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CourseMarksOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "marks"
+    ],
+    "summary": "Save Marks",
+    "operationId": "save_marks_api_v1_courses__course_id__marks_put",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "course_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Course Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CourseMarksIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CourseMarksOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/courses/{course_id}/agent-runs": {
    "post": {
     "tags": [
@@ -5595,6 +5854,16 @@
       ],
       "title": "Minutes"
      },
+     "paper": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Paper"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "created_at": {
       "type": "string",
       "format": "date-time",
@@ -5681,6 +5950,7 @@
      "types",
      "question_count",
      "minutes",
+     "paper",
      "created_at",
      "started_at",
      "submitted_at"
@@ -5707,7 +5977,7 @@
        "$ref": "#/components/schemas/QuestionType"
       },
       "type": "array",
-      "maxItems": 7,
+      "maxItems": 8,
       "minItems": 1,
       "title": "Types",
       "default": [
@@ -5743,6 +6013,16 @@
        }
       ],
       "title": "Minutes"
+     },
+     "paper": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Paper"
+       },
+       {
+        "type": "null"
+       }
+      ]
      }
     },
     "additionalProperties": false,
@@ -5808,6 +6088,16 @@
        }
       ],
       "title": "Minutes"
+     },
+     "paper": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Paper"
+       },
+       {
+        "type": "null"
+       }
+      ]
      },
      "created_at": {
       "type": "string",
@@ -5876,6 +6166,7 @@
      "types",
      "question_count",
      "minutes",
+     "paper",
      "created_at",
      "started_at",
      "submitted_at"
@@ -6230,6 +6521,36 @@
     "additionalProperties": false,
     "type": "object",
     "title": "AssignmentPatch"
+   },
+   "Band": {
+    "properties": {
+     "letter": {
+      "type": "string",
+      "maxLength": 3,
+      "minLength": 1,
+      "title": "Letter"
+     },
+     "lowest": {
+      "type": "number",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Lowest"
+     },
+     "points": {
+      "type": "number",
+      "maximum": 5.0,
+      "minimum": 0.0,
+      "title": "Points"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "letter",
+     "lowest",
+     "points"
+    ],
+    "title": "Band"
    },
    "BatchOut": {
     "properties": {
@@ -6954,6 +7275,137 @@
     ],
     "title": "CourseIn"
    },
+   "CourseMarksIn": {
+    "properties": {
+     "theory_credits": {
+      "type": "integer",
+      "maximum": 12.0,
+      "minimum": 0.0,
+      "title": "Theory Credits"
+     },
+     "lab_credits": {
+      "type": "integer",
+      "maximum": 12.0,
+      "minimum": 0.0,
+      "title": "Lab Credits"
+     },
+     "lab_share": {
+      "type": "number",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Lab Share"
+     },
+     "parts": {
+      "items": {
+       "$ref": "#/components/schemas/GradedPart"
+      },
+      "type": "array",
+      "maxItems": 20,
+      "title": "Parts"
+     },
+     "target": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 3,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Target"
+     },
+     "final_grade": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 3,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Final Grade"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "theory_credits",
+     "lab_credits",
+     "lab_share",
+     "parts"
+    ],
+    "title": "CourseMarksIn"
+   },
+   "CourseMarksOut": {
+    "properties": {
+     "course_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Course Id"
+     },
+     "theory_credits": {
+      "type": "integer",
+      "title": "Theory Credits"
+     },
+     "lab_credits": {
+      "type": "integer",
+      "title": "Lab Credits"
+     },
+     "lab_share": {
+      "type": "number",
+      "title": "Lab Share"
+     },
+     "parts": {
+      "items": {
+       "$ref": "#/components/schemas/GradedPart"
+      },
+      "type": "array",
+      "title": "Parts"
+     },
+     "target": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Target"
+     },
+     "final_grade": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Final Grade"
+     },
+     "saved": {
+      "type": "boolean",
+      "title": "Saved",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "course_id",
+     "theory_credits",
+     "lab_credits",
+     "lab_share",
+     "parts",
+     "target",
+     "final_grade"
+    ],
+    "title": "CourseMarksOut"
+   },
    "CourseOut": {
     "properties": {
      "id": {
@@ -7348,6 +7800,36 @@
     ],
     "title": "DraftStage"
    },
+   "EarlierSemester": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "credits": {
+      "type": "integer",
+      "maximum": 60.0,
+      "minimum": 1.0,
+      "title": "Credits"
+     },
+     "gpa": {
+      "type": "number",
+      "maximum": 5.0,
+      "minimum": 0.0,
+      "title": "Gpa"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name",
+     "credits",
+     "gpa"
+    ],
+    "title": "EarlierSemester"
+   },
    "EmailIn": {
     "properties": {
      "email": {
@@ -7434,6 +7916,212 @@
     ],
     "title": "FileOut",
     "description": "`url` is empty while the PDF is being made. Ask again after a second."
+   },
+   "GradedPart": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "quiz",
+       "assignment",
+       "midterm",
+       "final",
+       "other",
+       "lab_assignment",
+       "lab_midterm",
+       "lab_final",
+       "lab_other"
+      ],
+      "title": "Kind"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "weight": {
+      "type": "number",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Weight"
+     },
+     "marks": {
+      "items": {
+       "$ref": "#/components/schemas/Mark"
+      },
+      "type": "array",
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Marks"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "kind",
+     "name",
+     "weight",
+     "marks"
+    ],
+    "title": "GradedPart",
+    "description": "One row of a marking scheme, such as four quizzes that count 15% together."
+   },
+   "GradingIn": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "bands": {
+      "items": {
+       "$ref": "#/components/schemas/Band"
+      },
+      "type": "array",
+      "maxItems": 20,
+      "minItems": 2,
+      "title": "Bands"
+     },
+     "rounds": {
+      "type": "boolean",
+      "title": "Rounds"
+     },
+     "passes_apart": {
+      "type": "boolean",
+      "title": "Passes Apart"
+     },
+     "parts": {
+      "items": {
+       "$ref": "#/components/schemas/GradedPart"
+      },
+      "type": "array",
+      "maxItems": 20,
+      "title": "Parts"
+     },
+     "earlier": {
+      "items": {
+       "$ref": "#/components/schemas/EarlierSemester"
+      },
+      "type": "array",
+      "maxItems": 20,
+      "title": "Earlier",
+      "default": []
+     },
+     "degree_credits": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 400.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Degree Credits"
+     },
+     "target_cgpa": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 5.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Target Cgpa"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name",
+     "bands",
+     "rounds",
+     "passes_apart",
+     "parts"
+    ],
+    "title": "GradingIn"
+   },
+   "GradingOut": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "bands": {
+      "items": {
+       "$ref": "#/components/schemas/Band"
+      },
+      "type": "array",
+      "title": "Bands"
+     },
+     "rounds": {
+      "type": "boolean",
+      "title": "Rounds"
+     },
+     "passes_apart": {
+      "type": "boolean",
+      "title": "Passes Apart"
+     },
+     "parts": {
+      "items": {
+       "$ref": "#/components/schemas/GradedPart"
+      },
+      "type": "array",
+      "title": "Parts"
+     },
+     "earlier": {
+      "items": {
+       "$ref": "#/components/schemas/EarlierSemester"
+      },
+      "type": "array",
+      "title": "Earlier"
+     },
+     "degree_credits": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Degree Credits"
+     },
+     "target_cgpa": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Target Cgpa"
+     },
+     "saved": {
+      "type": "boolean",
+      "title": "Saved",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "bands",
+     "rounds",
+     "passes_apart",
+     "parts",
+     "earlier",
+     "degree_credits",
+     "target_cgpa"
+    ],
+    "title": "GradingOut"
    },
    "HTTPValidationError": {
     "properties": {
@@ -7663,6 +8351,35 @@
      "built_at"
     ],
     "title": "MapStatus"
+   },
+   "Mark": {
+    "properties": {
+     "got": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 1000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Got"
+     },
+     "out_of": {
+      "type": "number",
+      "maximum": 1000.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Out Of"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "out_of"
+    ],
+    "title": "Mark"
    },
    "MarkedBy": {
     "type": "string",
@@ -8575,6 +9292,77 @@
     ],
     "title": "PaidOut"
    },
+   "Paper": {
+    "type": "string",
+    "enum": [
+     "quiz",
+     "assignment",
+     "midterm",
+     "final",
+     "lab_assignment",
+     "lab_midterm",
+     "lab_final"
+    ],
+    "title": "Paper",
+    "description": "What a course is graded by. A practice test can imitate each of them."
+   },
+   "PaperOut": {
+    "properties": {
+     "paper": {
+      "$ref": "#/components/schemas/Paper"
+     },
+     "minutes": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Minutes"
+     },
+     "shortest": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shortest"
+     },
+     "counts": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "propertyNames": {
+       "$ref": "#/components/schemas/QuestionType"
+      },
+      "type": "object",
+      "title": "Counts"
+     },
+     "like": {
+      "$ref": "#/components/schemas/Category"
+     },
+     "examples": {
+      "type": "integer",
+      "title": "Examples"
+     }
+    },
+    "type": "object",
+    "required": [
+     "paper",
+     "minutes",
+     "shortest",
+     "counts",
+     "like",
+     "examples"
+    ],
+    "title": "PaperOut",
+    "description": "What a practice test of this kind holds."
+   },
    "ParagraphOut": {
     "properties": {
      "text": {
@@ -8989,7 +9777,8 @@
      "short",
      "long",
      "scenario",
-     "programming"
+     "programming",
+     "project"
     ],
     "title": "QuestionType"
    },

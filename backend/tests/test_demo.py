@@ -3,12 +3,12 @@
 from datetime import UTC, datetime
 
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app import demo
 from app.config import get_settings
-from app.db.models import Course, Notification, Question, User
+from app.db.models import Course, CourseMarks, GradingRules, Notification, Question, User
 from app.db.session import act_as, get_engine
 from app.demo import course, load
 from app.platform import storage
@@ -70,6 +70,36 @@ def test_the_sample_data(student: Student, monkeypatch: pytest.MonkeyPatch, caps
         named = db.scalars(select(Question.llm_model).distinct()).all()
         assert named == ["sample data"]  # it never claims that an AI wrote them
 
+    # Every course has marks, and a practice lab exam waits in the course with a lab.
+    assert all(m["saved"] and m["target"] for m in shown.get("me/marks").json())
+    lab = courses["CS-314"]
+
+    def exams() -> list[dict]:
+        rows = shown.get(f"courses/{lab}/assessments").json()
+        return [t for t in rows if t["paper"] == "lab_final" and t["stage"] == "ready"]
+
+    assert len(exams()) == 1 and "project" in exams()[0]["types"]
+
+    with pytest.raises(SystemExit, match="exists already"):
+        load.main(["load"])
+
+    # A sample student of an earlier version gets what is new, once.
+    shown.delete(f"assessments/{exams()[0]['id']}")
+    with Session(get_engine()) as db:
+        act_as(db, user.id)
+        for table in (CourseMarks, GradingRules):
+            db.execute(delete(table))
+        db.commit()
+    with pytest.raises(SystemExit, match="Added marks and a lab exam.$"):
+        load.main(["load"])
+    assert len(exams()) == 1 and all(m["saved"] for m in shown.get("me/marks").json())
+    with pytest.raises(SystemExit, match="exists already"):
+        load.main(["load"])
+    assert shown.delete(f"assignments/{sheet['id']}").status_code == 204
+    with pytest.raises(SystemExit, match="Added an assignment.$"):
+        load.main(["load"])
+    (again,) = shown.get(f"courses/{lab}/assignments").json()
+    assert again["stage"] == "ready" and again["title"] == sheet["title"]
     with pytest.raises(SystemExit, match="exists already"):
         load.main(["load"])
     load.main(["remove"])

@@ -11,6 +11,7 @@ from app.api.v1.schemas import (
     AssessmentOut,
     MarkedOut,
     NextOut,
+    PaperOut,
     PassageRef,
     PointOut,
     QuestionOut,
@@ -22,7 +23,7 @@ from app.api.v1.schemas import (
 )
 from app.db.models import Assessment, Mode, QuestionType, Stage
 from app.errors import AppError
-from app.services import academics, assessments
+from app.services import academics, assessments, papers
 from app.services.assessments import ItemView
 
 router = APIRouter(tags=["assessments"])
@@ -97,6 +98,27 @@ def _detail(db: Db, row: Assessment) -> AssessmentDetail:
     )
 
 
+@router.get("/courses/{course_id}/papers")
+def list_papers(course_id: uuid.UUID, user: CurrentUser, db: Db) -> list[PaperOut]:
+    """The kinds of graded work that a practice test can imitate."""
+    academics.get_course(db, user.id, course_id)
+    there = papers.documents(db, user.id, course_id)
+    found = []
+    for paper, plan in papers.BLUEPRINTS.items():
+        like = next((c for c in plan.like if there.get(c)), plan.like[0])
+        found.append(
+            PaperOut(
+                paper=paper,
+                minutes=plan.minutes,
+                shortest=plan.shortest,
+                counts=plan.counts,
+                like=like,
+                examples=there.get(like, 0),
+            )
+        )
+    return found
+
+
 @router.post("/courses/{course_id}/assessments", status_code=202)
 def create_assessment(
     course_id: uuid.UUID, body: AssessmentIn, user: CurrentUser, db: Db
@@ -104,7 +126,7 @@ def create_assessment(
     course = academics.get_course(db, user.id, course_id)
     row = assessments.create(
         db, course, body.mode, body.topic_ids, body.types, body.level, body.question_count,
-        body.minutes,
+        body.minutes, paper=body.paper,
     )  # fmt: skip
     return AssessmentOut(**_summary(row))
 

@@ -12,11 +12,12 @@ type Props = {
   disabled?: boolean
 }
 
-const rows = { short: 4, scenario: 8, programming: 12, long: 14 } as const
+const rows = { short: 4, scenario: 8, programming: 12, long: 14, project: 24 } as const
 
 /** One question with the right input for its type. */
 export function QuestionField({ question: q, value, onChange, onLeave, disabled }: Props) {
   const id = useId()
+  const code = q.type === 'programming' || q.type === 'project'
   const options =
     q.type === 'mcq'
       ? q.options.map((text, i) => [String(i), text])
@@ -72,7 +73,7 @@ export function QuestionField({ question: q, value, onChange, onLeave, disabled 
     maxLength: 20_000,
     className: cn(
       'mt-3 min-h-11 w-full rounded-lg border border-field bg-surface px-3 py-2 text-base',
-      q.type === 'programming' && 'font-mono text-sm',
+      code && 'font-mono text-sm',
     ),
   }
   return (
@@ -82,7 +83,7 @@ export function QuestionField({ question: q, value, onChange, onLeave, disabled 
       {q.type === 'blank' ? (
         <input {...field} autoComplete="off" />
       ) : (
-        <textarea {...field} rows={rows[q.type as keyof typeof rows]} spellCheck={q.type !== 'programming'} />
+        <textarea {...field} rows={rows[q.type as keyof typeof rows]} spellCheck={!code} />
       )}
     </div>
   )

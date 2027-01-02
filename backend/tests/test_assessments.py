@@ -27,7 +27,7 @@ UNIT = "Unit testing checks one part of a program alone."
 INTEGRATION = "Integration testing checks that parts work together."
 KEYED = ["mcq", "true_false", "blank"]
 ALL = [t.value for t in QuestionType]
-POINTS = {"short": 2, "long": 6, "scenario": 4, "programming": 4}
+POINTS = {"short": 2, "long": 6, "scenario": 4, "programming": 4, "project": 8}
 
 
 class Examiner:
@@ -198,7 +198,7 @@ def play(student: Student, test: dict, right: list[bool]) -> list[dict]:
 
 
 def test_each_question_has_a_topic_and_a_real_source(student, course) -> None:  # type: ignore[no-untyped-def]
-    test = begin(student, course, mode="mock", types=ALL, minutes=60)
+    test = begin(student, course, mode="mock", types=ALL, minutes=120)
     assert {q["type"] for q in test["questions"]} == set(ALL)
     student.post(f"assessments/{test['id']}/submit")
     for q in student.get(f"assessments/{test['id']}/result").json()["questions"]:
@@ -206,6 +206,12 @@ def test_each_question_has_a_topic_and_a_real_source(student, course) -> None:  
         source = q["source"]
         page = student.get(f"materials/{source['material_id']}/pages/{source['page_no']}").json()
         assert source["quote"] in page["text"]
+
+
+def test_a_project_is_never_left_out_silently(student, course) -> None:  # type: ignore[no-untyped-def]
+    body = {"mode": "mock", "level": "easy", "types": ["mcq", "project"], "minutes": 60}
+    r = student.post(f"courses/{course}/assessments", json=body)
+    assert r.status_code == 422 and "project" in r.text
 
 
 @pytest.mark.parametrize(
