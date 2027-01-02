@@ -35,6 +35,12 @@ It works once, for 1 hour. If you did not ask for it, ignore this email. Your pa
 """,
 }
 
+# A free host sleeps when nobody visits it. Only its first page can wake it, so a link fails then.
+ASLEEP = """
+If the page does not open, ExamReady is asleep. Open {site}, wait until you see ExamReady,
+and then open the link above again.
+"""
+
 
 def create(db: Session, user_id: uuid.UUID, purpose: LinkPurpose) -> str:
     """Older links of the same kind stop working."""
@@ -52,6 +58,9 @@ def send(db: Session, user: User, purpose: LinkPurpose) -> None:
     # Saved first, so that the link works as soon as the email arrives.
     db.commit()
     text = TEXT[purpose].format(name=user.full_name, link=link)
+    settings = get_settings()
+    if settings.path_prefix:
+        text += ASLEEP.format(site=settings.public_url.split(settings.path_prefix)[0])
     mail.send(user.email, SUBJECT[purpose], text)
 
 

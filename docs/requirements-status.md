@@ -61,7 +61,7 @@ A requirement is verified only when its test passes. "Verified with scripted AI 
 
 | Part | Status | Evidence |
 | --- | --- | --- |
-| Confirm an email address, replace a forgotten password | Verified with a stand-in for the mail server | `test_launch.py`, `launch.spec.ts`. One message was sent through a real local mail server by hand. |
+| Confirm an email address, replace a forgotten password | Verified with a stand-in for the mail server | `test_launch.py`, `launch.spec.ts`. The whole way, from the button to the new password, was also done by hand in a browser on the Streamlit setup, with a local mail server that asks for TLS and a login. Not yet sent through Gmail. |
 | Terms of use, privacy notice, 18 or older | Built | `launch.spec.ts`. **No lawyer has read the texts.** |
 | Free trial, passes, Safepay payments | Verified with a stand-in for Safepay | `test_launch.py`: a payment counts once, a false message opens nothing, a lost message is found later. It follows Safepay's own library, but has not been tried with a Safepay account. |
 | Fair sharing of the AI limit | Verified | `test_launch.py` |

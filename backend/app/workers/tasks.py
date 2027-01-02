@@ -22,6 +22,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
+from app import demo
 from app.agents import runs
 from app.config import get_settings
 from app.db.models import (
@@ -661,7 +662,7 @@ def send_link(self, email: str, purpose: str) -> None:  # type: ignore[no-untype
     """The link is made here, so it is never in the queue."""
     with Session(get_engine(), expire_on_commit=False) as db:
         user = db.scalar(select(User).where(User.email == email))
-        if user is None or user.closed_at:
+        if user is None or user.closed_at or demo.is_invented(user.email):
             return
         try:
             email_links.send(db, user, LinkPurpose(purpose))

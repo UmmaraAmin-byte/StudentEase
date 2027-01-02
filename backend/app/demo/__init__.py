@@ -11,3 +11,8 @@ EMAIL = "demo@example.com"
 PASSWORD = "ExamReady-Demo-2027"  # noqa: S105 - printed for everyone, for a local demo only
 NAME = "Ayesha Demo"
 ZONE = "Asia/Karachi"
+
+
+def is_invented(email: str) -> bool:
+    """Nobody reads these addresses, so an email to them would only come back to the sender."""
+    return email == EMAIL or email.endswith(".example.com")

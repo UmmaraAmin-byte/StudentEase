@@ -37,9 +37,13 @@ ExamReady is not a Streamlit app. `streamlit_app.py` uses Streamlit's [own web s
    DEMO_PASSWORD = "..."         # optional: adds the sample student demo@example.com
    SAMPLE_STUDENTS = "500"       # with DEMO_PASSWORD: how many invented students to add. "0" deletes them
    GEMINI_API_KEY = "..."        # optional: turns the AI on
+   SMTP_USER = "...@gmail.com"   # optional, with the next line: emails for new passwords and confirmed addresses
+   SMTP_PASSWORD = "..."         # an app password from https://myaccount.google.com/apppasswords
    ```
 
    Every other setting of the main `.env.example` works here too. Streamlit ignores changed settings until you choose **Reboot app**.
+
+Email needs 2-Step Verification on the Google account. Students see its address as the sender. Changing the Google password ends the app password. For another email service, set `SMTP_HOST`, `SMTP_PORT` and `MAIL_FROM` as well. The log says at every start whether the account works. If it does not, the app runs on without email.
 
 `DEMO_COMMAND = "reset"` makes a new sample student, with dates from today, at every start. Remove it after one start.
 
