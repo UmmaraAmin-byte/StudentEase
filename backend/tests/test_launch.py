@@ -233,7 +233,9 @@ def test_after_the_trial_a_pass_opens_uploads_and_ai(pay: FakeSafepay, student: 
     assert student.get("courses").json()["total"] == 1  # what is there stays open
     assert student.post("me/export").status_code == 200
 
-    url = student.post("me/pass").json()["url"]
+    begun = student.post("me/pass").json()
+    url = begun["url"]
+    assert begun["tracker"] == "track_1"
     assert url.startswith("https://sandbox.api.getsafepay.com/embedded/?")
     assert pay.orders[0]["amount"] == 50000 and pay.orders[0]["currency"] == "PKR"
     assert student.email not in json.dumps(pay.orders)
@@ -291,6 +293,32 @@ def test_payment_problems_are_told(pay: FakeSafepay, student: Student, monkeypat
     assert student.post("me/pass").status_code == 503
     monkeypatch.setattr(get_settings(), "safepay_api_key", "")
     assert student.post("me/pass").json()["error"]["code"] == "payment_not_set_up"
+
+
+def test_the_sandbox_works_without_signed_messages(
+    pay: FakeSafepay, student: Student, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings = get_settings()
+    monkeypatch.setattr(settings, "safepay_webhook_secret", type(settings.jwt_secret)(""))
+    student.post("me/pass")
+    assert pay.tell(key="").status_code == 401  # nobody can sign with the missing secret
+    pay.state = "TRACKER_ENDED"
+    assert student.post("me/pass/check", json={"tracker": "track_1"}).json() == {"paid": True}
+
+
+def test_real_money_needs_every_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    def start(**over: str) -> None:
+        for name, value in over.items():
+            monkeypatch.setenv(name, value)
+        get_settings.__wrapped__()
+
+    with pytest.raises(RuntimeError, match="secret key"):
+        start(SAFEPAY_API_KEY="sec_1", SAFEPAY_SECRET_KEY="", SAFEPAY_WEBHOOK_SECRET="")
+    start(SAFEPAY_SECRET_KEY="secret")  # enough for the sandbox
+    with pytest.raises(RuntimeError, match="webhook secret"):
+        start(SAFEPAY_ENVIRONMENT="production")
+    with pytest.raises(RuntimeError, match="only for tests"):
+        start(SAFEPAY_WEBHOOK_SECRET="hook", SAFEPAY_URL="http://127.0.0.1:4181")
 
 
 def test_a_sale_outlives_the_account_without_the_student(

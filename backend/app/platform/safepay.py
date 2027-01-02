@@ -29,12 +29,19 @@ def is_configured() -> bool:
     return bool(get_settings().safepay_api_key)
 
 
+def _hosts() -> tuple[str, str]:
+    settings = get_settings()
+    if settings.safepay_url:
+        return settings.safepay_url, settings.safepay_url
+    return HOSTS[settings.safepay_environment]
+
+
 def _call(method: str, path: str, body: dict[str, Any] | None = None) -> Any:
     settings = get_settings()
     try:
         response = httpx.request(
             method,
-            HOSTS[settings.safepay_environment][0] + path,
+            _hosts()[0] + path,
             json=body,
             headers={"X-SFPY-MERCHANT-SECRET": settings.safepay_secret_key.get_secret_value()},
             timeout=20,
@@ -78,7 +85,12 @@ def page(tracker: str, back: str, cancel: str) -> str:
         "redirect_url": back,
         "cancel_url": cancel,
     }
-    return f"{HOSTS[settings.safepay_environment][1]}/embedded/?{urlencode(values)}"
+    return f"{_hosts()[1]}/embedded/?{urlencode(values)}"
+
+
+def check_keys() -> None:
+    """Raises PaymentUnavailable if Safepay cannot be reached or does not accept the secret key."""
+    _call("POST", "/client/passport/v1/token")
 
 
 def is_paid(tracker: str) -> bool:

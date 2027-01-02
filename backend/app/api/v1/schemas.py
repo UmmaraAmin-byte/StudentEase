@@ -133,6 +133,7 @@ class SiteOut(Output):
 
 class CheckoutOut(Output):
     url: str
+    tracker: str
 
 
 class PaidIn(Input):

@@ -20,8 +20,8 @@ def _busy() -> AppError:
     return AppError(503, "payment_unavailable", "The payment service does not answer. Try later.")
 
 
-def begin(db: Session, user: User) -> str:
-    """The address where the student pays."""
+def begin(db: Session, user: User) -> tuple[str, str]:
+    """The address where the student pays, and Safepay's name for the payment."""
     settings = get_settings()
     if not settings.price_pkr or not safepay.is_configured():
         raise AppError(503, "payment_not_set_up", "Online payment is not set up on this server")
@@ -45,7 +45,7 @@ def begin(db: Session, user: User) -> str:
             status=PaymentStatus.started,
         )
     )
-    return address
+    return address, tracker
 
 
 def check(db: Session, user_id: uuid.UUID, tracker: str) -> bool:

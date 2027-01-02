@@ -123,6 +123,7 @@ npm run lint && npm test
 npx playwright install chromium   # once
 # needs the prediction service, and the API on port 8000 and the worker, both started with
 # GEMINI_URL=http://127.0.0.1:4180 GEMINI_API_KEY=stand-in REGISTER_ATTEMPTS_PER_WINDOW=200 GEMINI_REQUESTS_PER_MINUTE=0 GEMINI_REQUESTS_PER_DAY=0 PRICE_PKR=500
+# SAFEPAY_URL=http://127.0.0.1:4181 SAFEPAY_API_KEY=stand-in SAFEPAY_SECRET_KEY=stand-in PUBLIC_URL=http://localhost:4173
 (cd ../backend && uv run python -m app.demo reset)
 npm run e2e
 ```

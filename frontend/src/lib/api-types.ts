@@ -1632,7 +1632,7 @@ export interface paths {
         put?: never;
         /**
          * Check Pass
-         * @description Called when the student comes back from Safepay.
+         * @description Called while the student pays, and when they come back from Safepay.
          */
         post: operations["check_pass_api_v1_me_pass_check_post"];
         delete?: never;
@@ -2289,6 +2289,8 @@ export interface components {
         CheckoutOut: {
             /** Url */
             url: string;
+            /** Tracker */
+            tracker: string;
         };
         /**
          * Confidence

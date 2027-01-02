@@ -23,5 +23,7 @@ export default defineConfig({
     },
     // The worker must run with GEMINI_URL=http://127.0.0.1:4180 and any GEMINI_API_KEY.
     { command: 'node e2e/fake-gemini.mjs', url: 'http://127.0.0.1:4180', reuseExistingServer: !process.env.CI },
+    // The API must run with SAFEPAY_URL=http://127.0.0.1:4181, and with any SAFEPAY_API_KEY and SAFEPAY_SECRET_KEY.
+    { command: 'node e2e/fake-safepay.mjs', url: 'http://127.0.0.1:4181', reuseExistingServer: !process.env.CI },
   ],
 })
