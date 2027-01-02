@@ -152,6 +152,7 @@ class DayOut(Output):
 class OverviewOut(Output):
     problems: list[str]
     students: int
+    samples: int
     new_this_week: int
     active_today: int
     paying: int
@@ -173,6 +174,7 @@ class AccountOut(Output):
     access_until: datetime | None
     closed_at: datetime | None
     role: Role
+    sample: bool
 
 
 class AccountsOut(Output):
@@ -184,6 +186,46 @@ class AccountPatch(Patch):
     _required = ("closed", "add_days")
     closed: bool | None = None
     add_days: Annotated[int, Field(ge=-366, le=366)] | None = None
+
+
+class SampleOut(Output):
+    id: uuid.UUID
+    full_name: str
+    email: str
+    registration: str
+    programme: str
+    semester: int
+    courses: int
+    answers: int
+    cgpa: float | None
+    readiness: float | None
+
+
+class SemesterSize(Output):
+    semester: int
+    students: int
+
+
+class SampleSummary(Output):
+    students: int
+    courses: int
+    answers: int
+    cgpa: float | None
+    readiness: float | None
+    semesters: list[SemesterSize]
+    programmes: list[str]
+
+
+class MainAccount(Output):
+    id: uuid.UUID
+    full_name: str
+
+
+class SamplesOut(Output):
+    items: list[SampleOut]
+    total: int
+    summary: SampleSummary
+    main: MainAccount | None = Field(description="The demo student, to go back to")
 
 
 class LoginIn(Input):
@@ -209,6 +251,8 @@ class UserOut(Output):
     must_confirm_email: bool
     terms_accepted: bool
     access_until: datetime | None
+    sample: bool = Field(description="An invented student")
+    sees_samples: bool = Field(description="May open the list of invented students")
 
 
 class UserPatch(Patch):

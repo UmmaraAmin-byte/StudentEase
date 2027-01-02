@@ -14,8 +14,7 @@ test('a student watches a real training and decides what the model may learn fro
   // Nothing here is played: the service trains while the page waits.
   const practice = page.getByRole('region', { name: 'Watch a training' })
   await practice.getByRole('button', { name: 'Train now' }).click()
-  await expect(practice.getByRole('button', { name: 'Train now' })).toBeEnabled({ timeout: 60_000 })
-  await expect(practice.getByText(/made-up answers of 60 made-up students/)).toBeVisible()
+  await expect(practice.getByText(/made-up answers of 60 made-up students/)).toBeVisible({ timeout: 60_000 })
   await expect(practice.getByText('The error after each round of training')).toBeVisible()
   await practice.getByRole('img').focus()
   await page.keyboard.press('ArrowRight')

@@ -76,7 +76,7 @@ jobs:
           (cd backend && .venv/bin/celery -A app.workers.tasks worker --beat --concurrency 2 &)
           (cd ml && .venv/bin/uvicorn service.app:app --port 8100 &)
           for i in $(seq 60); do curl -sf http://127.0.0.1:8000/api/v1/health && curl -sf http://127.0.0.1:8100/model > /dev/null && break; sleep 1; done
-          (cd backend && uv run python -m app.demo load)
+          (cd backend && uv run python -m app.demo load && uv run python -m app.demo.students load --count 30)
           cd frontend && npx playwright install --with-deps chromium && npm run e2e
       - uses: actions/upload-artifact@v4
         if: failure()

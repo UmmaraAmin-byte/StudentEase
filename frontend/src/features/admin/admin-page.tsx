@@ -53,6 +53,7 @@ function Facts({ data, sells }: { data: Overview; sells: boolean }) {
       </section>
       <dl className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Fact name="Students">{data.students}</Fact>
+        {data.samples > 0 && <Fact name="Sample students">{data.samples}</Fact>}
         <Fact name="New in 7 days">{data.new_this_week}</Fact>
         <Fact name="Active in 24 hours">{data.active_today}</Fact>
         {sells && <Fact name="With a paid pass">{data.paying}</Fact>}
@@ -123,6 +124,7 @@ function PersonRow({ person, sells }: { person: Person; sells: boolean }) {
       (daysLeft(person.access_until)
         ? `open until ${longDate(person.access_until)}`
         : `ended ${longDate(person.access_until)}`),
+    person.sample && 'sample student',
     person.role === 'admin' && 'administrator',
     person.closed_at && 'closed',
   ].filter(Boolean)

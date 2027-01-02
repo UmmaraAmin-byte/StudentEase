@@ -61,7 +61,9 @@ test('a forgotten password is replaced with a link that works once', async ({ pa
 /** Safepay's own page cannot be used here, so a stand-in with the same addresses takes the payment. */
 test('a student cancels, then pays and has 30 days more', async ({ page }) => {
   await register(page)
-  await page.getByRole('link', { name: 'See the pass' }).click()
+  await page.getByRole('link', { name: 'Profile' }).click()
+  await pageIsSound(page)
+  await page.getByRole('main').getByRole('link', { name: 'See the pass' }).click()
   const until = page.getByRole('heading', { name: /^Open until/ })
   const before = await until.textContent()
   await page.getByRole('button', { name: 'Try a test payment' }).click()

@@ -1,11 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { FormEvent } from 'react'
+import { Link } from 'react-router'
 
 import { useMe } from '../../app/session'
-import { Button } from '../../components/ui/button'
+import { Button, buttonClass } from '../../components/ui/button'
 import { SelectField, TextField } from '../../components/ui/field'
 import { fieldErrors, FormError, LoadError, Loading } from '../../components/ui/states'
 import { api, call, type Consents, type User } from '../../lib/api'
+import { daysLeft, longDate } from '../../lib/access'
 import { Account } from './account'
 import { Password } from './password'
 import { formOptional, formText } from '../../lib/form'
@@ -155,6 +157,20 @@ function AiConsents() {
   )
 }
 
+function Pass({ until }: { until: string }) {
+  return (
+    <section className="mt-8 max-w-xl rounded-2xl border border-line bg-surface p-6">
+      <h2 className="text-2xl font-bold">Your pass</h2>
+      <p className="mt-2 mb-4">
+        {daysLeft(until) > 0 ? `Open until ${longDate(until)}.` : `Your access ended on ${longDate(until)}.`}
+      </p>
+      <Link to="/pass" className={buttonClass('secondary')}>
+        See the pass
+      </Link>
+    </section>
+  )
+}
+
 export function ProfilePage() {
   const me = useMe()
   return (
@@ -165,6 +181,7 @@ export function ProfilePage() {
       ) : me.data ? (
         <>
           <ProfileForm user={me.data} />
+          {me.data.access_until && <Pass until={me.data.access_until} />}
           <AiConsents />
           <Password />
           <Account />

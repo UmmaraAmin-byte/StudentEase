@@ -1,7 +1,8 @@
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, type Page, test } from '@playwright/test'
 
-// These tests need the sample data: `python -m app.demo reset` in the backend.
+// These tests need the sample data: `python -m app.demo reset` in the backend, and a few of the
+// sample students: `python -m app.demo.students load --count 30`.
 test.describe.configure({ mode: 'parallel' })
 
 type Row = Record<string, string>
@@ -26,7 +27,7 @@ async function enter(page: Page) {
 }
 
 async function everyPage(get: (path: string) => Promise<Row[]>) {
-  const pages = ['dashboard', 'semesters', 'grades', 'notifications', 'history', 'profile', 'model', 'pass', 'terms', 'privacy', 'nowhere']
+  const pages = ['dashboard', 'semesters', 'grades', 'notifications', 'history', 'profile', 'model', 'samples', 'pass', 'terms', 'privacy', 'nowhere']
   for (const course of await get('courses')) {
     const here = `courses/${course.id}`
     pages.push(here, ...['topics', 'progress', 'plan', 'tests', 'assistant', 'marks'].map((p) => `${here}/${p}`))
@@ -121,6 +122,32 @@ test('the steps of the demonstration work without an AI', async ({ page }) => {
   await expect(page.getByText('All answers saved')).toBeVisible()
   await page.reload()
   await expect(page.getByRole('radio').first()).toBeChecked()
+})
+
+test('a sample student can be found, opened and left again', async ({ page }) => {
+  await enter(page)
+  await page.getByRole('link', { name: 'Students' }).click()
+  await page.getByLabel('Order').selectOption('best_cgpa')
+  const list = page.getByRole('region', { name: 'All students' })
+  await page.getByLabel('Semester', { exact: true }).selectOption('4')
+  const row = list.getByRole('listitem').filter({ hasText: 'semester 4' }).first()
+  await expect(row).toBeVisible()
+  const name = (await row.getByRole('button').getAttribute('aria-label'))!.replace('Open ', '')
+  await page.getByLabel('Name or number').fill(name)
+  await page.getByRole('button', { name: 'Search' }).click()
+  await expect(list.getByText('1 found')).toBeVisible()
+
+  await page.getByRole('button', { name: `Open ${name}` }).click()
+  await page.waitForURL('**/dashboard')
+  await expect(page.getByText(`Hello, ${name}`)).toBeVisible()
+  await expect(page.getByText('You are looking at an invented student.')).toBeVisible()
+  await page.getByRole('link', { name: 'Grades' }).click()
+  await expect(page.getByRole('region', { name: 'Your CGPA' })).toBeVisible()
+
+  await page.getByRole('link', { name: 'All sample students' }).click()
+  await page.getByRole('button', { name: 'Back to Ayesha Demo' }).click()
+  await expect(page.getByText('Hello, Ayesha Demo')).toBeVisible()
+  await expect(page.getByText('You are looking at an invented student.')).toBeHidden()
 })
 
 test('the web app opens by itself when a restarted server is ready', async ({ page }) => {

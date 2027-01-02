@@ -1661,6 +1661,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/samples": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Samples */
+        get: operations["read_samples_api_v1_samples_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/samples/{student_id}/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open Sample
+         * @description Log in as an invented student. It never works for a real one.
+         */
+        post: operations["open_sample_api_v1_samples__student_id__open_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/overview": {
         parameters: {
             query?: never;
@@ -1762,6 +1799,8 @@ export interface components {
             /** Closed At */
             closed_at: string | null;
             role: components["schemas"]["Role"];
+            /** Sample */
+            sample: boolean;
         };
         /** AccountPatch */
         AccountPatch: {
@@ -2686,6 +2725,16 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** MainAccount */
+        MainAccount: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Full Name */
+            full_name: string;
+        };
         /** MapOut */
         MapOut: {
             status: components["schemas"]["Status"] | null;
@@ -3006,6 +3055,8 @@ export interface components {
             problems: string[];
             /** Students */
             students: number;
+            /** Samples */
+            samples: number;
             /** New This Week */
             new_this_week: number;
             /** Active Today */
@@ -3473,6 +3524,59 @@ export interface components {
          * @enum {string}
          */
         RunStatus: "queued" | "running" | "waiting_approval" | "waiting_student" | "finished" | "stopped" | "failed" | "cancelled";
+        /** SampleOut */
+        SampleOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Full Name */
+            full_name: string;
+            /** Email */
+            email: string;
+            /** Registration */
+            registration: string;
+            /** Programme */
+            programme: string;
+            /** Semester */
+            semester: number;
+            /** Courses */
+            courses: number;
+            /** Answers */
+            answers: number;
+            /** Cgpa */
+            cgpa: number | null;
+            /** Readiness */
+            readiness: number | null;
+        };
+        /** SampleSummary */
+        SampleSummary: {
+            /** Students */
+            students: number;
+            /** Courses */
+            courses: number;
+            /** Answers */
+            answers: number;
+            /** Cgpa */
+            cgpa: number | null;
+            /** Readiness */
+            readiness: number | null;
+            /** Semesters */
+            semesters: components["schemas"]["SemesterSize"][];
+            /** Programmes */
+            programmes: string[];
+        };
+        /** SamplesOut */
+        SamplesOut: {
+            /** Items */
+            items: components["schemas"]["SampleOut"][];
+            /** Total */
+            total: number;
+            summary: components["schemas"]["SampleSummary"];
+            /** @description The demo student, to go back to */
+            main: components["schemas"]["MainAccount"] | null;
+        };
         /** SavedOut */
         SavedOut: {
             marked: components["schemas"]["MarkedOut"] | null;
@@ -3560,6 +3664,13 @@ export interface components {
             /** Ends On */
             ends_on?: string | null;
         };
+        /** SemesterSize */
+        SemesterSize: {
+            /** Semester */
+            semester: number;
+            /** Students */
+            students: number;
+        };
         /**
          * SiteOut
          * @description What a visitor may know about this server.
@@ -3593,6 +3704,11 @@ export interface components {
             /** Value */
             value: string;
         };
+        /**
+         * Sort
+         * @enum {string}
+         */
+        Sort: "number" | "best_cgpa" | "least_ready";
         /** SourceOut */
         SourceOut: {
             /**
@@ -4036,6 +4152,16 @@ export interface components {
             terms_accepted: boolean;
             /** Access Until */
             access_until: string | null;
+            /**
+             * Sample
+             * @description An invented student
+             */
+            sample: boolean;
+            /**
+             * Sees Samples
+             * @description May open the list of invented students
+             */
+            sees_samples: boolean;
         };
         /** UserPatch */
         UserPatch: {
@@ -7606,6 +7732,73 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    read_samples_api_v1_samples_get: {
+        parameters: {
+            query?: {
+                q?: string;
+                semester?: number | null;
+                programme?: string | null;
+                sort?: components["schemas"]["Sort"];
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SamplesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_sample_api_v1_samples__student_id__open_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };

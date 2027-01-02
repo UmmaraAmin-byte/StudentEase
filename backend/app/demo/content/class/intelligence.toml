@@ -1,0 +1,101 @@
+# Written for the sample students. It is not taken from any student's or teacher's documents.
+title = "Artificial Intelligence"
+code = "CSC462"
+
+[[topics]]
+name = "Intelligent agents"
+weight = 15
+skill = [0.65, 0.9]
+advice = "Describe a robot cleaner by its goal, its world, its sensors and its actions."
+sections = [
+["Agents", "An agent perceives its environment through sensors and acts on it through actuators. A rational agent chooses the action that is expected to reach its goal best. A reflex agent reacts only to what it perceives now."],
+["Environments", "In a fully observable environment the sensors show everything that matters. Chess is deterministic, because the next state follows from the move. Driving is partly observable, and other drivers act at the same time."],
+]
+questions = [
+["mcq", "easy", "How does an agent perceive its environment?", "Through sensors", "Through actuators | Those act", "Through its goal | The goal guides the choice", "Through rewards only | Not every agent gets rewards", "Sensors perceive, and actuators act.", "1.1"],
+["mcq", "medium", "A thermostat turns the heating on below 18 degrees and remembers nothing. What kind of agent is it?", "A reflex agent", "A learning agent | It never changes its rule", "A planning agent | It looks at no future", "No agent | It perceives and acts", "It reacts only to the present.", "1.3"],
+["mcq", "medium", "Which environment is deterministic?", "Chess", "Driving in traffic | Others act in unknown ways", "A dice game | The dice are random", "The weather | It cannot be known exactly", "The next state follows from the move.", "2.2"],
+["tf", "easy", "A rational agent always knows the real result of its action.", "false", "It chooses by what is expected.", "1.2"],
+["tf", "medium", "Driving is only partly observable.", "true", "A driver cannot see everything.", "2.3"],
+["blank", "medium", "The parts with which an agent acts are called ____.", "actuators|actuator", "sensors", "Wheels and arms are examples.", "1.1"],
+]
+
+[[topics]]
+name = "Search"
+weight = 25
+after = "Intelligent agents"
+why = "An agent with a goal searches for a way to it"
+skill = [0.35, 0.7]
+advice = "Run A* on a small map by hand, and keep the list of open nodes in order."
+sections = [
+["Blind search", "Breadth-first search looks at all nodes of one depth before it goes deeper. It finds the way with the fewest steps but needs much memory. Depth-first search needs little memory but can get lost in an endless branch."],
+["Informed search", "A heuristic estimates the cost from a node to the goal. A* adds the cost so far and the estimate. A* finds the cheapest way if the heuristic never estimates too much."],
+]
+questions = [
+["mcq", "medium", "Which search finds the way with the fewest steps?", "Breadth-first search", "Depth-first search | It takes the first way it finds", "Random search | It gives no promise", "Hill climbing | It can stop too early", "It looks at every depth completely.", "1.2"],
+["mcq", "difficult", "A node cost 5 so far and its estimate to the goal is 7. What value does A* use?", "12", "7 | The cost so far counts too", "5 | The estimate counts too", "2 | The values are added", "5 plus 7.", "2.2"],
+["mcq", "medium", "Which heuristic is safe for road distances?", "The straight line to the goal", "Twice the straight line | It can be too much", "The number of towns | It is no distance", "The longest road on the map | It estimates too much", "No road is shorter than the straight line.", "2.3"],
+["tf", "easy", "Depth-first search needs more memory than breadth-first search.", "false", "It needs less.", "1.3"],
+["tf", "medium", "Breadth-first search looks at one depth completely before the next.", "true", "So it finds the shortest way.", "1.1"],
+["blank", "medium", "An estimate of the cost from a node to the goal is called a ____.", "heuristic", "constraint", "It makes the search informed.", "2.1"],
+]
+
+[[topics]]
+name = "Knowledge and logic"
+weight = 15
+after = "Intelligent agents"
+why = "An agent can reason with what it knows"
+skill = [0.4, 0.65]
+advice = "Turn five sentences into logic, and five formulas into sentences."
+sections = [
+["Propositions", "A proposition is a statement that is either true or false. Modus ponens says that from P and from P implies Q we can conclude Q. An implication is false only when its first part is true and its second part is false."],
+["Predicates and rules", "Predicate logic can speak about objects with words such as all and some. Forward chaining starts from the facts and applies rules until nothing new appears. Backward chaining starts from the goal and looks for facts that support it."],
+]
+questions = [
+["mcq", "medium", "It rains. If it rains, the match stops. What follows by modus ponens?", "The match stops", "It does not rain | This contradicts the fact", "If the match stops, it rains | That turns the rule round", "Nothing | Both parts are given", "P and P implies Q give Q.", "1.2"],
+["mcq", "difficult", "P is false and Q is false. What is P implies Q?", "True", "False | Only true and then false makes it false", "Unknown | Both values are given", "It depends on the meaning | Logic uses only the values", "It is false in one case only.", "1.3"],
+["mcq", "medium", "A doctor suspects an illness and looks for symptoms that support it. What is this like?", "Backward chaining", "Forward chaining | That starts from the facts", "Breadth-first search | No levels are looked at", "Training | Nothing is learned", "It starts from the goal.", "2.3"],
+["tf", "easy", "Close the door is a proposition.", "false", "An order is neither true nor false.", "1.1"],
+["tf", "medium", "Forward chaining starts from the facts.", "true", "It goes on until nothing new appears.", "2.2"],
+["blank", "medium", "Logic with words such as all and some is called ____ logic.", "predicate|first-order", "fuzzy", "It can speak about objects.", "2.1"],
+]
+
+[[topics]]
+name = "Machine learning"
+weight = 30
+after = "Search"
+why = "Training searches for the best model"
+skill = [0.35, 0.7]
+advice = "Explain overfitting to a friend with an example from exam preparation."
+sections = [
+["Kinds of learning", "Supervised learning uses examples with known answers. Unsupervised learning finds groups in data without answers. Reinforcement learning improves by rewards and penalties for its actions."],
+["Testing a model", "A model is tested on data that it did not see in training. Overfitting means that a model learned the training data by heart and fails on new data. Precision is the share of reported cases that are right, and recall is the share of real cases that are found."],
+]
+questions = [
+["mcq", "medium", "A program learns from 10,000 emails that people marked as spam or not. What is this?", "Supervised learning", "Unsupervised learning | The answers are known", "Reinforcement learning | There are no actions with rewards", "Logic | No rules are written by hand", "The marks are the known answers.", "1.1"],
+["mcq", "difficult", "A model is right in 99% of its training data and in 60% of new data. What is the problem?", "Overfitting", "Too little training time | It fits the training data well", "A wrong test | New data is the right test", "High recall | That would be good", "It learned the examples by heart.", "2.2"],
+["mcq", "difficult", "A cancer test must not miss real cases. Which value matters most?", "Recall", "Precision | It counts false alarms", "Training speed | It says nothing about results", "The size of the model | It is no result", "Recall is the share of real cases that are found.", "2.3"],
+["tf", "easy", "A model should be tested with its training data.", "false", "The test needs data that it did not see.", "2.1"],
+["tf", "medium", "Unsupervised learning needs examples with known answers.", "false", "It finds groups without them.", "1.2"],
+["blank", "medium", "Learning by rewards and penalties is called ____ learning.", "reinforcement", "supervised", "Game programs often use it.", "1.3"],
+]
+
+[[topics]]
+name = "Neural networks"
+weight = 15
+after = "Machine learning"
+why = "A neural network is one kind of model that is trained"
+skill = [0.25, 0.55]
+advice = "Calculate one neuron with two inputs by hand."
+sections = [
+["Neurons", "A neuron multiplies its inputs by weights, adds them and applies an activation function. Without activation functions, many layers could do no more than one. Deep learning uses networks with many hidden layers."],
+["Training", "Backpropagation calculates how much each weight added to the error. Gradient descent changes the weights in small steps against the error. A learning rate that is too large jumps over the best values."],
+]
+questions = [
+["mcq", "medium", "Inputs 1 and 2 have the weights 3 and 4. What sum does the neuron get before its activation?", "11", "10 | That adds all numbers", "24 | That multiplies all numbers", "7 | The inputs are missing", "1 times 3 plus 2 times 4.", "1.1"],
+["mcq", "medium", "What does backpropagation calculate?", "How much each weight added to the error", "The number of layers | People choose it", "The training data | It is given", "The best learning rate | It is set apart", "Then the weights can be changed.", "2.1"],
+["mcq", "difficult", "During training the error jumps up and down and never gets small. What should be tried first?", "A smaller learning rate", "A larger learning rate | The jumps would grow", "No activation functions | The network would become weaker", "Less data | It does not stop the jumps", "The steps are too large.", "2.3"],
+["tf", "easy", "Deep learning uses many hidden layers.", "true", "That is what deep means.", "1.3"],
+["tf", "medium", "Gradient descent changes the weights so that the error grows.", "false", "It goes against the error.", "2.2"],
+["blank", "difficult", "Without ____ functions, many layers could do no more than one.", "activation", "logic", "They make the network non-linear.", "1.2"],
+]

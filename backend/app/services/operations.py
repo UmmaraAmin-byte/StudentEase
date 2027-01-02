@@ -11,7 +11,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
-from app.db.models import Payment, PaymentStatus, RefreshToken, User
+from app.db.models import Payment, PaymentStatus, RefreshToken, SampleStudent, User
 from app.platform import counters, llm, mail, storage
 from app.platform.store import get_redis
 
@@ -97,21 +97,25 @@ def watch() -> None:
 
 def overview(db: Session) -> dict[str, object]:
     now = datetime.now(UTC)
+    real = User.id.not_in(select(SampleStudent.student_id))
 
     def count(*conditions: object) -> int:
-        return db.scalar(select(func.count(User.id)).where(*conditions)) or 0  # type: ignore[arg-type]
+        # Invented students are counted apart, or every number here would be wrong.
+        return db.scalar(select(func.count(User.id)).where(real, *conditions)) or 0  # type: ignore[arg-type]
 
     settings = get_settings()
     income = select(func.sum(Payment.amount)).where(
         Payment.status == PaymentStatus.paid, Payment.environment == "production"
     )
     active = select(func.count(func.distinct(RefreshToken.user_id))).where(
-        RefreshToken.created_at > now - timedelta(days=1)
+        RefreshToken.created_at > now - timedelta(days=1),
+        RefreshToken.user_id.not_in(select(SampleStudent.student_id)),
     )
     backup = get_redis().get(BACKUP)
     return {
         "problems": problems(),
         "students": count(),
+        "samples": db.scalar(select(func.count()).select_from(SampleStudent)) or 0,
         "new_this_week": count(User.created_at > now - timedelta(days=7)),
         "active_today": db.scalar(active) or 0,
         "paying": count(User.paid_until > now),
