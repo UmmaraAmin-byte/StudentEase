@@ -2981,6 +2981,940 @@
     }
    }
   },
+  "/api/v1/assignment-templates": {
+   "get": {
+    "tags": [
+     "assignments"
+    ],
+    "summary": "List Templates",
+    "description": "The one that new assignments get comes first.",
+    "operationId": "list_templates_api_v1_assignment_templates_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/TemplateOut"
+         },
+         "type": "array",
+         "title": "Response List Templates Api V1 Assignment Templates Get"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "assignments"
+    ],
+    "summary": "Add Template",
+    "description": "A Word file: an empty template, or an assignment that was handed in before.",
+    "operationId": "add_template_api_v1_assignment_templates_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_add_template_api_v1_assignment_templates_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TemplateDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/assignment-templates/starter": {
+   "post": {
+    "tags": [
+     "assignments"
+    ],
+    "summary": "Add Starter",
+    "operationId": "add_starter_api_v1_assignment_templates_starter_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StarterIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TemplateDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/assignment-templates/{template_id}": {
+   "get": {
+    "tags": [
+     "assignments"
+    ],
+    "summary": "Read Template",
+    "operationId": "read_template_api_v1_assignment_templates__template_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "template_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Template Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TemplateDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "assignments"
+    ],
+    "summary": "Change Template",
+    "operationId": "change_template_api_v1_assignment_templates__template_id__patch",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "template_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Template Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TemplatePatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TemplateDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "assignments"
+    ],
+    "summary": "Delete Template",
+    "description": "Assignments that used it stay, and get the template in use.",
+    "operationId": "delete_template_api_v1_assignment_templates__template_id__delete",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "template_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Template Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/assignment-templates/{template_id}/sample": {
+   "post": {
+    "tags": [
+     "assignments"
+    ],
+    "summary": "Sample File",
+    "operationId": "sample_file_api_v1_assignment_templates__template_id__sample_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "template_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Template Id"
+      }
+     },
+     {
+      "name": "format",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "docx",
+        "pdf"
+       ],
+       "type": "string",
+       "default": "pdf",
+       "title": "Format"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FileOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/me/assignments": {
+   "get": {
+    "tags": [
+     "assignments"
+    ],
+    "summary": "Read Open",
+    "description": "Assignments of every course that are not handed in yet.",
+    "operationId": "read_open_api_v1_me_assignments_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/OpenAssignment"
+         },
+         "type": "array",
+         "title": "Response Read Open Api V1 Me Assignments Get"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/courses/{course_id}/assignments": {
+   "get": {
+    "tags": [
+     "assignments"
+    ],
+    "summary": "List Assignments",
+    "operationId": "list_assignments_api_v1_courses__course_id__assignments_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "course_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Course Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/AssignmentOut"
+         },
+         "title": "Response List Assignments Api V1 Courses  Course Id  Assignments Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "assignments"
+    ],
+    "summary": "Create Assignment",
+    "operationId": "create_assignment_api_v1_courses__course_id__assignments_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "course_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Course Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AssignmentIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AssignmentOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/courses/{course_id}/assignments/next": {
+   "get": {
+    "tags": [
+     "assignments"
+    ],
+    "summary": "Next Assignment",
+    "operationId": "next_assignment_api_v1_courses__course_id__assignments_next_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "course_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Course Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NewAssignmentOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/assignments/{assignment_id}": {
+   "get": {
+    "tags": [
+     "assignments"
+    ],
+    "summary": "Read Assignment",
+    "operationId": "read_assignment_api_v1_assignments__assignment_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "assignment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Assignment Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AssignmentDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "assignments"
+    ],
+    "summary": "Change Assignment",
+    "operationId": "change_assignment_api_v1_assignments__assignment_id__patch",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "assignment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Assignment Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AssignmentPatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AssignmentDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "assignments"
+    ],
+    "summary": "Delete Assignment",
+    "operationId": "delete_assignment_api_v1_assignments__assignment_id__delete",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "assignment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Assignment Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/assignments/{assignment_id}/retry": {
+   "post": {
+    "tags": [
+     "assignments"
+    ],
+    "summary": "Retry Assignment",
+    "operationId": "retry_assignment_api_v1_assignments__assignment_id__retry_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "assignment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Assignment Id"
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AssignmentDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/assignments/{assignment_id}/file": {
+   "post": {
+    "tags": [
+     "assignments"
+    ],
+    "summary": "Assignment File",
+    "description": "The finished assignment in the student's template.",
+    "operationId": "assignment_file_api_v1_assignments__assignment_id__file_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "assignment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Assignment Id"
+      }
+     },
+     {
+      "name": "format",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "docx",
+        "pdf"
+       ],
+       "type": "string",
+       "default": "docx",
+       "title": "Format"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FileOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/assignment-parts/{part_id}": {
+   "patch": {
+    "tags": [
+     "assignments"
+    ],
+    "summary": "Save Part",
+    "operationId": "save_part_api_v1_assignment_parts__part_id__patch",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "part_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Part Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PartPatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AssignmentDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/assignment-parts/{part_id}/again": {
+   "post": {
+    "tags": [
+     "assignments"
+    ],
+    "summary": "Write Part Again",
+    "description": "The AI changes one answer as the student wishes.",
+    "operationId": "write_part_again_api_v1_assignment_parts__part_id__again_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "part_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Part Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AgainIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AssignmentDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/assignment-parts/{part_id}/undo": {
+   "post": {
+    "tags": [
+     "assignments"
+    ],
+    "summary": "Undo Part",
+    "operationId": "undo_part_api_v1_assignment_parts__part_id__undo_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "part_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Part Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AssignmentDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/courses/{course_id}/mastery": {
    "get": {
     "tags": [
@@ -4459,6 +5393,22 @@
     ],
     "title": "Activity"
    },
+   "AgainIn": {
+    "properties": {
+     "wish": {
+      "type": "string",
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Wish"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "wish"
+    ],
+    "title": "AgainIn"
+   },
    "AnswerIn": {
     "properties": {
      "text": {
@@ -4932,6 +5882,355 @@
     ],
     "title": "AssessmentOut"
    },
+   "AssignmentDetail": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "course_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Course Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "number": {
+      "type": "string",
+      "title": "Number"
+     },
+     "due_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due On"
+     },
+     "stage": {
+      "$ref": "#/components/schemas/DraftStage"
+     },
+     "handed_in_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Handed In At"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "teacher": {
+      "type": "string",
+      "title": "Teacher"
+     },
+     "brief": {
+      "type": "string",
+      "title": "Brief"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "template_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Template Id"
+     },
+     "template": {
+      "type": "string",
+      "title": "Template"
+     },
+     "parts": {
+      "items": {
+       "$ref": "#/components/schemas/PartOut"
+      },
+      "type": "array",
+      "title": "Parts"
+     },
+     "sources": {
+      "items": {
+       "$ref": "#/components/schemas/NumberedSource"
+      },
+      "type": "array",
+      "title": "Sources"
+     },
+     "checks": {
+      "items": {
+       "$ref": "#/components/schemas/CheckOut"
+      },
+      "type": "array",
+      "title": "Checks"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "course_id",
+     "title",
+     "number",
+     "due_on",
+     "stage",
+     "handed_in_at",
+     "created_at",
+     "teacher",
+     "brief",
+     "note",
+     "template_id",
+     "template",
+     "parts",
+     "sources",
+     "checks"
+    ],
+    "title": "AssignmentDetail"
+   },
+   "AssignmentIn": {
+    "properties": {
+     "title": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 0,
+      "title": "Title",
+      "default": ""
+     },
+     "number": {
+      "type": "string",
+      "maxLength": 20,
+      "minLength": 0,
+      "title": "Number",
+      "default": ""
+     },
+     "teacher": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 0,
+      "title": "Teacher",
+      "default": ""
+     },
+     "due_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due On"
+     },
+     "brief": {
+      "type": "string",
+      "maxLength": 20000,
+      "minLength": 0,
+      "title": "Brief",
+      "default": ""
+     },
+     "material_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Material Id"
+     },
+     "template_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Template Id"
+     },
+     "wish": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 0,
+      "title": "Wish",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "AssignmentIn",
+    "description": "The questions come as text in `brief`, or from a document of the course."
+   },
+   "AssignmentOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "course_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Course Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "number": {
+      "type": "string",
+      "title": "Number"
+     },
+     "due_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due On"
+     },
+     "stage": {
+      "$ref": "#/components/schemas/DraftStage"
+     },
+     "handed_in_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Handed In At"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "course_id",
+     "title",
+     "number",
+     "due_on",
+     "stage",
+     "handed_in_at",
+     "created_at"
+    ],
+    "title": "AssignmentOut"
+   },
+   "AssignmentPatch": {
+    "properties": {
+     "title": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title"
+     },
+     "number": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 20,
+        "minLength": 0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Number"
+     },
+     "teacher": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 120,
+        "minLength": 0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Teacher"
+     },
+     "due_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due On"
+     },
+     "template_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Template Id"
+     },
+     "handed_in": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Handed In"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "AssignmentPatch"
+   },
    "BatchOut": {
     "properties": {
      "id": {
@@ -4974,6 +6273,21 @@
      "files"
     ],
     "title": "BatchOut"
+   },
+   "Body_add_template_api_v1_assignment_templates_post": {
+    "properties": {
+     "file": {
+      "type": "string",
+      "format": "binary",
+      "contentMediaType": "application/octet-stream",
+      "title": "File"
+     }
+    },
+    "type": "object",
+    "required": [
+     "file"
+    ],
+    "title": "Body_add_template_api_v1_assignment_templates_post"
    },
    "Body_replace_file_api_v1_materials__material_id__file_put": {
     "properties": {
@@ -5342,6 +6656,45 @@
      "other"
     ],
     "title": "Category"
+   },
+   "CheckOut": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "cover",
+       "empty",
+       "add",
+       "unchanged",
+       "no_source",
+       "source_gone"
+      ],
+      "title": "Kind"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "part_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Part Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "kind",
+     "text",
+     "part_id"
+    ],
+    "title": "CheckOut"
    },
    "CheckoutOut": {
     "properties": {
@@ -5855,6 +7208,50 @@
     ],
     "title": "CourseReadiness"
    },
+   "CoverBlock": {
+    "properties": {
+     "index": {
+      "type": "integer",
+      "title": "Index"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     }
+    },
+    "type": "object",
+    "required": [
+     "index",
+     "text"
+    ],
+    "title": "CoverBlock"
+   },
+   "CoverLine": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "slots": {
+      "items": {
+       "$ref": "#/components/schemas/SlotOut"
+      },
+      "type": "array",
+      "title": "Slots"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "text",
+     "slots"
+    ],
+    "title": "CoverLine"
+   },
    "Coverage": {
     "type": "string",
     "enum": [
@@ -5942,6 +7339,15 @@
     ],
     "title": "Depth"
    },
+   "DraftStage": {
+    "type": "string",
+    "enum": [
+     "preparing",
+     "ready",
+     "failed"
+    ],
+    "title": "DraftStage"
+   },
    "EmailIn": {
     "properties": {
      "email": {
@@ -6007,6 +7413,27 @@
      "oral"
     ],
     "title": "ExamFormat"
+   },
+   "FileOut": {
+    "properties": {
+     "url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Url"
+     }
+    },
+    "type": "object",
+    "required": [
+     "url"
+    ],
+    "title": "FileOut",
+    "description": "`url` is empty while the PDF is being made. Ask again after a second."
    },
    "HTTPValidationError": {
     "properties": {
@@ -6701,6 +8128,25 @@
     ],
     "title": "Mode"
    },
+   "NewAssignmentOut": {
+    "properties": {
+     "number": {
+      "type": "string",
+      "title": "Number"
+     },
+     "teacher": {
+      "type": "string",
+      "title": "Teacher"
+     }
+    },
+    "type": "object",
+    "required": [
+     "number",
+     "teacher"
+    ],
+    "title": "NewAssignmentOut",
+    "description": "What the form for a new assignment can fill in by itself."
+   },
    "NextOut": {
     "properties": {
      "question": {
@@ -6779,6 +8225,116 @@
      "tasks_today"
     ],
     "title": "NoticeType"
+   },
+   "NumberedSource": {
+    "properties": {
+     "material_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Material Id"
+     },
+     "material_name": {
+      "type": "string",
+      "title": "Material Name"
+     },
+     "page_no": {
+      "type": "integer",
+      "title": "Page No"
+     },
+     "page_label": {
+      "type": "string",
+      "title": "Page Label"
+     },
+     "quote": {
+      "type": "string",
+      "title": "Quote"
+     },
+     "number": {
+      "type": "integer",
+      "title": "Number"
+     }
+    },
+    "type": "object",
+    "required": [
+     "material_id",
+     "material_name",
+     "page_no",
+     "page_label",
+     "quote",
+     "number"
+    ],
+    "title": "NumberedSource"
+   },
+   "OpenAssignment": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "course_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Course Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "number": {
+      "type": "string",
+      "title": "Number"
+     },
+     "due_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due On"
+     },
+     "stage": {
+      "$ref": "#/components/schemas/DraftStage"
+     },
+     "handed_in_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Handed In At"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "course": {
+      "type": "string",
+      "title": "Course"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "course_id",
+     "title",
+     "number",
+     "due_on",
+     "stage",
+     "handed_in_at",
+     "created_at",
+     "course"
+    ],
+    "title": "OpenAssignment"
    },
    "OutcomeLine": {
     "properties": {
@@ -7039,6 +8595,80 @@
      "sources"
     ],
     "title": "ParagraphOut"
+   },
+   "PartOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "heading": {
+      "type": "string",
+      "title": "Heading"
+     },
+     "question": {
+      "type": "string",
+      "title": "Question"
+     },
+     "marks": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Marks"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "drafted": {
+      "type": "boolean",
+      "title": "Drafted"
+     },
+     "can_undo": {
+      "type": "boolean",
+      "title": "Can Undo"
+     },
+     "viva": {
+      "items": {
+       "$ref": "#/components/schemas/VivaOut"
+      },
+      "type": "array",
+      "title": "Viva"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "heading",
+     "question",
+     "marks",
+     "text",
+     "drafted",
+     "can_undo",
+     "viva"
+    ],
+    "title": "PartOut"
+   },
+   "PartPatch": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "maxLength": 60000,
+      "title": "Text"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "title": "PartPatch"
    },
    "PassageRef": {
     "properties": {
@@ -8172,6 +9802,24 @@
     "title": "SiteOut",
     "description": "What a visitor may know about this server."
    },
+   "SlotOut": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "title": "Key"
+     },
+     "value": {
+      "type": "string",
+      "title": "Value"
+     }
+    },
+    "type": "object",
+    "required": [
+     "key",
+     "value"
+    ],
+    "title": "SlotOut"
+   },
    "SourceOut": {
     "properties": {
      "material_id": {
@@ -8230,6 +9878,24 @@
      "failed"
     ],
     "title": "Stage"
+   },
+   "StarterIn": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "assignment",
+       "lab_report"
+      ],
+      "title": "Kind"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "kind"
+    ],
+    "title": "StarterIn"
    },
    "Status": {
     "type": "string",
@@ -8487,6 +10153,249 @@
      "skipped"
     ],
     "title": "TaskStatus"
+   },
+   "TemplateDetail": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "in_use": {
+      "type": "boolean",
+      "title": "In Use"
+     },
+     "details": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Details"
+     },
+     "sections": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Sections"
+     },
+     "with_questions": {
+      "type": "boolean",
+      "title": "With Questions"
+     },
+     "with_references": {
+      "type": "boolean",
+      "title": "With References"
+     },
+     "lines": {
+      "items": {
+       "$ref": "#/components/schemas/CoverLine"
+      },
+      "type": "array",
+      "title": "Lines"
+     },
+     "choices": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Choices"
+     },
+     "start": {
+      "type": "integer",
+      "title": "Start"
+     },
+     "blocks": {
+      "items": {
+       "$ref": "#/components/schemas/CoverBlock"
+      },
+      "type": "array",
+      "title": "Blocks"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "in_use",
+     "details",
+     "sections",
+     "with_questions",
+     "with_references",
+     "lines",
+     "choices",
+     "start",
+     "blocks"
+    ],
+    "title": "TemplateDetail",
+    "description": "`lines` are the words on the cover, with the facts that were found in them."
+   },
+   "TemplateOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "in_use": {
+      "type": "boolean",
+      "title": "In Use"
+     },
+     "details": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Details"
+     },
+     "sections": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Sections"
+     },
+     "with_questions": {
+      "type": "boolean",
+      "title": "With Questions"
+     },
+     "with_references": {
+      "type": "boolean",
+      "title": "With References"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "in_use",
+     "details",
+     "sections",
+     "with_questions",
+     "with_references"
+    ],
+    "title": "TemplateOut"
+   },
+   "TemplatePatch": {
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 120,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "details": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string",
+         "maxLength": 200,
+         "minLength": 0
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Details"
+     },
+     "choices": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Choices"
+     },
+     "start": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 10000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Start"
+     },
+     "sections": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string",
+         "maxLength": 80,
+         "minLength": 1
+        },
+        "type": "array",
+        "maxItems": 12
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sections"
+     },
+     "with_questions": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "With Questions"
+     },
+     "with_references": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "With References"
+     },
+     "use": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Use"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "TemplatePatch"
    },
    "TermsIn": {
     "properties": {
@@ -9097,6 +11006,24 @@
      "type"
     ],
     "title": "ValidationError"
+   },
+   "VivaOut": {
+    "properties": {
+     "question": {
+      "type": "string",
+      "title": "Question"
+     },
+     "answer": {
+      "type": "string",
+      "title": "Answer"
+     }
+    },
+    "type": "object",
+    "required": [
+     "question",
+     "answer"
+    ],
+    "title": "VivaOut"
    }
   },
   "securitySchemes": {

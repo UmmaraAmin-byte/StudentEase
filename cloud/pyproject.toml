@@ -30,6 +30,7 @@ dependencies = [
   "pypdfium2",
   "pdfplumber",
   "python-pptx",
+  "python-docx",
   "openpyxl",
   "pillow",
   "fpdf2",

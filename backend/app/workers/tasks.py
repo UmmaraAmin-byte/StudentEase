@@ -25,7 +25,9 @@ from sqlalchemy.orm import Session
 from app.agents import runs
 from app.config import get_settings
 from app.db.models import (
+    Assignment,
     Category,
+    DraftStage,
     LinkPurpose,
     Material,
     Page,
@@ -47,6 +49,7 @@ from app.platform import counters, llm, storage
 from app.platform.store import get_redis
 from app.services import (
     assessments,
+    assignments,
     consents,
     documents,
     email_links,
@@ -478,6 +481,71 @@ def prepare_assessment(self, user_id: str, assessment_id: str) -> None:  # type:
 @celery_app.task(bind=True, max_retries=2)
 def mark_assessment(self, user_id: str, assessment_id: str) -> None:  # type: ignore[no-untyped-def]
     _run_test_job(self, user_id, assessment_id, assessments.mark_rest, None)
+
+
+@celery_app.task(bind=True, max_retries=2)
+def draft_assignment(self, user_id: str, assignment_id: str) -> None:  # type: ignore[no-untyped-def]
+    owner, assignment = uuid.UUID(user_id), uuid.UUID(assignment_id)
+    try:
+        with _own_session(user_id) as db:
+            assignments.prepare(db, owner, assignment)
+            db.commit()
+        return
+    except AppError as problem:
+        note = problem.message
+    except llm.DailyLimitReached:
+        note = "Today's AI limit is used up. Try again tomorrow."
+    except llm.LlmUnavailable as error:
+        log.warning("The AI service did not answer, assignment=%s: %s", assignment_id, error)
+        note = "The AI service is busy or its free limit is used up. Try again later."
+    except TEMPORARY as error:
+        if self.request.retries < self.max_retries:
+            raise self.retry(exc=error, countdown=30) from error
+        note = "Something went wrong on our side. Try again."
+    except Exception:
+        counters.add("jobs_failed")
+        log.exception("An assignment was not drafted, assignment=%s", assignment_id)
+        note = "Something went wrong on our side. Try again."
+    with _own_session(user_id) as db:
+        row = db.get(Assignment, assignment, with_for_update=True)
+        if row:
+            assignments.set_stage(row, DraftStage.failed, note)
+        db.commit()
+
+
+@celery_app.task
+def make_pdf(key: str, pdf: str, state: str) -> None:
+    """Turn a Word file into a PDF, in a process that has no passwords or keys."""
+    try:
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            storage.download(key, str(folder / "source.docx"))
+            env = {"PATH": os.environ["PATH"], "HOME": name, "LANG": "C.UTF-8"}
+            memory = get_settings().extract_memory_mb * 1024**2
+            command = [sys.executable, "-m", "app.ingestion.to_pdf", name, str(memory)]
+            process = subprocess.Popen(  # noqa: S603
+                command,
+                env=env,
+                cwd=Path(__file__).parents[2],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                start_new_session=True,
+            )
+            try:
+                process.wait(150)
+            finally:
+                # Also ends LibreOffice, which is a child of this process.
+                try:
+                    os.killpg(process.pid, 9)
+                except ProcessLookupError:
+                    pass
+                process.wait()
+            storage.put(pdf, (folder / "source.pdf").read_bytes(), "application/pdf")
+        get_redis().delete(state)
+    except Exception:
+        counters.add("jobs_failed")
+        log.exception("A PDF was not made")
+        get_redis().set(state, "failed", ex=60)
 
 
 @celery_app.task(bind=True, max_retries=5)

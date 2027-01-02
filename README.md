@@ -188,6 +188,17 @@ A new plan needs the student's approval if it is the first one, or if it changes
 
 Cards are wrong answers, and the sentences that the topic map took from the student's notes. They need no AI requests. After each right answer a card stays away longer: 1, 3, 7, 14 and 30 days, and every card comes back before the exam. A wrong answer starts again at one day, and only the first try of a day counts. At most 10 new sentences start each day. Reviews do not change the estimates, because a question that was seen before shows memory of the question. The code is in `services/cards.py`. The revision sheet puts the same content on a few pages to print.
 
+## How assignments are written
+
+A template is any Word file: a blank one or an old assignment. `services/assignment_file.py` keeps its cover, header, logo and fonts, finds the lines that hold facts such as the name or the teacher, and puts the new body in the look of the old one. The student checks this once, and the template is used for every later assignment. Two ready-made templates are there from the start.
+
+1. The AI splits the assignment sheet into questions. A question is kept only if its words are on the sheet.
+2. It drafts the answers in batches from the passages of the course. A paragraph gets a source number only if its quote is really in the passage. Other paragraphs are marked as not from the documents.
+3. Results, screenshots and opinions are never invented. The draft says `[Add: ...]` where only the student can know.
+4. A list shows what is left: the AI's unchanged words, paragraphs without a source, open places. It informs the student and does not stop the download.
+
+The name and registration number go on the cover and are never sent to the AI. The code is in `services/drafts.py` and `services/assignments.py`.
+
 ## How the agents work
 
 An orchestrator reads the goal and the log and picks one of six specialists. The specialist asks for tools. Both are answers of Gemini, and both are only proposals. `agents/graph.py` decides:

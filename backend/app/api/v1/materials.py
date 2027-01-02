@@ -202,7 +202,7 @@ def read_page(material_id: uuid.UUID, number: int, user: CurrentUser, db: Db) ->
     material = materials.get(db, user.id, material_id)
     page = PageOut.model_validate(documents.get_page(db, material, number))
     if page.has_image:
-        page.image_url = _link(material.prefix + f"page-{number}.jpg", "image/jpeg", None)
+        page.image_url = file_link(material.prefix + f"page-{number}.jpg", "image/jpeg", None)
     return page
 
 
@@ -223,10 +223,10 @@ def link_to_file(material_id: uuid.UUID, user: CurrentUser, db: Db) -> LinkOut:
     if material.kind is None or material.status in (Status.duplicate, Status.rejected):
         raise NotFound("File")
     content_type = CONTENT_TYPES.get(material.kind, "application/octet-stream")
-    return LinkOut(url=_link(material.prefix + "original", content_type, material.name))
+    return LinkOut(url=file_link(material.prefix + "original", content_type, material.name))
 
 
-def _link(key: str, content_type: str, name: str | None) -> str:
+def file_link(key: str, content_type: str, name: str | None) -> str:
     settings = get_settings()
     claims = {
         "aud": "file",

@@ -16,6 +16,7 @@ from app.agents.minds import Decision, Requests
 from app.demo.course import Course, Question, Section
 from app.platform import llm
 from app.services.assistant import ChatAnswer
+from app.services.drafts import BriefFound, DraftWritten
 from app.services.marking import MarkList
 from app.services.passages import key, plain
 from app.services.questions import QuestionList
@@ -56,6 +57,8 @@ class Script:
             QuestionList: self._questions,
             MarkList: self._marks,
             ChatAnswer: self._chat,
+            BriefFound: self._split,
+            DraftWritten: self._draft,
             Decision: self._decide,
             Requests: self._choose,
         }
@@ -223,6 +226,51 @@ class Script:
             ],
             "general": turn.general,
         }
+
+    # --- Assignments -------------------------------------------------------------------
+
+    def _split(self, _: str, material: str) -> dict[str, Any]:
+        sheet = next(a for a in self.course.assignments if plain(a.parts[1].question) in material)
+        return {
+            "title": sheet.title,
+            "parts": [
+                {"label": p.heading, "question": p.question, "marks": p.marks}
+                for p in sheet.parts
+                if p.question
+            ],
+        }
+
+    def _draft(self, _: str, material: str) -> dict[str, Any]:
+        found = re.findall(
+            r'<part id="(\d+)"(?: section="(.*?)")?[^>]*>\n?(.*?)\n?</part>', material, re.S
+        )
+        written = []
+        for number, section, question in found:
+            part = next(
+                p
+                for a in self.course.assignments
+                for p in a.parts
+                if (plain(p.question) == question if question else p.heading == section)
+            )
+            written.append(
+                {
+                    "part": int(number),
+                    "pieces": [
+                        {
+                            "text": text,
+                            "citations": [
+                                {"passage": self._holding(material, quote) or 0, "quote": quote}
+                            ]
+                            if quote
+                            else [],
+                        }
+                        for text, quote in part.pieces
+                    ],
+                    "add_yourself": part.add,
+                    "viva": [{"question": q, "answer": a} for q, a in part.viva],
+                }
+            )
+        return {"parts": written}
 
     # --- The agents --------------------------------------------------------------------
 

@@ -56,6 +56,8 @@ from app.services import (
     access,
     account,
     assessments,
+    assignment_templates,
+    assignments,
     assistant,
     cards,
     consents,
@@ -341,6 +343,34 @@ class Student:
             with self.session() as db:
                 assistant.ask(db, assistant.get(db, self.id, row.id), turn.ask)
 
+    def assign(self, c: Course) -> None:
+        """A drafted assignment. One answer is already changed by the student."""
+        with self.session() as db:
+            user = db.get_one(User, self.id)
+            template = assignment_templates.add_starter(db, user, "assignment")
+            details = {"reg_no": "SP24-BSE-000", "semester": "7", "section": "A"}
+            assignment_templates.change(db, template, {"details": {**template.details, **details}})
+        for sheet in c.assignments:
+            with self.session() as db:
+                user = db.get_one(User, self.id)
+                course = academics.get_course(db, self.id, self.courses[c.code])
+                values = {
+                    "title": sheet.title,
+                    "number": sheet.number,
+                    "teacher": sheet.teacher,
+                    "due_on": self.clock.today + timedelta(days=sheet.due_in),
+                    "brief": sheet.sheet.strip(),
+                }
+                made = assignments.create(db, user, course, values).id
+            with self.session() as db:
+                row = assignments.get(db, self.id, made)
+                written = {p.heading: p for p in assignments.parts(db, row)}
+                if row.stage != "ready" or row.note:
+                    raise SystemExit(f"The assignment was not drafted: {row.note}")
+                for part in sheet.parts:
+                    if part.edited:
+                        written[part.heading].text = part.edited.strip()
+
     # --- The end -----------------------------------------------------------------------------
 
     def tidy(self) -> None:
@@ -414,6 +444,8 @@ def play(student: Student, say: bool = True) -> None:
             script.reserved = True
             student.prepare(c, Mode.mock, minutes=c.ready_mock)
             script.reserved = False
+        if c.assignments:
+            student.assign(c)
         if say:
             print(f"{c.title}: a month of work added")
     student.tidy()

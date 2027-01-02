@@ -43,6 +43,24 @@ function answer(rule, text) {
       general: 'For example, testing one function of a calculator.',
     }
   }
+  if (rule.startsWith('Split a teacher')) {
+    const asked = [...text.matchAll(/^(Question \d+)[.:] (.*?) \((\d+) marks\)$/gm)]
+    return { title: 'Kinds of tests', parts: asked.map(([, label, question, marks]) => ({ label, question, marks: +marks })) }
+  }
+  if (rule.startsWith('Write a first draft') || rule.startsWith("Write a student's answer")) {
+    const again = rule.startsWith("Write a student's answer")
+    const known = passages.find(([, , p]) => p.includes(`${names[0]} checks`))
+    const answer = {
+      pieces: [
+        { text: again ? 'A shorter answer.' : 'A unit test looks at one part only.', citations: known ? [{ passage: +known[1], quote: 'Unit testing checks one part alone.' }] : [] },
+        ...(again ? [] : [{ text: 'A calculator is a good example.', citations: [] }, { text: '```\nassert add(1, 2) == 3\n```', citations: [] }]),
+      ],
+      add_yourself: again ? [] : ['a screenshot of your test run'],
+    }
+    if (again) return answer
+    const viva = [{ question: 'Why one part alone?', answer: 'Then a failure shows where the fault is.' }]
+    return { parts: [...text.matchAll(/<part id="(\d+)"/g)].map(([, id]) => ({ part: +id, ...answer, viva })) }
+  }
   if (rule.startsWith('Write exam questions')) {
     const orders = [...text.matchAll(/<order id="(\d+)" type="(\w+)" level="(\w+)">(.*?)<\/order>/g)]
     return {

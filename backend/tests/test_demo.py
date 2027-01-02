@@ -53,6 +53,12 @@ def test_the_sample_data(student: Student, monkeypatch: pytest.MonkeyPatch, caps
     assert {"quiz", "mock", "diagnostic"} == {t["mode"] for t in tests}
     assert shown.get("me/today").status_code == 200
 
+    (sheet,) = shown.get(f"courses/{courses['CS-314']}/assignments").json()
+    sheet = shown.get(f"assignments/{sheet['id']}").json()
+    assert sheet["stage"] == "ready" and all(p["text"] for p in sheet["parts"])
+    assert len(sheet["sources"]) == 7  # every prepared quote was found in the lectures
+    assert "source_gone" not in {c["kind"] for c in sheet["checks"]}
+
     # Nothing lies in the future, and the history covers a month.
     with Session(get_engine()) as db:
         user = db.scalars(select(User).where(User.email == demo.EMAIL)).one()
