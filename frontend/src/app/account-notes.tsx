@@ -58,6 +58,15 @@ export function AccountNotes({ me }: { me: User }) {
       See the pass
     </Link>
   )
+  if (me.sample)
+    return (
+      <Note>
+        <p>You are looking at an invented student. Names, marks and answers are made up.</p>
+        <Link to="/samples" className="py-2 font-semibold underline underline-offset-2">
+          All sample students
+        </Link>
+      </Note>
+    )
   if (me.must_confirm_email)
     return (
       <Note>

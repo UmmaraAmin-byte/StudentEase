@@ -59,7 +59,11 @@ export function StudentLayout() {
   const location = useLocation()
   const me = useMe()
   const mustAccept = me.data && !me.data.terms_accepted && location.pathname !== '/profile'
-  const shown = me.data?.role === 'admin' ? [...links, ['/admin', 'Admin'] as const] : links
+  const shown = [
+    ...links,
+    ...(me.data?.sees_samples ? [['/samples', 'Students'] as const] : []),
+    ...(me.data?.role === 'admin' ? [['/admin', 'Admin'] as const] : []),
+  ]
   const leave = useMutation({ mutationFn: signOut })
   if (status !== 'signed-in')
     return <Navigate to="/login" replace state={{ from: location.pathname }} />

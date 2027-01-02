@@ -5461,6 +5461,172 @@
     }
    }
   },
+  "/api/v1/samples": {
+   "get": {
+    "tags": [
+     "samples"
+    ],
+    "summary": "Read Samples",
+    "operationId": "read_samples_api_v1_samples_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 100,
+       "default": "",
+       "title": "Q"
+      }
+     },
+     {
+      "name": "semester",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer",
+         "maximum": 8,
+         "minimum": 1
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Semester"
+      }
+     },
+     {
+      "name": "programme",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 160
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Programme"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "$ref": "#/components/schemas/Sort",
+       "default": "number"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100,
+       "minimum": 1,
+       "default": 20,
+       "title": "Limit"
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 1000000,
+       "minimum": 0,
+       "default": 0,
+       "title": "Offset"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SamplesOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/samples/{student_id}/open": {
+   "post": {
+    "tags": [
+     "samples"
+    ],
+    "summary": "Open Sample",
+    "description": "Log in as an invented student. It never works for a real one.",
+    "operationId": "open_sample_api_v1_samples__student_id__open_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Student Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TokenOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/admin/overview": {
    "get": {
     "tags": [
@@ -5705,6 +5871,10 @@
      },
      "role": {
       "$ref": "#/components/schemas/Role"
+     },
+     "sample": {
+      "type": "boolean",
+      "title": "Sample"
      }
     },
     "type": "object",
@@ -5716,7 +5886,8 @@
      "email_confirmed_at",
      "access_until",
      "closed_at",
-     "role"
+     "role",
+     "sample"
     ],
     "title": "AccountOut"
    },
@@ -8402,6 +8573,25 @@
     ],
     "title": "LoginIn"
    },
+   "MainAccount": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "full_name": {
+      "type": "string",
+      "title": "Full Name"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "full_name"
+    ],
+    "title": "MainAccount"
+   },
    "MapOut": {
     "properties": {
      "status": {
@@ -9380,6 +9570,10 @@
       "type": "integer",
       "title": "Students"
      },
+     "samples": {
+      "type": "integer",
+      "title": "Samples"
+     },
      "new_this_week": {
       "type": "integer",
       "title": "New This Week"
@@ -9443,6 +9637,7 @@
     "required": [
      "problems",
      "students",
+     "samples",
      "new_this_week",
      "active_today",
      "paying",
@@ -10691,6 +10886,179 @@
     ],
     "title": "RunStatus"
    },
+   "SampleOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "full_name": {
+      "type": "string",
+      "title": "Full Name"
+     },
+     "email": {
+      "type": "string",
+      "title": "Email"
+     },
+     "registration": {
+      "type": "string",
+      "title": "Registration"
+     },
+     "programme": {
+      "type": "string",
+      "title": "Programme"
+     },
+     "semester": {
+      "type": "integer",
+      "title": "Semester"
+     },
+     "courses": {
+      "type": "integer",
+      "title": "Courses"
+     },
+     "answers": {
+      "type": "integer",
+      "title": "Answers"
+     },
+     "cgpa": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cgpa"
+     },
+     "readiness": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Readiness"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "full_name",
+     "email",
+     "registration",
+     "programme",
+     "semester",
+     "courses",
+     "answers",
+     "cgpa",
+     "readiness"
+    ],
+    "title": "SampleOut"
+   },
+   "SampleSummary": {
+    "properties": {
+     "students": {
+      "type": "integer",
+      "title": "Students"
+     },
+     "courses": {
+      "type": "integer",
+      "title": "Courses"
+     },
+     "answers": {
+      "type": "integer",
+      "title": "Answers"
+     },
+     "cgpa": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cgpa"
+     },
+     "readiness": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Readiness"
+     },
+     "semesters": {
+      "items": {
+       "$ref": "#/components/schemas/SemesterSize"
+      },
+      "type": "array",
+      "title": "Semesters"
+     },
+     "programmes": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Programmes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "students",
+     "courses",
+     "answers",
+     "cgpa",
+     "readiness",
+     "semesters",
+     "programmes"
+    ],
+    "title": "SampleSummary"
+   },
+   "SamplesOut": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/SampleOut"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "summary": {
+      "$ref": "#/components/schemas/SampleSummary"
+     },
+     "main": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/MainAccount"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The demo student, to go back to"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total",
+     "summary",
+     "main"
+    ],
+    "title": "SamplesOut"
+   },
    "SavedOut": {
     "properties": {
      "marked": {
@@ -10912,6 +11280,24 @@
     "type": "object",
     "title": "SemesterPatch"
    },
+   "SemesterSize": {
+    "properties": {
+     "semester": {
+      "type": "integer",
+      "title": "Semester"
+     },
+     "students": {
+      "type": "integer",
+      "title": "Students"
+     }
+    },
+    "type": "object",
+    "required": [
+     "semester",
+     "students"
+    ],
+    "title": "SemesterSize"
+   },
    "SiteOut": {
     "properties": {
      "operator_name": {
@@ -10988,6 +11374,15 @@
      "value"
     ],
     "title": "SlotOut"
+   },
+   "Sort": {
+    "type": "string",
+    "enum": [
+     "number",
+     "best_cgpa",
+     "least_ready"
+    ],
+    "title": "Sort"
    },
    "SourceOut": {
     "properties": {
@@ -12216,6 +12611,16 @@
        }
       ],
       "title": "Access Until"
+     },
+     "sample": {
+      "type": "boolean",
+      "title": "Sample",
+      "description": "An invented student"
+     },
+     "sees_samples": {
+      "type": "boolean",
+      "title": "Sees Samples",
+      "description": "May open the list of invented students"
      }
     },
     "type": "object",
@@ -12231,7 +12636,9 @@
      "email_confirmed",
      "must_confirm_email",
      "terms_accepted",
-     "access_until"
+     "access_until",
+     "sample",
+     "sees_samples"
     ],
     "title": "UserOut"
    },

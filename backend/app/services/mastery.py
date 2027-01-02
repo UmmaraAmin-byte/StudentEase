@@ -29,6 +29,7 @@ from app.db.models import (
     ModelVersion,
     Purpose,
     Question,
+    SampleStudent,
     Stage,
     Topic,
     TrainingInteraction,
@@ -150,7 +151,10 @@ def _with(base: _Model, run: TrainingRun) -> _Model:
 
 
 def predict(
-    db: Session, found: Sequence[Result], topics: Sequence[uuid.UUID]
+    db: Session,
+    found: Sequence[Result],
+    topics: Sequence[uuid.UUID],
+    at: datetime | None = None,
 ) -> tuple[_Model, list[_Topic]]:
     model = base_model()
     run = learned(db, model)
@@ -167,6 +171,7 @@ def predict(
             for r in found
         ],
         "topics": [str(t) for t in topics],
+        "at": at.timestamp() if at else None,
     }
     try:
         reply = _Reply.model_validate(call("POST", "/predict/mastery", body))
@@ -298,8 +303,11 @@ def model_name(db: Session, views: Sequence[View]) -> str | None:
 def share_for_training(db: Session, user_id: uuid.UUID) -> int:
     """Copy the answers of a student who allowed it. Without permission nothing is copied.
 
-    Only answers that have a key are used, because an estimated mark is not a fact.
+    Only answers that have a key are used, because an estimated mark is not a fact. Invented
+    students teach nothing, whatever anyone ticks in their accounts.
     """
+    if db.get(SampleStudent, user_id):
+        return 0
     key = db.scalar(
         select(Consent.id)
         .where(

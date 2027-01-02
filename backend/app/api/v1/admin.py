@@ -6,15 +6,15 @@ from sqlalchemy import func, or_, select
 
 from app.api.deps import Admin, Db, Limit, Offset
 from app.api.v1.schemas import AccountOut, AccountPatch, AccountsOut, OverviewOut
-from app.db.models import Role, User
+from app.db.models import Role, SampleStudent, User
 from app.errors import AppError, NotFound
-from app.services import access, auth, operations
+from app.services import access, auth, operations, samples
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 log = logging.getLogger("examready")
 
 
-def _out(user: User) -> AccountOut:
+def _out(user: User, sample: bool) -> AccountOut:
     return AccountOut(
         id=user.id,
         email=user.email,
@@ -24,6 +24,7 @@ def _out(user: User) -> AccountOut:
         access_until=access.until(user),
         closed_at=user.closed_at,
         role=user.role,
+        sample=sample,
     )
 
 
@@ -47,8 +48,17 @@ def read_accounts(
             )
         )
     total = db.scalar(select(func.count()).select_from(found.subquery())) or 0
-    rows = db.scalars(found.order_by(User.created_at.desc(), User.id).limit(limit).offset(offset))
-    return AccountsOut(items=[_out(u) for u in rows], total=total)
+    rows = db.scalars(
+        found.order_by(User.created_at.desc(), User.id).limit(limit).offset(offset)
+    ).all()
+    invented = set(
+        db.scalars(
+            select(SampleStudent.student_id).where(
+                SampleStudent.student_id.in_([u.id for u in rows])
+            )
+        )
+    )
+    return AccountsOut(items=[_out(u, u.id in invented) for u in rows], total=total)
 
 
 @router.patch("/accounts/{account_id}")
@@ -69,4 +79,4 @@ def change_account(account_id: uuid.UUID, body: AccountPatch, admin: Admin, db: 
     db.refresh(user)
     changed = body.model_dump(exclude_unset=True)
     log.warning("Admin %s changed account %s: %s", admin.id, user.id, changed)
-    return _out(user)
+    return _out(user, samples.is_sample(db, user.id))
