@@ -10,8 +10,11 @@ import { useSite } from '../../lib/site'
 
 const card = 'max-w-xl rounded-2xl border border-line bg-surface p-6'
 
-/** After Safepay sends the student back. It can take a moment until the payment is confirmed. */
-function Returned({ tracker }: { tracker: string }) {
+// Streamlit shows the website in a frame that may not leave for another site, so Safepay gets a tab.
+const inFrame = window.parent !== window
+
+/** Asks until Safepay confirms the payment. `url` is its page, if the student is still to pay there. */
+function Confirming({ tracker, url }: { tracker: string; url?: string }) {
   const queries = useQueryClient()
   const check = useQuery({
     queryKey: ['payment', tracker],
@@ -20,13 +23,25 @@ function Returned({ tracker }: { tracker: string }) {
       if (paid) await queries.invalidateQueries({ queryKey: ['me'] })
       return paid
     },
-    refetchInterval: ({ state }) => (state.data || state.dataUpdateCount > 20 ? false : 3000),
+    // Paying takes minutes, and coming back to this tab asks at once.
+    refetchInterval: ({ state }) =>
+      state.data || state.dataUpdateCount > (url ? 40 : 20) ? false : url ? 15_000 : 3000,
     staleTime: 0,
   })
   if (check.error)
     return (
       <div className="mb-6 max-w-xl">
         <LoadError error={check.error} onRetry={() => check.refetch()} />
+      </div>
+    )
+  if (url && !check.data)
+    return (
+      <div role="status" className={`${card} mb-6`}>
+        <p className="font-semibold">Pay on Safepay's page, then come back here.</p>
+        <p className="mt-2">This page shows when your payment arrives.</p>
+        <a href={url} target="_blank" rel="noopener noreferrer" className={buttonClass('quiet', 'mt-3 underline')}>
+          Open Safepay's page again
+        </a>
       </div>
     )
   return (
@@ -44,8 +59,21 @@ export function PassPage() {
   const [query] = useSearchParams()
   const tracker = query.get('tracker')
   const buy = useMutation({
-    mutationFn: () => call(api.POST('/api/v1/me/pass')),
-    onSuccess: ({ url }) => window.location.assign(url),
+    mutationFn: async () => {
+      // Browsers open a tab only during the click, so it opens before the address is known.
+      const tab = inFrame ? window.open('about:blank', '_blank') : null
+      try {
+        const payment = await call(api.POST('/api/v1/me/pass'))
+        if (tab) {
+          tab.opener = null
+          tab.location.replace(payment.url)
+        } else if (!inFrame) window.location.assign(payment.url)
+        return payment
+      } catch (problem) {
+        tab?.close()
+        throw problem
+      }
+    },
   })
   const error = site.error ?? me.error
   if (error) return <LoadError error={error} onRetry={() => void Promise.all([site.refetch(), me.refetch()])} />
@@ -56,8 +84,12 @@ export function PassPage() {
   return (
     <>
       <h1 className="mb-8 text-4xl font-extrabold tracking-tight">Your pass</h1>
-      {tracker && <Returned tracker={tracker} />}
-      {query.has('cancelled') && (
+      {buy.data ? (
+        <Confirming key={buy.data.tracker} {...buy.data} />
+      ) : (
+        tracker && !query.has('cancelled') && <Confirming tracker={tracker} />
+      )}
+      {query.has('cancelled') && !buy.data && (
         <p role="status" className={`${card} mb-6`}>
           The payment was cancelled. Nothing was charged.
         </p>
@@ -85,10 +117,15 @@ export function PassPage() {
           {pays_online ? (
             <>
               {test_payments && (
-                <p className="mb-4 font-medium">Payments are in test mode. No real money is taken.</p>
+                <div className="mb-5 rounded-xl bg-mark/25 p-4">
+                  <p className="font-semibold">Test mode: no real money is taken.</p>
+                  <p className="mt-1">
+                    Do not enter your own card. Use Safepay's test card 5200 0000 0000 1005, expiry 03/28, CVC 111.
+                  </p>
+                </div>
               )}
-              <Button busy={buy.isPending || buy.isSuccess} onClick={() => buy.mutate()}>
-                Pay with Safepay
+              <Button busy={buy.isPending} onClick={() => buy.mutate()}>
+                {test_payments ? 'Try a test payment' : 'Pay with Safepay'}
               </Button>
             </>
           ) : (

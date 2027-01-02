@@ -31,13 +31,14 @@ def read_site() -> SiteOut:
 def buy_pass(user: CurrentUser, db: Db) -> CheckoutOut:
     """Start a payment. The student pays on Safepay's own page."""
     limit("pay", str(user.id), 10)
-    return CheckoutOut(url=payments.begin(db, user))
+    url, tracker = payments.begin(db, user)
+    return CheckoutOut(url=url, tracker=tracker)
 
 
 @router.post("/me/pass/check")
 def check_pass(body: PaidIn, user: CurrentUser, db: Db) -> PaidOut:
-    """Called when the student comes back from Safepay."""
-    limit("pay-check", str(user.id), 60)
+    """Called while the student pays, and when they come back from Safepay."""
+    limit("pay-check", str(user.id), 120)
     return PaidOut(paid=payments.check(db, user.id, body.tracker))
 
 

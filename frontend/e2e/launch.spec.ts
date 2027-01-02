@@ -58,13 +58,52 @@ test('a forgotten password is replaced with a link that works once', async ({ pa
   await expect(page.getByText('This link is no longer valid')).toBeVisible()
 })
 
+/** Safepay's own page cannot be used here, so a stand-in with the same addresses takes the payment. */
+test('a student cancels, then pays and has 30 days more', async ({ page }) => {
+  await register(page)
+  await page.getByRole('link', { name: 'See the pass' }).click()
+  const until = page.getByRole('heading', { name: /^Open until/ })
+  const before = await until.textContent()
+  await page.getByRole('button', { name: 'Try a test payment' }).click()
+  await expect(page.getByText('PKR 500.00')).toBeVisible()
+  await page.getByRole('link', { name: 'Cancel' }).click()
+  await expect(page.getByText('Nothing was charged.')).toBeVisible()
+  await expect(until).toHaveText(before!)
+  await pageIsSound(page)
+
+  await page.getByRole('button', { name: 'Try a test payment' }).click()
+  await page.getByRole('button', { name: 'Pay' }).click()
+  await expect(page.getByText('Your payment arrived and your pass is active.')).toBeVisible()
+  await expect(until).not.toHaveText(before!)
+  await expect(page.getByText('days of access left')).toBeHidden()
+  await pageIsSound(page)
+})
+
+test('inside the frame of Streamlit, a payment opens in a new tab', async ({ page, context }) => {
+  await register(page)
+  // The rules of Streamlit's own frame. They do not let the website leave for another site.
+  const rules = 'allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts allow-downloads'
+  const html = `<!doctype html><iframe title="ExamReady" src="/pass" sandbox="${rules}" style="position:fixed;inset:0;width:100%;height:100%;border:0"></iframe>`
+  await page.route('**/streamlit', (route) => route.fulfill({ contentType: 'text/html', body: html }))
+  await page.goto('/streamlit')
+  const site = page.frameLocator('iframe')
+  const opened = context.waitForEvent('page')
+  await site.getByRole('button', { name: 'Try a test payment' }).click()
+  const safepay = await opened
+  await expect(site.getByText("Pay on Safepay's page, then come back here.")).toBeVisible()
+  await safepay.getByRole('button', { name: 'Pay' }).click()
+  await expect(safepay.getByText('Your payment arrived and your pass is active.')).toBeVisible()
+  await page.bringToFront()
+  await expect(site.getByText('Your payment arrived and your pass is active.')).toBeVisible({ timeout: 20_000 })
+})
+
 test('the operator adds paid days and closes an account', async ({ page, browser }) => {
   const second = await browser.newContext()
   const other = await second.newPage()
   const student = await register(other)
   await expect(other.getByText('7 days of access left.')).toBeVisible()
   await other.getByRole('link', { name: 'See the pass' }).click()
-  await expect(other.getByText('To buy a pass, write to')).toBeVisible()
+  await expect(other.getByText('Test mode: no real money is taken.')).toBeVisible()
   await pageIsSound(other)
 
   const boss = await register(page)

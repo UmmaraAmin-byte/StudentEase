@@ -8,7 +8,7 @@ What to do before paying students use ExamReady. Checked on 1 January 2027. Pric
 2. **Name who runs it.** The terms and the privacy notice show `OPERATOR_NAME` and `OPERATOR_CONTACT`. Let someone who knows the law where you sell read both texts. They promise a refund within 7 days of paying. Change that in `frontend/src/features/legal/legal-pages.tsx` if you do not want it, and `TERMS_VERSION` with it.
 3. **Email.** Open an account with any service that offers SMTP, prove that the domain is yours there, and fill in the `SMTP_` lines and `MAIL_FROM` in `.env`. Try it: `docker compose exec api python -m app.admin test-email YOU@EXAMPLE.COM`. Set `ALERT_EMAIL` to hear about problems.
 4. **Payments.** Apply for a [Safepay](https://getsafepay.com) account. Ask them which papers they need from you, for example an NTN and a bank account in the same name.
-   - Test first with the sandbox keys and `SAFEPAY_ENVIRONMENT=sandbox`.
+   - Test first with the sandbox keys and `SAFEPAY_ENVIRONMENT=sandbox`. The [sandbox account](https://sandbox.api.getsafepay.com) is separate, and its sign-up form asks for no papers. It also works without `SAFEPAY_WEBHOOK_SECRET`. Real money does not.
    - In their dashboard, send the events `payment.succeeded` (version 2.0.0) to `https://YOUR-DOMAIN/api/v1/payments/safepay`, and copy the shared secret to `SAFEPAY_WEBHOOK_SECRET`.
    - Buy a pass with a test card. Your profile must show the new date. Then change to the live keys and `production`.
    - Refunds are made in the Safepay dashboard. Take the days back on the admin page with a negative number.

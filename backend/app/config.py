@@ -65,7 +65,10 @@ class Settings(BaseSettings):
     safepay_environment: Literal["sandbox", "production"] = "sandbox"
     safepay_api_key: str = ""
     safepay_secret_key: SecretStr = SecretStr("")
+    # Needed with real money. In the sandbox, the app can go without it and ask Safepay itself.
     safepay_webhook_secret: SecretStr = SecretStr("")
+    # The browser tests put a stand-in here, so they need no account. Only for the sandbox.
+    safepay_url: str = ""
 
     models_dir: Path = Path("models")
     # Leave empty to turn virus scanning off, for example on a laptop.
@@ -97,9 +100,12 @@ def get_settings() -> Settings:
     settings = Settings()  # type: ignore[call-arg]
     if len(settings.jwt_secret.get_secret_value()) < 32:
         raise RuntimeError("JWT_SECRET must be at least 32 characters")
-    if settings.safepay_api_key and not (
-        settings.safepay_secret_key.get_secret_value()
-        and settings.safepay_webhook_secret.get_secret_value()
-    ):
-        raise RuntimeError("Safepay needs its API key, secret key and webhook secret")
+    if settings.safepay_api_key:
+        real = settings.safepay_environment == "production"
+        if not settings.safepay_secret_key.get_secret_value():
+            raise RuntimeError("Safepay needs its API key and its secret key")
+        if real and not settings.safepay_webhook_secret.get_secret_value():
+            raise RuntimeError("Safepay needs its webhook secret before it takes real money")
+        if real and settings.safepay_url:
+            raise RuntimeError("SAFEPAY_URL is only for tests in the sandbox")
     return settings

@@ -161,8 +161,28 @@ def _check_ai() -> None:
         log.warning("AI: Gemini did not accept the key: %s", reason)
 
 
+def _check_payments() -> None:
+    """Writes into the log whether Safepay answers this computer and accepts the keys."""
+    from app.config import get_settings
+    from app.platform import safepay
+
+    settings = get_settings()
+    if not safepay.is_configured():
+        log.warning("Payments: off, because SAFEPAY_API_KEY is not set")
+        return
+    if not settings.price_pkr:
+        log.warning("Payments: off, because PRICE_PKR is not set")
+        return
+    try:
+        safepay.check_keys()
+        log.warning("Payments: Safepay accepts the keys, %s", settings.safepay_environment)
+    except safepay.PaymentUnavailable as problem:
+        log.warning("Payments: Safepay did not accept the keys: %s", problem)
+
+
 def _after_start() -> None:
     _check_ai()
+    _check_payments()
     _load_demo()
 
 

@@ -5405,7 +5405,7 @@
      "site"
     ],
     "summary": "Check Pass",
-    "description": "Called when the student comes back from Safepay.",
+    "description": "Called while the student pays, and when they come back from Safepay.",
     "operationId": "check_pass_api_v1_me_pass_check_post",
     "requestBody": {
      "content": {
@@ -7152,11 +7152,16 @@
      "url": {
       "type": "string",
       "title": "Url"
+     },
+     "tracker": {
+      "type": "string",
+      "title": "Tracker"
      }
     },
     "type": "object",
     "required": [
-     "url"
+     "url",
+     "tracker"
     ],
     "title": "CheckoutOut"
    },

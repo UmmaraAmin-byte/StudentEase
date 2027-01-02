@@ -38,6 +38,17 @@ ExamReady is not a Streamlit app. `streamlit_app.py` uses Streamlit's [own web s
    GEMINI_API_KEY = "..."        # optional: turns the AI on
    ```
 
+   To show online payment with test cards, add the keys of a free [Safepay sandbox account](https://sandbox.api.getsafepay.com), which are under Developers > API there:
+
+   ```toml
+   PRICE_PKR = "1500"
+   TRIAL_DAYS = "60"             # so that nobody is locked out during a demonstration
+   SAFEPAY_API_KEY = "sec_..."
+   SAFEPAY_SECRET_KEY = "..."
+   ```
+
+   The start of the log then says whether Safepay accepts them. Streamlit's proxy drops the header that signs Safepay's messages, so here the app asks Safepay itself. That is enough for the sandbox. Real money needs the server from the main README.
+
    Every other setting of the main `.env.example` works here too. Streamlit ignores changed settings until you choose **Reboot app**.
 
 `DEMO_COMMAND = "reset"` makes a new sample student, with dates from today, at every start. Remove it after one start.
