@@ -4910,6 +4910,136 @@
     }
    }
   },
+  "/api/v1/courses/{course_id}/exam-prediction": {
+   "get": {
+    "tags": [
+     "marks"
+    ],
+    "summary": "Read Exam Prediction",
+    "description": "Empty while fewer than two marks are saved, and once the final is marked.",
+    "operationId": "read_exam_prediction_api_v1_courses__course_id__exam_prediction_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "course_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Course Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/ExamPrediction"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Response Read Exam Prediction Api V1 Courses  Course Id  Exam Prediction Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/model": {
+   "get": {
+    "tags": [
+     "training"
+    ],
+    "summary": "Read Model",
+    "operationId": "read_model_api_v1_model_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ModelPage"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/model/practice": {
+   "post": {
+    "tags": [
+     "training"
+    ],
+    "summary": "Train On Made Up Class",
+    "description": "A real training on invented students. Its result is shown and never used.",
+    "operationId": "train_on_made_up_class_api_v1_model_practice_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PracticeTrainingIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TrainingRunOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
   "/api/v1/courses/{course_id}/agent-runs": {
    "post": {
     "tags": [
@@ -7896,6 +8026,40 @@
     ],
     "title": "ExamFormat"
    },
+   "ExamPrediction": {
+    "properties": {
+     "model": {
+      "type": "string",
+      "title": "Model"
+     },
+     "mark": {
+      "type": "number",
+      "title": "Mark"
+     },
+     "low": {
+      "type": "number",
+      "title": "Low"
+     },
+     "high": {
+      "type": "number",
+      "title": "High"
+     },
+     "mean_error": {
+      "type": "number",
+      "title": "Mean Error"
+     }
+    },
+    "type": "object",
+    "required": [
+     "model",
+     "mark",
+     "low",
+     "high",
+     "mean_error"
+    ],
+    "title": "ExamPrediction",
+    "description": "All numbers are out of 100. Four out of five students are expected in the range."
+   },
    "FileOut": {
     "properties": {
      "url": {
@@ -8845,6 +9009,139 @@
     ],
     "title": "Mode"
    },
+   "ModelPage": {
+    "properties": {
+     "base": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Base"
+     },
+     "metrics": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object",
+      "title": "Metrics"
+     },
+     "test": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RealTest"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "learned_from": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Learned From"
+     },
+     "allowed": {
+      "type": "boolean",
+      "title": "Allowed"
+     },
+     "own_answers": {
+      "type": "integer",
+      "title": "Own Answers"
+     },
+     "students": {
+      "type": "integer",
+      "title": "Students"
+     },
+     "answers": {
+      "type": "integer",
+      "title": "Answers"
+     },
+     "students_needed": {
+      "type": "integer",
+      "title": "Students Needed"
+     },
+     "answers_needed": {
+      "type": "integer",
+      "title": "Answers Needed"
+     },
+     "runs": {
+      "items": {
+       "$ref": "#/components/schemas/TrainingRunOut"
+      },
+      "type": "array",
+      "title": "Runs"
+     },
+     "practice": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TrainingRunOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "base",
+     "metrics",
+     "test",
+     "learned_from",
+     "allowed",
+     "own_answers",
+     "students",
+     "answers",
+     "students_needed",
+     "answers_needed",
+     "runs",
+     "practice"
+    ],
+    "title": "ModelPage"
+   },
+   "ModelScore": {
+    "properties": {
+     "brier": {
+      "type": "number",
+      "title": "Brier"
+     },
+     "roc_auc": {
+      "type": "number",
+      "title": "Roc Auc"
+     },
+     "accuracy": {
+      "type": "number",
+      "title": "Accuracy"
+     },
+     "expected": {
+      "type": "number",
+      "title": "Expected"
+     },
+     "happened": {
+      "type": "number",
+      "title": "Happened"
+     }
+    },
+    "type": "object",
+    "required": [
+     "brier",
+     "roc_auc",
+     "accuracy",
+     "expected",
+     "happened"
+    ],
+    "title": "ModelScore"
+   },
    "NewAssignmentOut": {
     "properties": {
      "number": {
@@ -9706,6 +10003,25 @@
     ],
     "title": "PointOut"
    },
+   "PracticeTrainingIn": {
+    "properties": {
+     "students": {
+      "type": "integer",
+      "enum": [
+       15,
+       60,
+       150
+      ],
+      "title": "Students"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "students"
+    ],
+    "title": "PracticeTrainingIn"
+   },
    "QuestionOut": {
     "properties": {
      "item_id": {
@@ -9951,6 +10267,70 @@
      "created_at"
     ],
     "title": "ReadinessPoint"
+   },
+   "RealTest": {
+    "properties": {
+     "tested_students": {
+      "type": "integer",
+      "title": "Tested Students"
+     },
+     "tested_answers": {
+      "type": "integer",
+      "title": "Tested Answers"
+     },
+     "before": {
+      "$ref": "#/components/schemas/ModelScore"
+     },
+     "steps": {
+      "items": {
+       "$ref": "#/components/schemas/RealTestStep"
+      },
+      "type": "array",
+      "title": "Steps"
+     }
+    },
+    "type": "object",
+    "required": [
+     "tested_students",
+     "tested_answers",
+     "before",
+     "steps"
+    ],
+    "title": "RealTest",
+    "description": "The same training with real university students in the place of the app's own."
+   },
+   "RealTestStep": {
+    "properties": {
+     "students": {
+      "type": "integer",
+      "title": "Students"
+     },
+     "roc_auc": {
+      "type": "number",
+      "title": "Roc Auc"
+     },
+     "brier": {
+      "type": "number",
+      "title": "Brier"
+     },
+     "accuracy": {
+      "type": "number",
+      "title": "Accuracy"
+     },
+     "expected": {
+      "type": "number",
+      "title": "Expected"
+     }
+    },
+    "type": "object",
+    "required": [
+     "students",
+     "roc_auc",
+     "brier",
+     "accuracy",
+     "expected"
+    ],
+    "title": "RealTestStep"
    },
    "RegisterIn": {
     "properties": {
@@ -11587,6 +11967,175 @@
      "max_marks"
     ],
     "title": "TopicResult"
+   },
+   "TrainingGain": {
+    "properties": {
+     "value": {
+      "type": "number",
+      "title": "Value"
+     },
+     "low": {
+      "type": "number",
+      "title": "Low"
+     },
+     "high": {
+      "type": "number",
+      "title": "High"
+     }
+    },
+    "type": "object",
+    "required": [
+     "value",
+     "low",
+     "high"
+    ],
+    "title": "TrainingGain"
+   },
+   "TrainingResult": {
+    "properties": {
+     "rounds": {
+      "type": "integer",
+      "title": "Rounds"
+     },
+     "before": {
+      "$ref": "#/components/schemas/ModelScore"
+     },
+     "after": {
+      "$ref": "#/components/schemas/ModelScore"
+     },
+     "gain": {
+      "$ref": "#/components/schemas/TrainingGain"
+     },
+     "better": {
+      "type": "boolean",
+      "title": "Better"
+     },
+     "curve": {
+      "items": {
+       "$ref": "#/components/schemas/TrainingRound"
+      },
+      "type": "array",
+      "title": "Curve"
+     },
+     "inputs": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object",
+      "title": "Inputs"
+     }
+    },
+    "type": "object",
+    "required": [
+     "rounds",
+     "before",
+     "after",
+     "gain",
+     "better",
+     "curve",
+     "inputs"
+    ],
+    "title": "TrainingResult"
+   },
+   "TrainingRound": {
+    "properties": {
+     "round": {
+      "type": "integer",
+      "title": "Round"
+     },
+     "seen": {
+      "type": "number",
+      "title": "Seen"
+     },
+     "unseen": {
+      "type": "number",
+      "title": "Unseen"
+     }
+    },
+    "type": "object",
+    "required": [
+     "round",
+     "seen",
+     "unseen"
+    ],
+    "title": "TrainingRound"
+   },
+   "TrainingRunOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "finished_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Finished At"
+     },
+     "status": {
+      "$ref": "#/components/schemas/TrainingStatus"
+     },
+     "base": {
+      "type": "string",
+      "title": "Base"
+     },
+     "students": {
+      "type": "integer",
+      "title": "Students"
+     },
+     "answers": {
+      "type": "integer",
+      "title": "Answers"
+     },
+     "used": {
+      "type": "boolean",
+      "title": "Used"
+     },
+     "result": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TrainingResult"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "created_at",
+     "finished_at",
+     "status",
+     "base",
+     "students",
+     "answers",
+     "used",
+     "result"
+    ],
+    "title": "TrainingRunOut"
+   },
+   "TrainingStatus": {
+    "type": "string",
+    "enum": [
+     "running",
+     "finished",
+     "failed"
+    ],
+    "title": "TrainingStatus"
    },
    "Trigger": {
     "type": "string",

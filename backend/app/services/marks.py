@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import Course, CourseMarks, GradingRules
 from app.errors import AppError
+from app.services import mastery
 
 
 def _part(kind: str, name: str, weight: float, count: int, out_of: float) -> dict[str, Any]:
@@ -92,6 +93,32 @@ def find(db: Session, course: Course) -> CourseMarks | None:
 def all_saved(db: Session, user_id: uuid.UUID) -> dict[uuid.UUID, CourseMarks]:
     rows = db.scalars(select(CourseMarks).where(CourseMarks.user_id == user_id))
     return {r.course_id: r for r in rows}
+
+
+FEWEST_BEFORE_EXAM = 2
+
+
+def predict_exam(row: CourseMarks) -> dict[str, Any] | None:
+    """The likely mark of the theory's final, from the marks before it, by a model that was trained
+    on real exam marks. None if the final is marked, or if there is too little to go by."""
+    parts = [p for p in row.parts if not p["kind"].startswith("lab_") and p["marks"]]
+    finals = [m for p in parts if p["kind"] == "final" for m in p["marks"]]
+    if not finals or any(m["got"] is not None for m in finals):
+        return None
+    given, total = [], 0.0
+    for part in parts:
+        if part["kind"] == "final":
+            continue
+        total += part["weight"]
+        weight = part["weight"] / len(part["marks"])
+        for m in part["marks"]:
+            if m["got"] is not None and m["out_of"]:
+                percent = min(100.0, 100 * m["got"] / m["out_of"])
+                given.append({"percent": percent, "weight": weight})
+    if len(given) < FEWEST_BEFORE_EXAM:
+        return None
+    done = min(1.0, sum(m["weight"] for m in given) / total) if total else 1.0
+    return mastery.call("POST", "/predict/exam", {"marks": given, "done": done})
 
 
 def save(db: Session, course: Course, values: dict[str, Any]) -> CourseMarks:

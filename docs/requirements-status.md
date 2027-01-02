@@ -37,6 +37,8 @@ A requirement is verified only when its test passes. "Verified with scripted AI 
 | ML-02 | Split without leaks | Verified | `ml/tests/test_training.py`. A test on later dates with unseen students gave ROC-AUC 0.785. |
 | ML-03 | Versioned, reproducible model | Verified | `ml/tests/test_model.py`: a reloaded model predicts the same, and a changed file is refused |
 | ML-04 | Prediction affects the next study activity | Verified | `test_planning.py`: a lower estimate raises the priority |
+| ML-06 | Learn from the app's own students, with permission | Verified, not yet with enough real students of the app | `test_training.py`, `ml/tests/test_learning.py`, `model.spec.ts`. With real students of a university course, a class of 30 raised ROC-AUC for 400 others from 0.649 to 0.684 ([report](../ml/reports/learning.md)). |
+| ML-07 | Predict the final exam from earlier marks | Verified on public data | [Report](../ml/reports/exam-v1.md): 12.3 points off on average for 889 unseen students, against 17.8 for their average so far. 13 to 16 points off on a course it had not seen. Not tested on a Pakistani university. |
 | ML-05 | Classify question difficulty | Partial | Classifiers beat the most common level on public exam questions (71% against 33%, [report](../ml/reports/difficulty.md)). No course questions have been labelled by hand yet, so the app does not use them. |
 | NFR-01 | Secure authentication | Verified | `test_every_private_endpoint_needs_a_login` |
 | NFR-02 | Private storage | Verified | `test_file_links_expire_and_cannot_be_forged` |
@@ -90,7 +92,7 @@ These parts work with prepared answers, but nobody has measured how good the rea
 | `assessment_results` table | Totals are added up from the answers when they are read | Topic totals always equal the sum of their questions, also after a mark is changed. |
 | Every question format in a quiz | A quiz has the three formats with a key. Written answers are in exams. | A quiz marks at once. Marking each written answer by itself would use up the free AI limit. |
 | ASSISTments for training | XES3G5M for training and a university course (DBE-KT22) as a second test | The ASSISTments host could not be reached and its terms forbid copies. XES3G5M allows commercial use, which the app needs because students will pay. |
-| Response time as an input of the model | Kept in the code, not used by the model | XES3G5M has no response times. Training on answers from this app can add it. |
+| Response time as an input of the model | Kept in the code, not used by the model | XES3G5M has no response times. The training on answers from this app uses it. |
 | Random Forest and XGBoost without limits | Both must follow one rule: more right answers never lower a prediction | Otherwise a right answer could lower a student's estimate. It costs 0.0002 of the Brier score for XGBoost. |
 | `is_active` in `model_versions` | The file `ml/models/active` names the active model | The service that loads the model also decides which one it is. |
 | `revision_schedules` table | Revision days are tasks of the plan with their interval | One place for everything that is due |
@@ -99,7 +101,7 @@ These parts work with prepared answers, but nobody has measured how good the rea
 ## Known limits
 
 - How well Gemini leads the agents has not been measured. A wrong choice wastes a step, but cannot break a rule.
-- The prediction model learned from school mathematics. On one university course its estimates were about 9 points too high on average, and it ordered students less well. The Progress page says so. Training on answers from this app can correct it once about 200 students allow it.
+- The prediction model learned from school mathematics. On one university course its estimates were about 9 points too high on average, and it ordered students less well. The Progress page says so. It now trains on answers of this app's students by itself once 20 of them allow it.
 - Overall ability and question level decide most of a prediction. Two topics of one student look alike until each has several answers.
 - A question's key comes from the AI. The code checks its form and its source, but cannot check that the marked option is really right. Only an estimated mark can be challenged so far.
 - The minutes for each question format are our own estimate, set in `services/assessments.py`.

@@ -41,6 +41,7 @@ from app.db.models import (
     Stage,
     Status,
     TaskStatus,
+    TrainingStatus,
     Trigger,
 )
 
@@ -642,6 +643,91 @@ class MasteryOut(Output):
     topics: list[TopicMastery]
 
 
+# --- Training of the model ---------------------------------------------------------------
+
+
+class ModelScore(Output):
+    brier: float
+    roc_auc: float
+    accuracy: float
+    # The share of right answers that was predicted, and the one that came.
+    expected: float
+    happened: float
+
+
+class TrainingGain(Output):
+    value: float
+    low: float
+    high: float
+
+
+class TrainingRound(Output):
+    round: int
+    # The error for the students in the training, and for those who were left out of it
+    seen: float
+    unseen: float
+
+
+class TrainingResult(Output):
+    rounds: int
+    before: ModelScore
+    after: ModelScore
+    gain: TrainingGain
+    better: bool
+    curve: list[TrainingRound]
+    inputs: dict[str, float]
+
+
+class TrainingRunOut(Output):
+    id: uuid.UUID
+    created_at: datetime
+    finished_at: datetime | None
+    status: TrainingStatus
+    base: str
+    students: int
+    answers: int
+    used: bool
+    result: TrainingResult | None
+
+
+class RealTestStep(Output):
+    students: int
+    roc_auc: float
+    brier: float
+    accuracy: float
+    expected: float
+
+
+class RealTest(Output):
+    """The same training with real university students in the place of the app's own."""
+
+    tested_students: int
+    tested_answers: int
+    before: ModelScore
+    steps: list[RealTestStep]
+
+
+class ModelPage(Output):
+    # Empty while the prediction service does not answer
+    base: str | None
+    metrics: dict[str, float]
+    test: RealTest | None
+    # Empty while the tested model is used as it is
+    learned_from: int | None
+    allowed: bool
+    own_answers: int
+    students: int
+    answers: int
+    students_needed: int
+    answers_needed: int
+    runs: list[TrainingRunOut]
+    practice: TrainingRunOut | None
+
+
+class PracticeTrainingIn(Input):
+    students: Literal[15, 60, 150]
+
+
 # --- Cards -----------------------------------------------------------------------------
 
 
@@ -1022,6 +1108,16 @@ class CourseMarksOut(Output):
     target: str | None
     final_grade: str | None
     saved: bool = False
+
+
+class ExamPrediction(Output):
+    """All numbers are out of 100. Four out of five students are expected in the range."""
+
+    model: str
+    mark: float
+    low: float
+    high: float
+    mean_error: float
 
 
 class PaperOut(Output):

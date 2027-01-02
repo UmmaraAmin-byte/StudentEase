@@ -74,9 +74,13 @@ export function ProgressPage() {
       )}
       {mastery.data.model && (
         <p className="mt-10 max-w-prose text-sm text-muted">
-          Estimated by the model “{mastery.data.model}”, which learned from the public practice
-          answers of school students. In a test with students of one university course, its estimates were
-          about 9 points too high on average, so treat them as a guide and not as a mark.
+          Estimated by the model “{mastery.data.model}”.{' '}
+          {mastery.data.model.includes('-plus-')
+            ? 'It learned from the public practice answers of school students, and then from students of this app who allowed it. Treat its estimates as a guide and not as a mark.'
+            : 'It learned from the public practice answers of school students. In a test with students of one university course, its estimates were about 9 points too high on average, so treat them as a guide and not as a mark.'}{' '}
+          <Link to="/model" className="font-semibold text-brand underline">
+            See how it learns
+          </Link>
         </p>
       )}
     </>

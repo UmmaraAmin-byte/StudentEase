@@ -191,3 +191,32 @@ def test_a_finished_paper_is_named_in_the_history(student, course) -> None:  # t
     assert done["stage"] == "finished" and done["marks"] == 4
     assert QuestionType.project in done["types"]
     assert any("practice lab midterm" in e["text"] for e in student.get("me/history").json())
+
+
+def test_the_final_is_predicted_from_the_marks_before_it(student: Student, predictor) -> None:  # type: ignore[no-untyped-def]
+    course_id = student.new_course()
+
+    def predicted(body: dict) -> dict | None:
+        assert student.put(f"courses/{course_id}/marks", json=body).status_code == 200
+        r = student.get(f"courses/{course_id}/exam-prediction")
+        assert r.status_code == 200, r.text
+        return r.json()
+
+    assert student.get(f"courses/{course_id}/exam-prediction").json() is None
+    body = lab_course() | {"target": None, "final_grade": None}
+    quizzes, _, midterm, final, lab = (p["marks"] for p in body["parts"][:5])
+    lab[0]["got"] = lab[1]["got"] = 10  # the lab says nothing about the theory's final
+    quizzes[0]["got"] = 6
+    assert predicted(body) is None and predictor.exams == []
+    midterm[0]["got"] = 20
+    assert predicted(body) == {
+        "model": "test-exam", "mark": 70, "low": 61, "high": 79, "mean_error": 12.3,
+    }  # fmt: skip
+    (asked,) = predictor.exams
+    assert asked["marks"] == [{"percent": 60, "weight": 3.75}, {"percent": 80, "weight": 25}]
+    assert asked["done"] == pytest.approx(28.75 / 50)
+    predictor.down = True
+    assert predicted(body) is None
+    predictor.down = False
+    final[0]["got"] = 40
+    assert predicted(body) is None

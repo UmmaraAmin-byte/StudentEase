@@ -66,7 +66,9 @@ def _schema() -> None:
 def _clean() -> Iterator[None]:
     yield
     with get_engine().begin() as conn:
-        conn.execute(text("TRUNCATE users, model_versions, training_interactions CASCADE"))
+        conn.execute(
+            text("TRUNCATE users, model_versions, training_interactions, training_runs CASCADE")
+        )
     get_redis().flushdb()
 
 
@@ -77,13 +79,21 @@ class Predictor:
 
     def __init__(self) -> None:
         self.requests: list[dict] = []
+        self.exams: list[dict] = []
         self.down = False
 
-    def __call__(self, method: str, path: str, body: dict | None = None) -> dict:
+    def __call__(
+        self, method: str, path: str, body: dict | None = None, timeout: float = 10
+    ) -> dict:
         if self.down:
             raise mastery.PredictionUnavailable("ConnectError")
         if path == "/model":
             return {"name": self.name, "fingerprint": self.name, "metrics": {"brier": 0.2}}
+        if path == "/predict/exam":
+            self.exams.append(body)
+            mark = sum(m["percent"] for m in body["marks"]) / len(body["marks"])
+            found = {"mark": mark, "low": mark - 9, "high": mark + 9, "mean_error": 12.3}
+            return {"model": "test-exam", **found}
         self.requests.append(body)
         topics = []
         for topic in body["topics"]:
@@ -100,7 +110,7 @@ class Predictor:
 @pytest.fixture(autouse=True)
 def predictor(monkeypatch: pytest.MonkeyPatch) -> Predictor:
     fake = Predictor()
-    monkeypatch.setattr(mastery, "_call", fake)
+    monkeypatch.setattr(mastery, "call", fake)
     return fake
 
 

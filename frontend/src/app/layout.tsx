@@ -29,6 +29,7 @@ const links = [
   ['/semesters', 'Semesters'],
   ['/grades', 'Grades'],
   ['/history', 'History'],
+  ['/model', 'Model'],
   ['/profile', 'Profile'],
 ] as const
 
@@ -76,7 +77,7 @@ export function StudentLayout() {
           <Link to="/dashboard" className="py-4">
             <Logo />
           </Link>
-          <nav aria-label="Main" className="order-last flex w-full justify-between gap-1 text-sm sm:text-base sm:justify-start sm:gap-6 sm:order-none sm:w-auto">
+          <nav aria-label="Main" className="order-last flex w-full flex-wrap justify-between gap-x-1 text-sm max-[399px]:text-xs sm:text-base sm:justify-start sm:gap-6 sm:order-none sm:w-auto">
             {shown.map(([to, label]) => (
               <NavLink
                 key={to}

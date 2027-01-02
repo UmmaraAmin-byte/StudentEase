@@ -61,6 +61,7 @@ from app.services import (
     readiness,
     topic_builder,
     topics,
+    training,
 )
 
 log = logging.getLogger("examready")
@@ -566,7 +567,7 @@ def update_mastery(self, user_id: str, course_id: str) -> None:  # type: ignore[
     """Can run again at any time: it always starts from the saved answers."""
     try:
         with _own_session(user_id) as db:
-            mastery.share_for_training(db, uuid.UUID(user_id))
+            shared = mastery.share_for_training(db, uuid.UUID(user_id))
             db.commit()
         with _own_session(user_id) as db:
             changed = mastery.update(db, uuid.UUID(user_id), uuid.UUID(course_id))
@@ -576,9 +577,45 @@ def update_mastery(self, user_id: str, course_id: str) -> None:  # type: ignore[
             with _own_session(user_id) as db:
                 runs.after_results(db, uuid.UUID(user_id), uuid.UUID(course_id))
                 db.commit()
+        if shared:
+            check_training.delay()
     except (*TEMPORARY, mastery.PredictionUnavailable) as error:
         # Until it works again, the student sees the last value with its date.
         raise self.retry(exc=error, countdown=30 * 4**self.request.retries) from error
+
+
+@celery_app.task(bind=True, max_retries=3)
+def check_training(self) -> None:  # type: ignore[no-untyped-def]
+    """Trains the model again if there is enough new to learn from."""
+    try:
+        with Session(get_engine(), expire_on_commit=False) as db:
+            changed = training.train_if_due(db)
+            students = plans.everyone(db) if changed else []
+        for user_id in students:
+            refresh_predictions.delay(str(user_id))
+    except (*TEMPORARY, mastery.PredictionUnavailable) as error:
+        raise self.retry(exc=error, countdown=60 * 4**self.request.retries) from error
+
+
+@celery_app.task(bind=True, max_retries=3)
+def refresh_predictions(self, user_id: str) -> None:  # type: ignore[no-untyped-def]
+    """Another model is in use, so every estimate of the student is made again."""
+    try:
+        with _own_session(user_id) as db:
+            courses = mastery.estimated_courses(db, uuid.UUID(user_id))
+        for course_id in courses:
+            with _own_session(user_id) as db:
+                if mastery.update(db, uuid.UUID(user_id), course_id):
+                    readiness.save(db, uuid.UUID(user_id), course_id)
+                db.commit()
+    except (*TEMPORARY, mastery.PredictionUnavailable) as error:
+        raise self.retry(exc=error, countdown=30 * 4**self.request.retries) from error
+
+
+@celery_app.task
+def practice_training(run_id: str) -> None:
+    with Session(get_engine(), expire_on_commit=False) as db:
+        training.practise(db, uuid.UUID(run_id))
 
 
 @celery_app.task(bind=True, max_retries=2)
@@ -640,6 +677,7 @@ def check_all_plans() -> None:
         students = plans.everyone(db)
     for user_id in students:
         check_plans.delay(str(user_id))
+    check_training.delay()
 
 
 @celery_app.task(bind=True, max_retries=2)

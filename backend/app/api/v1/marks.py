@@ -3,9 +3,9 @@ import uuid
 from fastapi import APIRouter
 
 from app.api.deps import CurrentUser, Db
-from app.api.v1.schemas import CourseMarksIn, CourseMarksOut, GradingIn, GradingOut
+from app.api.v1.schemas import CourseMarksIn, CourseMarksOut, ExamPrediction, GradingIn, GradingOut
 from app.db.models import CourseMarks, GradingRules
-from app.services import academics, marks
+from app.services import academics, marks, mastery
 
 router = APIRouter(tags=["marks"])
 MOST_COURSES = 200
@@ -53,6 +53,17 @@ def read_marks(course_id: uuid.UUID, user: CurrentUser, db: Db) -> CourseMarksOu
     return _marks(
         row or marks.unsaved(user.id, course.id, marks.rules(db, user.id)), row is not None
     )
+
+
+@router.get("/courses/{course_id}/exam-prediction")
+def read_exam_prediction(course_id: uuid.UUID, user: CurrentUser, db: Db) -> ExamPrediction | None:
+    """Empty while fewer than two marks are saved, and once the final is marked."""
+    row = marks.find(db, academics.get_course(db, user.id, course_id))
+    try:
+        found = marks.predict_exam(row) if row else None
+    except mastery.PredictionUnavailable:
+        return None  # the page then estimates in the other ways
+    return ExamPrediction.model_validate(found) if found else None
 
 
 @router.put("/courses/{course_id}/marks")

@@ -6,13 +6,14 @@ export type Estimate = { percent: number; source: string }
 const NOTHING_KNOWN = 60
 
 /** What open work will probably bring. The best evidence that exists is used, and named. */
-export function estimator(all: Piece[], tests: Assessment[], readiness: number | null): (piece: Piece) => Estimate {
+export function estimator(all: Piece[], tests: Assessment[], readiness: number | null, exam: number | null = null): (piece: Piece) => Estimate {
   return (piece) => {
     const paper = paperOf(piece.kind)
     // The newest test comes first.
     const practice = tests.find((t) => paper && t.paper === paper && t.stage === 'finished' && t.max_marks)
     if (practice)
       return { percent: (100 * (practice.marks ?? 0)) / practice.max_marks!, source: 'from your last practice of it' }
+    if (exam != null && piece.kind === 'final') return { percent: exam, source: 'predicted from your marks by the exam model' }
     if (readiness != null && (piece.kind === 'final' || piece.kind === 'midterm'))
       return { percent: readiness, source: 'from your readiness score' }
     const same = average(all.filter((p) => p.part === piece.part))

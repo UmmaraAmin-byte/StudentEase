@@ -21,6 +21,9 @@ test('the best evidence is used first', () => {
   expect(estimator(all, [], 64)(quiz).percent).toBeCloseTo(70)
   const tests = [done('final', 15), done('final', 5), done('quiz', 20)]
   expect(estimator(all, tests, 64)(final).percent).toBe(75)
+  expect(estimator(all, [], 64, 58)(final).percent).toBe(58)
+  expect(estimator(all, [], 64, 58)(quiz).percent).toBeCloseTo(70)
+  expect(estimator(all, tests, 64, 58)(final).percent).toBe(75)
   expect(estimator([quiz], [], null)(quiz).percent).toBe(60)
 })
 

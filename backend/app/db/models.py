@@ -903,6 +903,40 @@ class TrainingInteraction(Base):
     days_before: Mapped[int]  # since the answer before it. No date is kept.
 
 
+class TrainingStatus(enum.StrEnum):
+    running = "running"
+    finished = "finished"
+    failed = "failed"
+
+
+class TrainingRun(Record, Base):
+    """One training of the prediction model on answers of the students, or on a made-up class.
+
+    It holds counts, measurements and the trained trees, and nothing of a single student.
+    """
+
+    __tablename__ = "training_runs"
+    __table_args__ = (
+        Index(
+            "uq_training_runs_running",
+            "practice",
+            unique=True,
+            postgresql_where="status = 'running'",
+        ),
+    )
+
+    practice: Mapped[bool]  # with a made-up class. Never used for a student.
+    status: Mapped[TrainingStatus] = mapped_column(_text_enum(TrainingStatus, "training_status"))
+    base: Mapped[str] = mapped_column(String(80))  # the tested model that it started from
+    base_fingerprint: Mapped[str] = mapped_column(String(64))
+    students: Mapped[int]
+    answers: Mapped[int]
+    used: Mapped[bool] = mapped_column(default=False)
+    result: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    trees: Mapped[str | None] = mapped_column(Text)
+    finished_at: Mapped[datetime | None]
+
+
 class AgentRun(Record, Base):
     """One goal that the agents work on. LangGraph keeps the detailed state under the same ID."""
 
