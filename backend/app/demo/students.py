@@ -220,7 +220,7 @@ class SampleStudent:
                 if back:
                     self._finished(semester, subject, ends - timedelta(days=12 - 2 * place))
                 else:
-                    self._running(semester, subject, self.day(9 + 4 * place))
+                    self._running(semester, subject, self.day(14 + 3 * place))
 
     def _course(self, semester: uuid.UUID, subject: Subject, exam: date, target: int) -> uuid.UUID:
         return self.add(

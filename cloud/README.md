@@ -43,7 +43,7 @@ ExamReady is not a Streamlit app. `streamlit_app.py` uses Streamlit's [own web s
 
 `DEMO_COMMAND = "reset"` makes a new sample student, with dates from today, at every start. Remove it after one start.
 
-The first start with sample students works for some minutes longer, while the app can already be used. Later starts add only what is missing.
+The first start with sample students works for a while longer (up to an hour here, a few minutes on a normal server), while the app can already be used. Later starts add only what is missing.
 
 ## After a change
 
