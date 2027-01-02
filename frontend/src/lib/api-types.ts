@@ -1438,6 +1438,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/courses/{course_id}/exam-prediction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Exam Prediction
+         * @description Empty while fewer than two marks are saved, and once the final is marked.
+         */
+        get: operations["read_exam_prediction_api_v1_courses__course_id__exam_prediction_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/model": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Model */
+        get: operations["read_model_api_v1_model_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/model/practice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Train On Made Up Class
+         * @description A real training on invented students. Its result is shown and never used.
+         */
+        post: operations["train_on_made_up_class_api_v1_model_practice_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/courses/{course_id}/agent-runs": {
         parameters: {
             query?: never;
@@ -2485,6 +2542,22 @@ export interface components {
          */
         ExamFormat: "written" | "mcq" | "mixed" | "practical" | "oral";
         /**
+         * ExamPrediction
+         * @description All numbers are out of 100. Four out of five students are expected in the range.
+         */
+        ExamPrediction: {
+            /** Model */
+            model: string;
+            /** Mark */
+            mark: number;
+            /** Low */
+            low: number;
+            /** High */
+            high: number;
+            /** Mean Error */
+            mean_error: number;
+        };
+        /**
          * FileOut
          * @description `url` is empty while the PDF is being made. Ask again after a second.
          */
@@ -2793,6 +2866,46 @@ export interface components {
          * @enum {string}
          */
         Mode: "quiz" | "diagnostic" | "mock";
+        /** ModelPage */
+        ModelPage: {
+            /** Base */
+            base: string | null;
+            /** Metrics */
+            metrics: {
+                [key: string]: number;
+            };
+            test: components["schemas"]["RealTest"] | null;
+            /** Learned From */
+            learned_from: number | null;
+            /** Allowed */
+            allowed: boolean;
+            /** Own Answers */
+            own_answers: number;
+            /** Students */
+            students: number;
+            /** Answers */
+            answers: number;
+            /** Students Needed */
+            students_needed: number;
+            /** Answers Needed */
+            answers_needed: number;
+            /** Runs */
+            runs: components["schemas"]["TrainingRunOut"][];
+            practice: components["schemas"]["TrainingRunOut"] | null;
+        };
+        /** ModelScore */
+        ModelScore: {
+            /** Brier */
+            brier: number;
+            /** Roc Auc */
+            roc_auc: number;
+            /** Accuracy */
+            accuracy: number;
+            /** Expected */
+            expected: number;
+            /** Happened */
+            happened: number;
+        };
         /**
          * NewAssignmentOut
          * @description What the form for a new assignment can fill in by itself.
@@ -3096,6 +3209,14 @@ export interface components {
             /** Evidence */
             evidence: string;
         };
+        /** PracticeTrainingIn */
+        PracticeTrainingIn: {
+            /**
+             * Students
+             * @enum {integer}
+             */
+            students: 15 | 60 | 150;
+        };
         /** QuestionOut */
         QuestionOut: {
             /**
@@ -3178,6 +3299,32 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /**
+         * RealTest
+         * @description The same training with real university students in the place of the app's own.
+         */
+        RealTest: {
+            /** Tested Students */
+            tested_students: number;
+            /** Tested Answers */
+            tested_answers: number;
+            before: components["schemas"]["ModelScore"];
+            /** Steps */
+            steps: components["schemas"]["RealTestStep"][];
+        };
+        /** RealTestStep */
+        RealTestStep: {
+            /** Students */
+            students: number;
+            /** Roc Auc */
+            roc_auc: number;
+            /** Brier */
+            brier: number;
+            /** Accuracy */
+            accuracy: number;
+            /** Expected */
+            expected: number;
         };
         /** RegisterIn */
         RegisterIn: {
@@ -3790,6 +3937,70 @@ export interface components {
             /** Max Marks */
             max_marks: number;
         };
+        /** TrainingGain */
+        TrainingGain: {
+            /** Value */
+            value: number;
+            /** Low */
+            low: number;
+            /** High */
+            high: number;
+        };
+        /** TrainingResult */
+        TrainingResult: {
+            /** Rounds */
+            rounds: number;
+            before: components["schemas"]["ModelScore"];
+            after: components["schemas"]["ModelScore"];
+            gain: components["schemas"]["TrainingGain"];
+            /** Better */
+            better: boolean;
+            /** Curve */
+            curve: components["schemas"]["TrainingRound"][];
+            /** Inputs */
+            inputs: {
+                [key: string]: number;
+            };
+        };
+        /** TrainingRound */
+        TrainingRound: {
+            /** Round */
+            round: number;
+            /** Seen */
+            seen: number;
+            /** Unseen */
+            unseen: number;
+        };
+        /** TrainingRunOut */
+        TrainingRunOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Finished At */
+            finished_at: string | null;
+            status: components["schemas"]["TrainingStatus"];
+            /** Base */
+            base: string;
+            /** Students */
+            students: number;
+            /** Answers */
+            answers: number;
+            /** Used */
+            used: boolean;
+            result: components["schemas"]["TrainingResult"] | null;
+        };
+        /**
+         * TrainingStatus
+         * @enum {string}
+         */
+        TrainingStatus: "running" | "finished" | "failed";
         /**
          * Trigger
          * @enum {string}
@@ -7014,6 +7225,90 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CourseMarksOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_exam_prediction_api_v1_courses__course_id__exam_prediction_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamPrediction"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_model_api_v1_model_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelPage"];
+                };
+            };
+        };
+    };
+    train_on_made_up_class_api_v1_model_practice_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PracticeTrainingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingRunOut"];
                 };
             };
             /** @description Validation Error */

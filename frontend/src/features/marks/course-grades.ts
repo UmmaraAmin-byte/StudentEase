@@ -6,7 +6,7 @@ import { useAllReadiness } from '../progress/queries'
 import { testsOf } from '../tests/queries'
 import { estimator, guessOf } from './estimates'
 import { lowestTotal, pieces, result } from './grades'
-import { useAllMarks, useGrading } from './queries'
+import { examOf, useAllMarks, useGrading } from './queries'
 
 export type CourseGrade = {
   course: Course
@@ -34,17 +34,20 @@ export function useCourseGrades() {
   const readiness = useAllReadiness()
   const started = marks.data?.filter((m) => !m.final_grade && m.saved) ?? []
   const tests = useQueries({ queries: started.map((m) => testsOf(m.course_id)) })
-  const queries = [courses, marks, rules, readiness, ...tests]
+  const exams = useQueries({ queries: started.map((m) => examOf(m.course_id)) })
+  const queries = [courses, marks, rules, readiness, ...tests, ...exams]
   const failed = queries.find((q) => q.error)
   const retry = () => queries.forEach((q) => q.error && q.refetch())
-  if (failed?.error || !courses.data || !marks.data || !rules.data || !readiness.data || tests.some((t) => !t.data))
+  const waiting = tests.some((t) => !t.data) || exams.some((e) => e.data === undefined)
+  if (failed?.error || !courses.data || !marks.data || !rules.data || !readiness.data || waiting)
     return { error: failed?.error ?? null, retry, rules: null, grades: null }
   const grades = courses.data.flatMap((course): CourseGrade[] => {
     const row = marks.data.find((m) => m.course_id === course.id)
     if (!row) return []
-    const own = tests[started.indexOf(row)]?.data ?? []
+    const place = started.indexOf(row)
+    const own = tests[place]?.data ?? []
     const score = readiness.data.find((r) => r.course_id === course.id)?.score ?? null
-    const estimate = estimator(pieces(row), own, score)
+    const estimate = estimator(pieces(row), own, score, exams[place]?.data?.mark)
     return [{ course, marks: row, credits: row.theory_credits + row.lab_credits, ...gradeOf(row, rules.data, estimate) }]
   })
   return { error: null, retry, rules: rules.data, grades }

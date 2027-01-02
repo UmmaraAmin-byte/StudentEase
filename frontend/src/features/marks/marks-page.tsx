@@ -4,14 +4,15 @@ import { Link, useParams } from 'react-router'
 import { Button, buttonClass } from '../../components/ui/button'
 import { Dialog } from '../../components/ui/dialog'
 import { FormError, LoadError, Loading } from '../../components/ui/states'
-import type { Assessment, Course, CourseMarks, Grading, Readiness } from '../../lib/api'
+import type { Assessment, Course, CourseMarks, ExamPrediction, Grading, Readiness } from '../../lib/api'
 import { useCourse } from '../courses/queries'
 import { useReadiness } from '../progress/queries'
 import { useTests } from '../tests/queries'
 import { estimator, gains, guessOf } from './estimates'
+import { ExamForecast } from './exam-forecast'
 import { isLab, pieces, result, shown, standing } from './grades'
 import { Need } from './need'
-import { useGrading, useMarks, useSaveMarks } from './queries'
+import { useExamPrediction, useGrading, useMarks, useSaveMarks } from './queries'
 import { MarksTable } from './marks-table'
 import { SchemeForm } from './scheme-form'
 
@@ -23,13 +24,14 @@ export function MarksPage() {
     rules: useGrading(),
     tests: useTests(courseId),
     readiness: useReadiness(courseId),
+    exam: useExamPrediction(courseId),
   }
   const failed = Object.values(all).find((q) => q.error)
   if (failed?.error)
     return (
       <LoadError error={failed.error} onRetry={() => Object.values(all).forEach((q) => q.error && q.refetch())} />
     )
-  if (!all.course.data || !all.marks.data || !all.rules.data || !all.tests.data || all.readiness.data === undefined)
+  if (!all.course.data || !all.marks.data || !all.rules.data || !all.tests.data || all.readiness.data === undefined || all.exam.data === undefined)
     return <Loading label="Loading your marks…" />
   return (
     <Calculator
@@ -39,13 +41,14 @@ export function MarksPage() {
       rules={all.rules.data}
       tests={all.tests.data}
       readiness={all.readiness.data}
+      exam={all.exam.data}
     />
   )
 }
 
-type Props = { course: Course; saved: CourseMarks; rules: Grading; tests: Assessment[]; readiness: Readiness | null }
+type Props = { course: Course; saved: CourseMarks; rules: Grading; tests: Assessment[]; readiness: Readiness | null; exam: ExamPrediction | null }
 
-function Calculator({ course, saved, rules, tests, readiness }: Props) {
+function Calculator({ course, saved, rules, tests, readiness, exam }: Props) {
   // What is typed counts at once. It is kept when the student saves.
   const [draft, setDraft] = useState<CourseMarks | null>(null)
   const [tried, setTried] = useState<Record<number, number>>({})
@@ -54,7 +57,7 @@ function Calculator({ course, saved, rules, tests, readiness }: Props) {
   const choose = useSaveMarks()
   const marks = draft ?? saved
   const all = pieces(marks)
-  const estimate = estimator(all, tests, readiness?.score ?? null)
+  const estimate = estimator(all, tests, readiness?.score ?? null, exam?.mark)
   const guess = guessOf(estimate, tried)
   const { earned, lost, open } = standing(all)
   const expected = result(all, guess, rules)
@@ -124,6 +127,8 @@ function Calculator({ course, saved, rules, tests, readiness }: Props) {
           ))}
         </dl>
       </section>
+
+      {exam && !draft && <ExamForecast exam={exam} />}
 
       {openParts.length > 0 && (
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">

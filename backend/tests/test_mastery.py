@@ -117,7 +117,7 @@ def test_a_strange_reply_is_not_stored(student, course, monkeypatch) -> None:  #
             reply["topics"][0]["topic"] = str(uuid.uuid4())
         return reply
 
-    monkeypatch.setattr(mastery, "_call", wrong)
+    monkeypatch.setattr(mastery, "call", wrong)
     quiz(student, course, [True] * 3)
     assert read(student, course)["Unit testing"]["now"] is None
 

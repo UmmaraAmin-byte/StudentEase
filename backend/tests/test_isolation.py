@@ -323,6 +323,7 @@ CHANGES = {
     ("GET", "/api/v1/courses/{course_id}/mastery"): None,
     ("GET", "/api/v1/courses/{course_id}/readiness"): None,
     ("GET", "/api/v1/courses/{course_id}/marks"): None,
+    ("GET", "/api/v1/courses/{course_id}/exam-prediction"): None,
     ("PUT", "/api/v1/courses/{course_id}/marks"): {
         "theory_credits": 3,
         "lab_credits": 0,

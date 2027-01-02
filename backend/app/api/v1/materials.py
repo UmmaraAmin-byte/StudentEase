@@ -30,7 +30,7 @@ from app.errors import AppError, NotFound
 from app.ingestion.archives import clean_path
 from app.ingestion.filetypes import CONTENT_TYPES, BadFile, detect
 from app.platform import llm, storage
-from app.services import academics, access, consents, documents, materials, sources
+from app.services import academics, access, consents, documents, materials, sources, training
 
 router = APIRouter(tags=["materials"])
 
@@ -314,5 +314,9 @@ def read_consents(user: CurrentUser, db: Db) -> ConsentsOut:
 
 @router.put("/me/consents")
 def update_consents(body: ConsentsBody, user: CurrentUser, db: Db) -> ConsentsOut:
+    shared = Purpose.model_training in consents.active(db, user.id)
     consents.update(db, user.id, {p: getattr(body, p.value) for p in Purpose})
-    return _consents_out(db, user)
+    found = _consents_out(db, user)
+    if found.model_training != shared:
+        training.sharing_changed(db, user.id)
+    return found

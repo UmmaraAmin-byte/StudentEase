@@ -19,6 +19,7 @@ from app.api.v1 import (
     progress,
     site,
     topics,
+    training,
 )
 from app.platform.store import get_redis
 from app.services import operations
@@ -46,6 +47,7 @@ for module in (
     plans,
     cards,
     marks,
+    training,
     agents,
     site,
     admin,

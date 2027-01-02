@@ -169,7 +169,7 @@ A quiz of 10 questions takes 2 or 3 AI requests to prepare. Marking takes one re
 
 ## How mastery is estimated
 
-After each test the worker sends the results of the course, without the student's ID, to the prediction service. It returns the chance of answering a medium question on each topic right, with a range. With fewer than 5 answers on a topic, the app says so and shows no number. If the service is down, the last estimate stays with its date and the job tries again.
+After each test the worker sends the results of the course, without the student's ID, to the prediction service. It returns the chance of answering a medium question on each topic right, with a range. With fewer than 5 answers on a topic, the app says so and shows no number. Students can allow the model to learn from their answers. It then trains again by itself, and a new version is used only if it is better for students it has not seen. A second model predicts the final exam from the marks so far. If the service is down, the last estimate stays with its date and the job tries again.
 
 An answer counts if it has a key, or if it was marked by AI with high confidence. A question that was never opened does not count.
 

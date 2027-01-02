@@ -6,7 +6,16 @@ requires-python = ">=3.12"
 dependencies = ["fastapi", "uvicorn[standard]", "numpy", "xgboost-cpu; platform_machine == 'x86_64'", "xgboost; platform_machine != 'x86_64'"]
 
 [dependency-groups]
-dev = ["pandas", "pyarrow", "scikit-learn", "matplotlib", "pytest", "ruff", "httpx"]
+dev = [
+    "pandas",
+    "pyarrow",
+    "scikit-learn",
+    "matplotlib",
+    "pytest",
+    "ruff",
+    "httpx",
+    "rdata>=1.1.0",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -19,4 +28,4 @@ select = ["E", "F", "I", "UP", "B", "S"]
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S"]
 # The text of the report.
-"training/{report,difficulty,prepare}.py" = ["E501"]
+"training/{report,difficulty,prepare,exam,learning}.py" = ["E501"]

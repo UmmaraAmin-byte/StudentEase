@@ -189,6 +189,14 @@ export function PrivacyPage() {
               </p>
             )}
           </Part>
+          <Part title="What our own model learns from, if you allow it">
+            <p>
+              The app has its own model that estimates what you know. If you allow it, it learns from your
+              answers: whether each was right, its time, format and level. Your name, the questions and your
+              words are not copied, and nothing of this leaves the app. When you turn it off, the copies are
+              deleted and the next training no longer uses them.
+            </p>
+          </Part>
           <Part title="Who else receives data">
             <ul>
               {site.price_pkr > 0 && site.pays_online && (

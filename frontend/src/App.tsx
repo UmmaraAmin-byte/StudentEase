@@ -24,6 +24,7 @@ import { ProgressPage } from './features/progress/progress-page'
 import { ProfilePage } from './features/profile/profile-page'
 import { SemestersPage } from './features/semesters/semesters-page'
 import { TopicsPage } from './features/topics/topics-page'
+import { ModelPage } from './features/model/model-page'
 import { NotificationsPage } from './features/notifications/notifications-page'
 import { AgentsPage } from './features/agents/agents-page'
 import { RunPage } from './features/agents/run-page'
@@ -99,6 +100,7 @@ export default function App() {
               <Route path="courses/:courseId/tests/:testId" element={<TestPage />} />
               <Route path="courses/:courseId/materials/:materialId" element={<MaterialPage />} />
               <Route path="history" element={<HistoryPage />} />
+              <Route path="model" element={<ModelPage />} />
               <Route path="profile" element={<ProfilePage />} />
               <Route path="pass" element={<PassPage />} />
               <Route path="admin" element={<AdminPage />} />

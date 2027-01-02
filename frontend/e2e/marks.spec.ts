@@ -32,6 +32,13 @@ test('a student enters marks, sees what the final needs, and gets a GPA', async 
   await page.getByRole('button', { name: 'Save marks' }).click()
   await expect(page.getByRole('button', { name: 'Save marks' })).toBeHidden()
 
+  // The trained model predicts the final, and the slider starts there.
+  await expect(page.getByRole('heading', { name: 'Your final exam, predicted' })).toBeVisible()
+  await expect(page.getByText('predicted from your marks by the exam model')).toBeVisible()
+  const predicted = Number(await page.getByRole('slider', { name: /^Final exam/ }).inputValue())
+  expect(predicted).toBeGreaterThan(50)
+  expect(predicted).toBeLessThan(90)
+
   // The slider changes the grade, and the goal goes into the study plan.
   await page.getByRole('slider', { name: /^Final exam/ }).fill('0')
   await expect(page.getByText('The theory would be failed')).toBeVisible()
@@ -46,7 +53,7 @@ test('a student enters marks, sees what the final needs, and gets a GPA', async 
 
   // The grades of the degree
   await page.getByRole('link', { name: 'Grades', exact: true }).click()
-  await expect(page.getByText('heading for 80 of 100')).toBeVisible()
+  await expect(page.getByText(/heading for 7\d(\.\d)? of 100/)).toBeVisible()
   await expect(page.getByLabel('Grade in Database Systems')).toHaveValue('')
   await page.getByRole('button', { name: 'Earlier semesters and goal' }).click()
   await dialog.getByRole('button', { name: 'Add a semester' }).click()
@@ -55,9 +62,9 @@ test('a student enters marks, sees what the final needs, and gets a GPA', async 
   await dialog.getByLabel('CGPA I want').fill('3.5')
   await dialog.getByLabel('Credit hours of the degree').fill('40')
   await dialog.getByRole('button', { name: 'Save' }).click()
-  // (16 × 3 + 4 × 3.66) / 20, and (3.5 × 40 − 62.64) / 20 for the rest
-  await expect(page.getByText('3.13', { exact: true })).toBeVisible()
-  await expect(page.getByText('you need 3.87 on average in the 20 credit hours')).toBeVisible()
+  // 50 marks are earned and the model expects a B+: (16 × 3 + 4 × 3.33) / 20, and (3.5 × 40 − 61.32) / 20 for the rest
+  await expect(page.getByText('3.07', { exact: true })).toBeVisible()
+  await expect(page.getByText('you need 3.94 on average in the 20 credit hours')).toBeVisible()
   await page.getByLabel('Grade in Database Systems').selectOption('B')
   await expect(page.getByText('3.00', { exact: true }).first()).toBeVisible()
   await pageIsSound(page)
