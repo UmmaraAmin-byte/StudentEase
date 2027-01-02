@@ -1,0 +1,101 @@
+# Written for the sample students. It is not taken from any student's or teacher's documents.
+title = "Computer Networks"
+code = "CSC339"
+
+[[topics]]
+name = "Layers and models"
+weight = 15
+skill = [0.55, 0.85]
+advice = "Follow one web request down and up the layers, and name what each adds."
+sections = [
+["Why layers", "Each layer offers a service to the layer above and uses the one below. A layer can be replaced without changing the others. The OSI model has seven layers, and the TCP/IP model has four."],
+["Encapsulation", "Each layer adds its own header to the data it gets from above. The transport layer works with segments, the network layer with packets and the link layer with frames. A router reads the packet header, while a switch reads the frame header."],
+]
+questions = [
+["mcq", "easy", "How many layers does the OSI model have?", "7", "4 | That is TCP/IP", "5 | Some textbooks mix the models", "3 | There are more", "TCP/IP has four.", "1.3"],
+["mcq", "medium", "What is the unit of data at the network layer called?", "Packet", "Frame | That is the link layer", "Segment | That is the transport layer", "Bit | That is the physical layer", "Segments, packets, frames.", "2.2"],
+["mcq", "difficult", "A company changes from cable to Wi-Fi. Why do its web applications still work?", "A layer can be replaced without changing the others", "Wi-Fi uses the same frames as cable | The frames differ", "The applications are changed automatically | They stay as they are", "Web pages need no network layer | Every request uses it", "Only the lowest layers change.", "1.2"],
+["tf", "easy", "Each layer adds its own header.", "true", "This is called encapsulation.", "2.1"],
+["tf", "medium", "A switch decides by reading the packet header.", "false", "It reads the frame header. A router reads the packet.", "2.3"],
+["blank", "medium", "Data of the link layer travels in units called ____.", "frames|frame", "segments", "The network layer has packets.", "2.2"],
+]
+
+[[topics]]
+name = "Data link layer"
+weight = 20
+after = "Layers and models"
+why = "It is the layer below the network layer"
+skill = [0.45, 0.7]
+advice = "Draw a switch table and fill it while three computers talk."
+sections = [
+["Local delivery", "The link layer moves frames between neighbours on the same network. Every network card has a MAC address of 48 bits. ARP finds the MAC address that belongs to an IP address."],
+["Sharing the medium", "A switch learns which address is behind each port and sends frames only there. Ethernet detects collisions with CSMA/CD, while Wi-Fi avoids them with CSMA/CA. A checksum at the end of the frame shows damaged bits."],
+]
+questions = [
+["mcq", "medium", "What does ARP find?", "The MAC address for an IP address", "The IP address for a name | That is DNS", "The shortest route | That is routing", "A free IP address | That is DHCP", "It connects both kinds of addresses.", "1.3"],
+["mcq", "easy", "How long is a MAC address?", "48 bits", "32 bits | That is IPv4", "128 bits | That is IPv6", "16 bits | That is a port number", "It is written as six pairs of digits.", "1.2"],
+["mcq", "difficult", "A switch gets a frame for an address that is not in its table. What does it do?", "It sends the frame to all other ports", "It drops the frame | Then new computers could never be reached", "It asks a router | A switch works alone", "It sends it back | The sender needs no copy", "It learns the port from the answer, and sends only there later.", "2.1"],
+["tf", "easy", "Wi-Fi uses CSMA/CA to avoid collisions.", "true", "Ethernet detects them with CSMA/CD.", "2.2"],
+["tf", "medium", "The link layer moves frames between any two networks of the world.", "false", "Only between neighbours on one network.", "1.1"],
+["blank", "medium", "Damaged bits of a frame are found with a ____.", "checksum|crc", "port", "It stands at the end of the frame.", "2.3"],
+]
+
+[[topics]]
+name = "IP addressing and routing"
+weight = 30
+after = "Data link layer"
+why = "A router passes each packet on inside a new frame"
+skill = [0.25, 0.6]
+advice = "Do five subnet tasks by hand, and check them with a calculator afterwards."
+sections = [
+["Addresses", "An IPv4 address has 32 bits and is written as four numbers from 0 to 255. The prefix /24 means that the first 24 bits name the network. A /24 network has 254 addresses for computers, because two are reserved."],
+["Routing", "A router sends each packet by the longest prefix that matches in its table. OSPF knows the whole map of its area and calculates the shortest paths. NAT lets many private addresses share one public address."],
+]
+questions = [
+["mcq", "medium", "How many computers can have an address in a /24 network?", "254", "256 | Two addresses are reserved", "24 | That is the number of network bits", "128 | That is half of it", "256 addresses less 2.", "1.3"],
+["mcq", "difficult", "A table has 10.0.0.0/8 and 10.1.0.0/16. Which entry is used for 10.1.2.3?", "10.1.0.0/16", "10.0.0.0/8 | The longer match wins", "Both, half of the packets each | One entry is chosen", "The default route | A better match exists", "The longest matching prefix wins.", "2.1"],
+["mcq", "medium", "How many bits for computers are left in a /26 network?", "6", "26 | Those name the network", "8 | That is a /24", "4 | That is a /28", "32 less 26.", "1.2"],
+["tf", "easy", "An IPv4 address has 32 bits.", "true", "It is written as four numbers.", "1.1"],
+["tf", "medium", "OSPF knows only its direct neighbours and not the map.", "false", "It knows the whole map of its area.", "2.2"],
+["blank", "medium", "Many private addresses share one public address through ____.", "nat|network address translation", "arp", "Home routers use it.", "2.3"],
+]
+
+[[topics]]
+name = "Transport layer"
+weight = 20
+after = "IP addressing and routing"
+why = "TCP repairs what IP loses"
+skill = [0.4, 0.75]
+advice = "Draw the three steps that open a TCP connection, and one lost segment."
+sections = [
+["TCP and UDP", "TCP delivers all data in order and sends lost segments again. UDP sends without a connection and without a guarantee, which makes it quick. A port number tells which program on a computer gets the data."],
+["Control", "TCP opens a connection with three steps: SYN, SYN-ACK and ACK. Flow control protects a slow receiver from too much data. Congestion control slows the sender down when the network is overloaded."],
+]
+questions = [
+["mcq", "medium", "Which fits a live voice call best?", "UDP", "TCP | Waiting for lost parts would stop the sound", "ARP | It finds addresses", "FTP | It copies files", "A late piece of sound is worth nothing.", "1.2"],
+["mcq", "easy", "What does a port number select?", "The program on a computer", "The computer | That is the IP address", "The network card | That is the MAC address", "The cable | It has no number", "Port 443 is for HTTPS, for example.", "1.3"],
+["mcq", "difficult", "Segments are lost because routers on the way are overloaded. What reacts to this?", "Congestion control", "Flow control | It protects the receiver", "The three-step opening | It only starts the connection", "The port number | It selects a program", "The sender slows down.", "2.3"],
+["tf", "easy", "TCP sends lost segments again.", "true", "UDP does not.", "1.1"],
+["tf", "medium", "Flow control protects the routers of the network.", "false", "It protects a slow receiver.", "2.2"],
+["blank", "medium", "The first segment of a new TCP connection is called ____.", "syn", "fin", "SYN, SYN-ACK, ACK.", "2.1"],
+]
+
+[[topics]]
+name = "Application layer"
+weight = 15
+after = "Transport layer"
+why = "Its programs use TCP or UDP"
+skill = [0.6, 0.85]
+advice = "Open the network tools of your browser and name each step of one page."
+sections = [
+["Names and pages", "DNS turns a name such as example.com into an IP address. HTTP is a protocol of requests and answers, and the server keeps no memory between them. Cookies let a website recognise the same visitor again."],
+["Other services", "HTTPS protects HTTP with TLS, so nobody on the way can read it. SMTP sends email, and IMAP reads it from the server. DHCP gives a computer its IP address when it joins a network."],
+]
+questions = [
+["mcq", "easy", "What does DNS do?", "It turns names into IP addresses", "It gives out IP addresses | That is DHCP", "It encrypts pages | That is TLS", "It sends email | That is SMTP", "People use names, and computers use addresses.", "1.1"],
+["mcq", "medium", "HTTP keeps no memory between requests. How does a shop know who is logged in?", "With a cookie", "With the IP address | Many people can share one", "With the port number | It is the same for all", "With DNS | It only knows names of servers", "The browser sends it with each request.", "1.3"],
+["mcq", "medium", "A phone joins the Wi-Fi of a cafe. What gives it an IP address?", "DHCP", "DNS | It translates names", "SMTP | It sends email", "HTTP | It loads pages", "This happens by itself on joining.", "2.3"],
+["tf", "easy", "HTTPS lets everyone on the way read the page.", "false", "TLS protects it.", "2.1"],
+["tf", "medium", "SMTP is used to send email.", "true", "IMAP is used to read it.", "2.2"],
+["blank", "medium", "The protocol of requests and answers for web pages is ____.", "http", "dns", "With TLS it becomes HTTPS.", "1.2"],
+]

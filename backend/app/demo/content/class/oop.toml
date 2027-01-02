@@ -1,0 +1,101 @@
+# Written for the sample students. It is not taken from any student's or teacher's documents.
+title = "Object Oriented Programming"
+code = "CSC241"
+
+[[topics]]
+name = "Classes and objects"
+weight = 20
+skill = [0.6, 0.9]
+advice = "Model three things on your desk as classes, with their data and their actions."
+sections = [
+["From class to object", "A class describes the data and the methods that its objects have. An object is one instance of a class with its own values. Two objects of one class share the methods but not the data."],
+["Constructors", "A constructor runs when an object is created and gives it a valid start. It has the same name as the class and no return type. A class may have several constructors with different parameters."],
+]
+questions = [
+["mcq", "easy", "What is an object?", "One instance of a class", "A group of classes | That is a package", "A method without parameters | Methods belong to objects", "A file with code | A file can hold many classes", "Each object is made from a class.", "1.2"],
+["mcq", "medium", "When does a constructor run?", "When an object is created", "When the program ends | Nothing is built then", "Each time a method is called | It runs once for each object", "Only when it is called by its own name later | It runs with the creation", "It gives the new object a valid start.", "2.1"],
+["mcq", "difficult", "Two objects of class Account exist, and a deposit goes to the first. What happens to the second?", "Nothing, because each has its own data", "Its balance grows too | Data is not shared", "It is replaced | Objects are independent", "It loses the same amount | Nothing connects the two", "Objects of one class do not share their data.", "1.3"],
+["tf", "easy", "A constructor has the return type void.", "false", "It has no return type at all.", "2.2"],
+["tf", "medium", "A class may have more than one constructor.", "true", "Their parameters must differ.", "2.3"],
+["blank", "medium", "The description from which objects are made is called a ____.", "class", "method", "It describes data and methods.", "1.1"],
+]
+
+[[topics]]
+name = "Encapsulation"
+weight = 20
+after = "Classes and objects"
+why = "It decides what of an object can be seen from outside"
+skill = [0.55, 0.85]
+advice = "Take one class and find every way in which its data could become wrong."
+sections = [
+["Hiding data", "Encapsulation keeps the data of an object private and lets other code use it only through methods. A private member can be used only inside its own class. A setter can refuse a wrong value, such as a negative age."],
+["Why it helps", "The inside of a class can change without changing the code that uses it. A protected member can also be used in subclasses. Public data can be changed from anywhere, which makes mistakes hard to find."],
+]
+questions = [
+["mcq", "medium", "Why is a setter better than a public field?", "It can refuse a wrong value", "It makes the program faster | Speed is not the reason", "It needs less code | It needs a little more", "It hides the class | The class stays visible", "A setter checks before it stores.", "1.3"],
+["mcq", "easy", "Where can a private member be used?", "Only inside its own class", "In every class of the program | That is public", "Only in subclasses | That describes protected better", "Nowhere | The class itself can use it", "Private means inside the class.", "1.2"],
+["mcq", "difficult", "A class stores a price in rupees and later in paisa. Its methods keep their meaning. What must change in other classes?", "Nothing", "Every use of the price | The methods hide the change", "All subclasses must be deleted | Nothing is removed", "The name of the class | The name has nothing to do with it", "The inside can change without changing its users.", "2.1"],
+["tf", "easy", "Public data can be changed from anywhere in the program.", "true", "That is why mistakes are hard to find.", "2.3"],
+["tf", "medium", "A protected member can never be used in a subclass.", "false", "Subclasses may use it.", "2.2"],
+["blank", "medium", "Keeping data private and offering methods for it is called ____.", "encapsulation|data hiding", "inheritance", "The data is enclosed by its methods.", "1.1"],
+]
+
+[[topics]]
+name = "Inheritance"
+weight = 20
+after = "Encapsulation"
+why = "Protected and private decide what a subclass can use"
+skill = [0.45, 0.75]
+advice = "Ask is-a or has-a for ten pairs of things before you draw any arrow."
+sections = [
+["Subclasses", "Inheritance lets a subclass take over the data and methods of its superclass. It fits an is-a relation, such as a car that is a vehicle. The constructor of the superclass runs before the one of the subclass."],
+["Composition", "Composition means that an object holds other objects as parts. It fits a has-a relation, such as a car that has an engine. Deep chains of inheritance make a program hard to change."],
+]
+questions = [
+["mcq", "medium", "Which pair fits inheritance?", "Student and Person", "Car and Engine | A car has an engine", "House and Door | A house has doors", "Team and Player | A team has players", "A student is a person.", "1.2"],
+["mcq", "medium", "In which order do the constructors run when a subclass object is made?", "Superclass first, then subclass", "Subclass first, then superclass | The base must be ready first", "Only the subclass | The superclass part is also built", "Only the superclass | Both run", "The part from the superclass is built first.", "1.3"],
+["mcq", "difficult", "A Library class needs a list of books. Which design fits?", "Library holds Book objects", "Library extends Book | A library is not a book", "Book extends Library | A book is not a library", "Both extend a common class | They share nothing", "A library has books, so this is composition.", "2.2"],
+["tf", "easy", "A subclass takes over methods of its superclass.", "true", "That is the purpose of inheritance.", "1.1"],
+["tf", "medium", "Deep chains of inheritance make a program easier to change.", "false", "Each change can affect every class below.", "2.3"],
+["blank", "medium", "An object that holds other objects as parts is an example of ____.", "composition", "inheritance", "It is the has-a relation.", "2.1"],
+]
+
+[[topics]]
+name = "Polymorphism"
+weight = 25
+after = "Inheritance"
+why = "An overridden method replaces an inherited one"
+skill = [0.3, 0.65]
+advice = "Predict the output of five programs in which a superclass variable holds a subclass object."
+sections = [
+["Overriding and overloading", "Overriding gives an inherited method a new body in the subclass with the same signature. Overloading gives several methods one name with different parameters. The compiler chooses an overloaded method, and the running program chooses an overridden one."],
+["One name, many forms", "A variable of a superclass can hold an object of any subclass. The object and not the variable decides which overridden method runs. New subclasses can be added without changing the code that calls the method."],
+]
+questions = [
+["mcq", "medium", "Two methods are both called add, one with two ints and one with two doubles. What is this?", "Overloading", "Overriding | That needs the same signature in a subclass", "Encapsulation | That hides data", "Recursion | No method calls itself", "One name, different parameters.", "1.2"],
+["mcq", "difficult", "Shape s = new Circle(); s.draw(); Both classes define draw. Which one runs?", "The one of Circle", "The one of Shape | The object decides and not the variable", "Both, one after the other | Only one runs", "None, it is an error | A Circle is a Shape", "The object decides.", "2.2"],
+["mcq", "medium", "When is it decided which overridden method runs?", "While the program runs", "When the code is written | The object is not known yet", "When it is compiled | That is so for overloading", "When it is installed | Nothing is chosen then", "The running program chooses.", "1.3"],
+["tf", "easy", "An overriding method has the same signature as the inherited one.", "true", "Only the body is new.", "1.1"],
+["tf", "medium", "A variable of a subclass type can hold every object of its superclass.", "false", "It is the other way round.", "2.1"],
+["blank", "difficult", "Giving an inherited method a new body in a subclass is called ____.", "overriding|method overriding", "overloading", "The signature stays the same.", "1.1"],
+]
+
+[[topics]]
+name = "Interfaces and exceptions"
+weight = 15
+after = "Polymorphism"
+why = "An interface is used through variables that can hold many classes"
+skill = [0.35, 0.6]
+advice = "Write one interface with two classes, and make one of them throw an exception."
+sections = [
+["Interfaces", "An interface lists methods that a class promises to offer. An abstract class can hold finished methods and cannot be instantiated. In Java a class can implement many interfaces but extend only one class."],
+["Exceptions", "An exception reports that something went wrong while the program runs. Code in a try block is watched, and a matching catch block handles the problem. A finally block runs whether or not there was an exception."],
+]
+questions = [
+["mcq", "medium", "How many classes can a Java class extend?", "One", "None | Every class extends at least Object", "Two | Only interfaces can be many", "Any number | That is true for interfaces", "Many interfaces, but one class.", "1.3"],
+["mcq", "easy", "What does a catch block do?", "It handles the exception", "It prevents every error | It only reacts", "It repeats the code | That needs a loop", "It ends the computer | The program can go on", "A matching catch block handles the problem.", "2.2"],
+["mcq", "difficult", "A file must be closed after success and after failure. Where does this code belong?", "In the finally block", "In the try block | It is left when an exception occurs", "In the catch block | It runs only after a failure", "In the constructor | It runs too early", "finally runs in both cases.", "2.3"],
+["tf", "easy", "An abstract class can be instantiated with new.", "false", "Only its finished subclasses can.", "1.2"],
+["tf", "medium", "An exception is reported while the program runs.", "true", "Mistakes in the grammar are found earlier, by the compiler.", "2.1"],
+["blank", "medium", "A list of methods that a class promises to offer is an ____.", "interface", "object", "The class implements it.", "1.1"],
+]

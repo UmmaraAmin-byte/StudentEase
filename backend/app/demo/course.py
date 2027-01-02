@@ -167,11 +167,38 @@ def _sections(rows: list[list[str]]) -> list[dict[str, str]]:
     return [{"title": title, "text": text} for title, text in rows]
 
 
+# The courses of the sample students say nothing about one student's month.
+_NO_STORY: dict[str, Any] = {
+    "exam_in": 20,
+    "exam_format": "mixed",
+    "target": 75,
+    "uploaded": 0,
+    "mapped": 0,
+    "diagnostic": 0,
+    "quizzes": [],
+    "ready_quiz": 0,
+    "credits": [3, 1],
+    "aim": "B",
+    "graded": {},
+}
+
+
 @lru_cache
 def courses() -> list[Course]:
+    """Those of the demo student."""
+    return _read(CONTENT)
+
+
+@lru_cache
+def class_courses() -> list[Course]:
+    """Those of the sample students: the ones above and more."""
+    return [*courses(), *_read(CONTENT / "class")]
+
+
+def _read(folder: Path) -> list[Course]:
     found = []
-    for file in sorted(CONTENT.glob("*.toml")):
-        data = tomllib.loads(file.read_text("utf-8"))
+    for file in sorted(folder.glob("*.toml")):
+        data = _NO_STORY | tomllib.loads(file.read_text("utf-8"))
         for row in data["topics"]:
             row["sections"] = _sections(row["sections"])
             waiting = [(q, False) for q in row.pop("questions")]

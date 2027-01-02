@@ -22,6 +22,7 @@ import { MarksPage } from './features/marks/marks-page'
 import { MaterialPage } from './features/materials/material-page'
 import { ProgressPage } from './features/progress/progress-page'
 import { ProfilePage } from './features/profile/profile-page'
+import { SamplesPage } from './features/samples/samples-page'
 import { SemestersPage } from './features/semesters/semesters-page'
 import { TopicsPage } from './features/topics/topics-page'
 import { ModelPage } from './features/model/model-page'
@@ -103,6 +104,7 @@ export default function App() {
               <Route path="model" element={<ModelPage />} />
               <Route path="profile" element={<ProfilePage />} />
               <Route path="pass" element={<PassPage />} />
+              <Route path="samples" element={<SamplesPage />} />
               <Route path="admin" element={<AdminPage />} />
             </Route>
             <Route path="*" element={<NotFound />} />
