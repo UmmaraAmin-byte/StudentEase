@@ -225,6 +225,8 @@ def test_a_project_is_never_left_out_silently(student, course) -> None:  # type:
         {"order": 99},
         {"explanation": " "},
         {"question": ""},
+        {"question": "What is a relation according to the material?"},
+        {"question": "Give the specific example mentioned in the course material."},
         {"options": []},
         {"options": [{"text": "Same", "correct": i == 0, "misconception": "m"} for i in range(4)]},
         {"options": [{"text": str(i), "correct": i < 2, "misconception": "m"} for i in range(4)]},

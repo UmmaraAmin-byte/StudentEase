@@ -38,7 +38,7 @@ T = QuestionType
 # The student never sees the passages, so a question cannot point at them.
 POINTS_AT_TEXT = re.compile(
     r"\bthe passages?\b|\b(?:described|stated|mentioned|given|defined|explained|listed|according to"
-    r"|based on)\b.{0,12}\bthe (?:text|lecture|notes)\b",
+    r"|based on)\b.{0,12}\bthe (?:\w+ )?(?:text|lecture|notes|materials?|slides)\b",
     re.IGNORECASE,
 )
 REQUIREMENT = re.compile(r"(?:^|\s)\d{1,2}[.)]\s+(\w+)")
@@ -101,8 +101,8 @@ class Refused(Exception):
 _RULES = """Write exam questions from the passages of a course. Write one for each order.
 Each order gives a topic, a type and a level. Ask only what the passages can answer, and copy a
 quote that proves the answer. A quote is one unbroken piece of the passage, word for word, without
-"..." and never put together from several places. Never mention "the passage" or "the text" in a
-question.
+"..." and never put together from several places. The student sees only the question, so it must
+make sense alone. Never write "the passage", "the text", "the material" or "the lecture" in it.
 
 Levels: easy asks to recall or recognise. medium asks to explain, apply or tell apart.
 difficult asks to analyse, combine ideas or judge a case.
@@ -319,7 +319,9 @@ def check(item: QuestionAnswer, order: Order, passage: Passage, hit: Hit) -> Que
     if not key(body) or not explanation:
         raise Refused("The question or its explanation was empty.")
     if POINTS_AT_TEXT.search(body):
-        raise Refused("It spoke of the passage or the text, which the student does not see.")
+        raise Refused(
+            "It spoke of the passage, the text or the material, which the student does not see."
+        )
     if order.type == T.project:
         tasks = [word.lower() for word in REQUIREMENT.findall(body)]
         if len(tasks) < 4:
