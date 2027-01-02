@@ -99,7 +99,8 @@ def rank(
             .where(Material.category != Category.syllabus)
         )
     vector = embeddings.embed_question(question)
-    by_meaning = db.scalars(found.order_by(Chunk.embedding.cosine_distance(vector)).limit(30)).all()
+    distance = Chunk.embedding.cosine_distance(vector)
+    by_meaning = db.scalars(found.order_by(distance).limit(30)).all()
     # Any of the words may match, and more matches rank higher.
     query = func.to_tsquery(
         "english",
@@ -107,7 +108,8 @@ def rank(
     )
     by_words = db.scalars(
         found.where(Chunk.words.op("@@")(query))
-        .order_by(func.ts_rank_cd(Chunk.words, query).desc())
+        # Many passages match the words equally well. Without the meaning their order is random.
+        .order_by(func.ts_rank_cd(Chunk.words, query).desc(), distance)
         .limit(30)
     ).all()
     # Reciprocal rank fusion: a passage high in both lists comes first.
