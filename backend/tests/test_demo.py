@@ -53,6 +53,12 @@ def test_the_sample_data(student: Student, monkeypatch: pytest.MonkeyPatch, caps
     assert {"quiz", "mock", "diagnostic"} == {t["mode"] for t in tests}
     assert shown.get("me/today").status_code == 200
 
+    (sheet,) = shown.get(f"courses/{courses['CS-314']}/assignments").json()
+    sheet = shown.get(f"assignments/{sheet['id']}").json()
+    assert sheet["stage"] == "ready" and all(p["text"] for p in sheet["parts"])
+    assert len(sheet["sources"]) == 7  # every prepared quote was found in the lectures
+    assert "source_gone" not in {c["kind"] for c in sheet["checks"]}
+
     # Nothing lies in the future, and the history covers a month.
     with Session(get_engine()) as db:
         user = db.scalars(select(User).where(User.email == demo.EMAIL)).one()
@@ -84,9 +90,16 @@ def test_the_sample_data(student: Student, monkeypatch: pytest.MonkeyPatch, caps
         for table in (CourseMarks, GradingRules):
             db.execute(delete(table))
         db.commit()
-    with pytest.raises(SystemExit, match="were added"):
+    with pytest.raises(SystemExit, match="Added marks and a lab exam.$"):
         load.main(["load"])
     assert len(exams()) == 1 and all(m["saved"] for m in shown.get("me/marks").json())
+    with pytest.raises(SystemExit, match="exists already"):
+        load.main(["load"])
+    assert shown.delete(f"assignments/{sheet['id']}").status_code == 204
+    with pytest.raises(SystemExit, match="Added an assignment.$"):
+        load.main(["load"])
+    (again,) = shown.get(f"courses/{lab}/assignments").json()
+    assert again["stage"] == "ready" and again["title"] == sheet["title"]
     with pytest.raises(SystemExit, match="exists already"):
         load.main(["load"])
     load.main(["remove"])

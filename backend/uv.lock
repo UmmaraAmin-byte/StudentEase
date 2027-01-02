@@ -818,6 +818,7 @@ dependencies = [
     { name = "pydantic-settings" },
     { name = "pyjwt" },
     { name = "pypdfium2" },
+    { name = "python-docx" },
     { name = "python-multipart" },
     { name = "python-pptx" },
     { name = "rapidocr" },
@@ -834,7 +835,6 @@ dev = [
     { name = "mypy" },
     { name = "pytest" },
     { name = "pytest-cov" },
-    { name = "python-docx" },
     { name = "ruff" },
 ]
 
@@ -861,6 +861,7 @@ requires-dist = [
     { name = "pydantic-settings" },
     { name = "pyjwt" },
     { name = "pypdfium2" },
+    { name = "python-docx" },
     { name = "python-multipart" },
     { name = "python-pptx" },
     { name = "rapidocr" },
@@ -877,7 +878,6 @@ dev = [
     { name = "mypy" },
     { name = "pytest" },
     { name = "pytest-cov" },
-    { name = "python-docx" },
     { name = "ruff" },
 ]
 

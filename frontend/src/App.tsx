@@ -8,6 +8,9 @@ import { ConfirmPage, ForgotPage, ResetPage } from './features/auth/link-pages'
 import { AdminPage } from './features/admin/admin-page'
 import { PrivacyPage, TermsPage } from './features/legal/legal-pages'
 import { PassPage } from './features/pass/pass-page'
+import { AssignmentPage } from './features/assignments/assignment-page'
+import { AssignmentsPage } from './features/assignments/assignments-page'
+import { TemplatePage } from './features/assignments/template-page'
 import { AssistantPage } from './features/assistant/assistant-page'
 import { TestPage } from './features/tests/test-page'
 import { TestsPage } from './features/tests/tests-page'
@@ -78,6 +81,9 @@ export default function App() {
               <Route path="courses/:courseId" element={<CoursePage />} />
               <Route path="courses/:courseId/topics" element={<TopicsPage />} />
               <Route path="courses/:courseId/assistant/:conversationId?" element={<AssistantPage />} />
+              <Route path="courses/:courseId/assignments" element={<AssignmentsPage />} />
+              <Route path="courses/:courseId/assignments/:assignmentId" element={<AssignmentPage />} />
+              <Route path="courses/:courseId/templates/:templateId" element={<TemplatePage />} />
               <Route path="grades" element={<GradesPage />} />
               <Route path="courses/:courseId/marks" element={<MarksPage />} />
               <Route path="courses/:courseId/progress" element={<ProgressPage />} />

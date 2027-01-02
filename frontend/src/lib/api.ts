@@ -46,6 +46,15 @@ export type Paper = components['schemas']['Paper']
 export type PaperPlan = components['schemas']['PaperOut']
 export type HistoryEvent = components['schemas']['EventOut']
 
+export type AssignmentRow = components['schemas']['AssignmentOut']
+export type AssignmentDetail = components['schemas']['AssignmentDetail']
+export type NewAssignment = components['schemas']['AssignmentIn']
+export type AssignmentPart = components['schemas']['PartOut']
+export type NumberedSource = components['schemas']['NumberedSource']
+export type Template = components['schemas']['TemplateOut']
+export type TemplateDetail = components['schemas']['TemplateDetail']
+export type TemplatePatch = components['schemas']['TemplatePatch']
+
 export class ApiError extends Error {
   status: number
   fields: Record<string, string>

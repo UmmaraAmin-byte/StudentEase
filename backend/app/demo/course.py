@@ -82,6 +82,25 @@ class Chat(BaseModel):
     turns: list[Turn]
 
 
+class AssignmentPart(BaseModel):
+    heading: str
+    question: str = ""
+    marks: float | None = None
+    pieces: list[tuple[str, str]]  # the text and the sentence it rests on, or nothing
+    add: list[str] = []
+    viva: list[tuple[str, str]] = []
+    edited: str = ""  # what the demo student made of it
+
+
+class Assignment(BaseModel):
+    title: str
+    number: str
+    teacher: str
+    due_in: int
+    sheet: str
+    parts: list[AssignmentPart]
+
+
 class Course(BaseModel):
     title: str
     code: str
@@ -103,6 +122,7 @@ class Course(BaseModel):
     extra: list[Extra] = []
     conflict: Conflict | None = None
     chats: list[Chat] = []
+    assignments: list[Assignment] = []
 
     def topic(self, name: str) -> Topic:
         return next(t for t in self.topics if t.name == name)
@@ -171,6 +191,11 @@ def courses() -> list[Course]:
                     (text, by_name[topic].quote(place))
                     for text, topic, place in turn.get("answer", [])
                 ]
+        for part in (p for a in data.get("assignments", []) for p in a["parts"]):
+            part["pieces"] = [
+                (text, by_name[topic].quote(place) if topic else "")
+                for text, topic, place in part["pieces"]
+            ]
         found.append(Course(**data))
     return found
 

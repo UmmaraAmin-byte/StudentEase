@@ -175,3 +175,77 @@ depth = "standard"
 turns = [
 { ask = "When do I use HAVING and when WHERE?", answer = [["Use WHERE to filter rows before they are grouped.", "SQL queries", "2.2"], ["Use HAVING to filter whole groups afterwards. Only HAVING can use aggregate functions such as COUNT.", "SQL queries", "2.3"]], general = "For example: departments with more than 10 people need HAVING COUNT(*) > 10, and people hired after 2020 need WHERE." },
 ]
+
+[[assignments]]
+title = "Normalization and SQL"
+number = "3"
+teacher = "Dr. Sample Teacher"
+due_in = 4
+sheet = """
+Database Systems (CS-314), Assignment 3. Total marks: 20. Submit your own work as one Word file.
+
+Question 1. Define first, second and third normal form. (6 marks)
+
+Question 2. The table Enrolment(StudentID, CourseID, StudentName, CourseTitle, TeacherID, TeacherOffice, Grade) has the key (StudentID, CourseID). Each course has one teacher. Find the dependencies that break second and third normal form, and split the table into third normal form. (8 marks)
+
+Question 3. Write an SQL query that lists every course with the number of its students, also the courses that nobody takes. Run it on your own tables. (6 marks)
+"""
+
+[[assignments.parts]]
+heading = "Introduction"
+pieces = [
+["This assignment shows why repeated facts in a table are a problem, and how normal forms remove them. The last question uses the tables that result from it.", "", ""],
+["Repeated facts cause anomalies. An update must change many rows, and a fact can be lost together with the last row that holds it.", "Normalization", "1.2"],
+]
+
+[[assignments.parts]]
+heading = "Question 1"
+question = "Define first, second and third normal form."
+marks = 6
+pieces = [
+["First normal form: every field of the table holds one value, and not a list of values.", "Normalization", "2.1"],
+["Second normal form: no non-key attribute depends on only a part of a composite key.", "Normalization", "2.2"],
+["Third normal form: no non-key attribute depends on another non-key attribute.", "Normalization", "2.3"],
+["Each form includes the one before it. A table in third normal form is also in second and first normal form.", "", ""],
+]
+viva = [["Can a table with a single-column key break second normal form?", "No. Second normal form is about a part of the key, and a key of one column has no parts."]]
+edited = """
+- First normal form: each field holds a single value, never a list. [2]
+- Second normal form: every non-key attribute needs the whole composite key, not just a part of it. [3]
+- Third normal form: no non-key attribute depends on another non-key attribute. [4]
+
+My way to remember it: every attribute depends on the key, the whole key, and nothing but the key.
+"""
+
+[[assignments.parts]]
+heading = "Question 2"
+question = "The table Enrolment(StudentID, CourseID, StudentName, CourseTitle, TeacherID, TeacherOffice, Grade) has the key (StudentID, CourseID). Each course has one teacher. Find the dependencies that break second and third normal form, and split the table into third normal form."
+marks = 8
+pieces = [
+["StudentName depends only on StudentID. CourseTitle, TeacherID and TeacherOffice depend only on CourseID. These attributes depend on a part of the key, so they break second normal form.", "Normalization", "2.2"],
+["TeacherOffice depends on TeacherID, which is not a key. This breaks third normal form.", "Normalization", "2.3"],
+["| Table | Attributes | Key |\n|---|---|---|\n| Student | StudentID, StudentName | StudentID |\n| Teacher | TeacherID, TeacherOffice | TeacherID |\n| Course | CourseID, CourseTitle, TeacherID | CourseID |\n| Enrolment | StudentID, CourseID, Grade | StudentID, CourseID |", "", ""],
+["The split is lossless. A join of the four tables gives back the original rows.", "Normalization", "3.3"],
+]
+viva = [
+["Why does Grade stay in Enrolment?", "It depends on the whole key. The same student has another grade in another course."],
+["What goes wrong if TeacherOffice stays in Course?", "When a teacher moves, every course of that teacher must be changed, and one could be forgotten."],
+]
+
+[[assignments.parts]]
+heading = "Question 3"
+question = "Write an SQL query that lists every course with the number of its students, also the courses that nobody takes. Run it on your own tables."
+marks = 6
+pieces = [
+["A left join keeps the courses without students, because it keeps every row of the left table.", "SQL queries", "1.2"],
+["```\nSELECT c.CourseTitle, COUNT(e.StudentID) AS Students\nFROM Course c\nLEFT JOIN Enrolment e ON e.CourseID = c.CourseID\nGROUP BY c.CourseID, c.CourseTitle\nORDER BY Students DESC;\n```", "", ""],
+["COUNT(e.StudentID) gives 0 for a course without students, because it ignores nulls. COUNT(*) would count the empty row and give 1.", "SQL queries", "3.3"],
+]
+add = ["a screenshot of the result on your own tables"]
+viva = [["What changes if you use an inner join here?", "Courses without students disappear from the result, because an inner join returns only rows with a partner."]]
+
+[[assignments.parts]]
+heading = "Conclusion"
+pieces = [
+["After the split, each fact stands in one place, so the anomalies of the first table are gone. The query shows that a join can still bring the facts together when they are needed.", "", ""],
+]

@@ -853,6 +853,251 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/assignment-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Templates
+         * @description The one that new assignments get comes first.
+         */
+        get: operations["list_templates_api_v1_assignment_templates_get"];
+        put?: never;
+        /**
+         * Add Template
+         * @description A Word file: an empty template, or an assignment that was handed in before.
+         */
+        post: operations["add_template_api_v1_assignment_templates_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assignment-templates/starter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Starter */
+        post: operations["add_starter_api_v1_assignment_templates_starter_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assignment-templates/{template_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Template */
+        get: operations["read_template_api_v1_assignment_templates__template_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Template
+         * @description Assignments that used it stay, and get the template in use.
+         */
+        delete: operations["delete_template_api_v1_assignment_templates__template_id__delete"];
+        options?: never;
+        head?: never;
+        /** Change Template */
+        patch: operations["change_template_api_v1_assignment_templates__template_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/assignment-templates/{template_id}/sample": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sample File */
+        post: operations["sample_file_api_v1_assignment_templates__template_id__sample_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Open
+         * @description Assignments of every course that are not handed in yet.
+         */
+        get: operations["read_open_api_v1_me_assignments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/courses/{course_id}/assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Assignments */
+        get: operations["list_assignments_api_v1_courses__course_id__assignments_get"];
+        put?: never;
+        /** Create Assignment */
+        post: operations["create_assignment_api_v1_courses__course_id__assignments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/courses/{course_id}/assignments/next": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Next Assignment */
+        get: operations["next_assignment_api_v1_courses__course_id__assignments_next_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assignments/{assignment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Assignment */
+        get: operations["read_assignment_api_v1_assignments__assignment_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Assignment */
+        delete: operations["delete_assignment_api_v1_assignments__assignment_id__delete"];
+        options?: never;
+        head?: never;
+        /** Change Assignment */
+        patch: operations["change_assignment_api_v1_assignments__assignment_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/assignments/{assignment_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retry Assignment */
+        post: operations["retry_assignment_api_v1_assignments__assignment_id__retry_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assignments/{assignment_id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Assignment File
+         * @description The finished assignment in the student's template.
+         */
+        post: operations["assignment_file_api_v1_assignments__assignment_id__file_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assignment-parts/{part_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Save Part */
+        patch: operations["save_part_api_v1_assignment_parts__part_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/assignment-parts/{part_id}/again": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Write Part Again
+         * @description The AI changes one answer as the student wishes.
+         */
+        post: operations["write_part_again_api_v1_assignment_parts__part_id__again_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assignment-parts/{part_id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Undo Part */
+        post: operations["undo_part_api_v1_assignment_parts__part_id__undo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/courses/{course_id}/mastery": {
         parameters: {
             query?: never;
@@ -1480,6 +1725,11 @@ export interface components {
          * @enum {string}
          */
         Activity: "read" | "practice" | "revise" | "mock";
+        /** AgainIn */
+        AgainIn: {
+            /** Wish */
+            wish: string;
+        };
         /** AnswerIn */
         AnswerIn: {
             /** Text */
@@ -1647,6 +1897,131 @@ export interface components {
             /** Max Marks */
             max_marks?: number | null;
         };
+        /** AssignmentDetail */
+        AssignmentDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Course Id
+             * Format: uuid
+             */
+            course_id: string;
+            /** Title */
+            title: string;
+            /** Number */
+            number: string;
+            /** Due On */
+            due_on: string | null;
+            stage: components["schemas"]["DraftStage"];
+            /** Handed In At */
+            handed_in_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Teacher */
+            teacher: string;
+            /** Brief */
+            brief: string;
+            /** Note */
+            note: string | null;
+            /**
+             * Template Id
+             * Format: uuid
+             */
+            template_id: string;
+            /** Template */
+            template: string;
+            /** Parts */
+            parts: components["schemas"]["PartOut"][];
+            /** Sources */
+            sources: components["schemas"]["NumberedSource"][];
+            /** Checks */
+            checks: components["schemas"]["CheckOut"][];
+        };
+        /**
+         * AssignmentIn
+         * @description The questions come as text in `brief`, or from a document of the course.
+         */
+        AssignmentIn: {
+            /**
+             * Title
+             * @default
+             */
+            title: string;
+            /**
+             * Number
+             * @default
+             */
+            number: string;
+            /**
+             * Teacher
+             * @default
+             */
+            teacher: string;
+            /** Due On */
+            due_on?: string | null;
+            /**
+             * Brief
+             * @default
+             */
+            brief: string;
+            /** Material Id */
+            material_id?: string | null;
+            /** Template Id */
+            template_id?: string | null;
+            /**
+             * Wish
+             * @default
+             */
+            wish: string;
+        };
+        /** AssignmentOut */
+        AssignmentOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Course Id
+             * Format: uuid
+             */
+            course_id: string;
+            /** Title */
+            title: string;
+            /** Number */
+            number: string;
+            /** Due On */
+            due_on: string | null;
+            stage: components["schemas"]["DraftStage"];
+            /** Handed In At */
+            handed_in_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** AssignmentPatch */
+        AssignmentPatch: {
+            /** Title */
+            title?: string | null;
+            /** Number */
+            number?: string | null;
+            /** Teacher */
+            teacher?: string | null;
+            /** Due On */
+            due_on?: string | null;
+            /** Template Id */
+            template_id?: string | null;
+            /** Handed In */
+            handed_in?: boolean | null;
+        };
         /** Band */
         Band: {
             /** Letter */
@@ -1670,6 +2045,14 @@ export interface components {
             error: string | null;
             /** Files */
             files: components["schemas"]["MaterialOut"][];
+        };
+        /** Body_add_template_api_v1_assignment_templates_post */
+        Body_add_template_api_v1_assignment_templates_post: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
         };
         /** Body_replace_file_api_v1_materials__material_id__file_put */
         Body_replace_file_api_v1_materials__material_id__file_put: {
@@ -1794,6 +2177,18 @@ export interface components {
          * @enum {string}
          */
         Category: "lecture" | "textbook" | "handwritten" | "assignment" | "lab_manual" | "past_paper" | "syllabus" | "other";
+        /** CheckOut */
+        CheckOut: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "cover" | "empty" | "add" | "unchanged" | "no_source" | "source_gone";
+            /** Text */
+            text: string;
+            /** Part Id */
+            part_id: string | null;
+        };
         /** CheckoutOut */
         CheckoutOut: {
             /** Url */
@@ -1989,6 +2384,22 @@ export interface components {
             /** Strongest */
             strongest: string | null;
         };
+        /** CoverBlock */
+        CoverBlock: {
+            /** Index */
+            index: number;
+            /** Text */
+            text: string;
+        };
+        /** CoverLine */
+        CoverLine: {
+            /** Id */
+            id: string;
+            /** Text */
+            text: string;
+            /** Slots */
+            slots: components["schemas"]["SlotOut"][];
+        };
         /**
          * Coverage
          * @enum {string}
@@ -2027,6 +2438,11 @@ export interface components {
          * @enum {string}
          */
         Depth: "simple" | "standard" | "advanced";
+        /**
+         * DraftStage
+         * @enum {string}
+         */
+        DraftStage: "preparing" | "ready" | "failed";
         /** EarlierSemester */
         EarlierSemester: {
             /** Name */
@@ -2068,6 +2484,14 @@ export interface components {
          * @enum {string}
          */
         ExamFormat: "written" | "mcq" | "mixed" | "practical" | "oral";
+        /**
+         * FileOut
+         * @description `url` is empty while the PDF is being made. Ask again after a second.
+         */
+        FileOut: {
+            /** Url */
+            url: string | null;
+        };
         /**
          * GradedPart
          * @description One row of a marking scheme, such as four quizzes that count 15% together.
@@ -2369,6 +2793,16 @@ export interface components {
          * @enum {string}
          */
         Mode: "quiz" | "diagnostic" | "mock";
+        /**
+         * NewAssignmentOut
+         * @description What the form for a new assignment can fill in by itself.
+         */
+        NewAssignmentOut: {
+            /** Number */
+            number: string;
+            /** Teacher */
+            teacher: string;
+        };
         /** NextOut */
         NextOut: {
             question: components["schemas"]["QuestionOut"] | null;
@@ -2398,6 +2832,53 @@ export interface components {
          * @enum {string}
          */
         NoticeType: "approval" | "question" | "run_finished" | "tasks_moved" | "plan_outdated" | "exam_soon" | "tasks_today";
+        /** NumberedSource */
+        NumberedSource: {
+            /**
+             * Material Id
+             * Format: uuid
+             */
+            material_id: string;
+            /** Material Name */
+            material_name: string;
+            /** Page No */
+            page_no: number;
+            /** Page Label */
+            page_label: string;
+            /** Quote */
+            quote: string;
+            /** Number */
+            number: number;
+        };
+        /** OpenAssignment */
+        OpenAssignment: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Course Id
+             * Format: uuid
+             */
+            course_id: string;
+            /** Title */
+            title: string;
+            /** Number */
+            number: string;
+            /** Due On */
+            due_on: string | null;
+            stage: components["schemas"]["DraftStage"];
+            /** Handed In At */
+            handed_in_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Course */
+            course: string;
+        };
         /** OutcomeLine */
         OutcomeLine: {
             status: components["schemas"]["CallStatus"];
@@ -2503,6 +2984,33 @@ export interface components {
             text: string;
             /** Sources */
             sources: components["schemas"]["PassageRef"][];
+        };
+        /** PartOut */
+        PartOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Heading */
+            heading: string;
+            /** Question */
+            question: string;
+            /** Marks */
+            marks: number | null;
+            /** Text */
+            text: string;
+            /** Drafted */
+            drafted: boolean;
+            /** Can Undo */
+            can_undo: boolean;
+            /** Viva */
+            viva: components["schemas"]["VivaOut"][];
+        };
+        /** PartPatch */
+        PartPatch: {
+            /** Text */
+            text: string;
         };
         /** PassageRef */
         PassageRef: {
@@ -2929,6 +3437,13 @@ export interface components {
             /** Test Payments */
             test_payments: boolean;
         };
+        /** SlotOut */
+        SlotOut: {
+            /** Key */
+            key: string;
+            /** Value */
+            value: string;
+        };
         /** SourceOut */
         SourceOut: {
             /**
@@ -2957,6 +3472,14 @@ export interface components {
          * @enum {string}
          */
         Stage: "preparing" | "ready" | "in_progress" | "marking" | "finished" | "failed";
+        /** StarterIn */
+        StarterIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "assignment" | "lab_report";
+        };
         /**
          * Status
          * @enum {string}
@@ -3043,6 +3566,86 @@ export interface components {
          * @enum {string}
          */
         TaskStatus: "todo" | "done" | "skipped";
+        /**
+         * TemplateDetail
+         * @description `lines` are the words on the cover, with the facts that were found in them.
+         */
+        TemplateDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** In Use */
+            in_use: boolean;
+            /** Details */
+            details: {
+                [key: string]: string;
+            };
+            /** Sections */
+            sections: string[];
+            /** With Questions */
+            with_questions: boolean;
+            /** With References */
+            with_references: boolean;
+            /** Lines */
+            lines: components["schemas"]["CoverLine"][];
+            /** Choices */
+            choices: {
+                [key: string]: string;
+            };
+            /** Start */
+            start: number;
+            /** Blocks */
+            blocks: components["schemas"]["CoverBlock"][];
+        };
+        /** TemplateOut */
+        TemplateOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** In Use */
+            in_use: boolean;
+            /** Details */
+            details: {
+                [key: string]: string;
+            };
+            /** Sections */
+            sections: string[];
+            /** With Questions */
+            with_questions: boolean;
+            /** With References */
+            with_references: boolean;
+        };
+        /** TemplatePatch */
+        TemplatePatch: {
+            /** Name */
+            name?: string | null;
+            /** Details */
+            details?: {
+                [key: string]: string;
+            } | null;
+            /** Choices */
+            choices?: {
+                [key: string]: string;
+            } | null;
+            /** Start */
+            start?: number | null;
+            /** Sections */
+            sections?: string[] | null;
+            /** With Questions */
+            with_questions?: boolean | null;
+            /** With References */
+            with_references?: boolean | null;
+            /** Use */
+            use?: boolean | null;
+        };
         /** TermsIn */
         TermsIn: {
             /**
@@ -3246,6 +3849,13 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** VivaOut */
+        VivaOut: {
+            /** Question */
+            question: string;
+            /** Answer */
+            answer: string;
         };
     };
     responses: never;
@@ -5205,6 +5815,597 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MarkedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_templates_api_v1_assignment_templates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateOut"][];
+                };
+            };
+        };
+    };
+    add_template_api_v1_assignment_templates_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_add_template_api_v1_assignment_templates_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_starter_api_v1_assignment_templates_starter_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StarterIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_template_api_v1_assignment_templates__template_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_template_api_v1_assignment_templates__template_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_template_api_v1_assignment_templates__template_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplatePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sample_file_api_v1_assignment_templates__template_id__sample_post: {
+        parameters: {
+            query?: {
+                format?: "docx" | "pdf";
+            };
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_open_api_v1_me_assignments_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenAssignment"][];
+                };
+            };
+        };
+    };
+    list_assignments_api_v1_courses__course_id__assignments_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_assignment_api_v1_courses__course_id__assignments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    next_assignment_api_v1_courses__course_id__assignments_next_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewAssignmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_assignment_api_v1_assignments__assignment_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_assignment_api_v1_assignments__assignment_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_assignment_api_v1_assignments__assignment_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retry_assignment_api_v1_assignments__assignment_id__retry_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    assignment_file_api_v1_assignments__assignment_id__file_post: {
+        parameters: {
+            query?: {
+                format?: "docx" | "pdf";
+            };
+            header?: never;
+            path: {
+                assignment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_part_api_v1_assignment_parts__part_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                part_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    write_part_again_api_v1_assignment_parts__part_id__again_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                part_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgainIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    undo_part_api_v1_assignment_parts__part_id__undo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                part_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentDetail"];
                 };
             };
             /** @description Validation Error */

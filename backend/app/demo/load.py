@@ -25,6 +25,7 @@ from app import demo
 from app.agents import runs
 from app.config import get_settings
 from app.db.models import (
+    Assignment,
     Base,
     CourseMap,
     Depth,
@@ -58,6 +59,8 @@ from app.services import (
     access,
     account,
     assessments,
+    assignment_templates,
+    assignments,
     assistant,
     cards,
     consents,
@@ -401,6 +404,34 @@ class Student:
             with self.session() as db:
                 assistant.ask(db, assistant.get(db, self.id, row.id), turn.ask)
 
+    def assign(self, c: Course) -> None:
+        """A drafted assignment. One answer is already changed by the student."""
+        with self.session() as db:
+            user = db.get_one(User, self.id)
+            template = assignment_templates.add_starter(db, user, "assignment")
+            details = {"reg_no": "SP24-BSE-000", "semester": "7", "section": "A"}
+            assignment_templates.change(db, template, {"details": {**template.details, **details}})
+        for sheet in c.assignments:
+            with self.session() as db:
+                user = db.get_one(User, self.id)
+                course = academics.get_course(db, self.id, self.courses[c.code])
+                values = {
+                    "title": sheet.title,
+                    "number": sheet.number,
+                    "teacher": sheet.teacher,
+                    "due_on": self.clock.today + timedelta(days=sheet.due_in),
+                    "brief": sheet.sheet.strip(),
+                }
+                made = assignments.create(db, user, course, values).id
+            with self.session() as db:
+                row = assignments.get(db, self.id, made)
+                written = {p.heading: p for p in assignments.parts(db, row)}
+                if row.stage != "ready" or row.note:
+                    raise SystemExit(f"The assignment was not drafted: {row.note}")
+                for part in sheet.parts:
+                    if part.edited:
+                        written[part.heading].text = part.edited.strip()
+
     # --- The end -----------------------------------------------------------------------------
 
     def tidy(self) -> None:
@@ -474,6 +505,8 @@ def play(student: Student, say: bool = True) -> None:
             script.reserved = True
             student.prepare(c, Mode.mock, minutes=c.ready_mock)
             script.reserved = False
+        if c.assignments:
+            student.assign(c)
         student.prepare_paper(c)
         if say:
             print(f"{c.title}: a month of work added")
@@ -481,32 +514,37 @@ def play(student: Student, say: bool = True) -> None:
     student.tidy()
 
 
-def add_new_parts(user_id: uuid.UUID) -> bool:
-    """Give a sample student of an earlier version what has been added since: marks, and a
-    practice lab exam. Nothing that is there already changes."""
+def add_new_parts(user_id: uuid.UUID) -> list[str]:
+    """Give a sample student of an earlier version what has been added since: marks, a practice
+    lab exam, and an assignment. Nothing that is there already changes."""
     student = Student(Clock(demo.ZONE), Script())
     student.id = user_id
     with student.session() as db:
-        if marks.rules(db, user_id):
-            return False
+        no_marks = not marks.rules(db, user_id)
+        no_assignment = db.scalar(select(Assignment.id).limit(1)) is None
         user = db.get_one(User, user_id)
         if user.institution == "Sample University":
             user.institution = INSTITUTION
         found = db.execute(select(CourseRow.code, CourseRow.id).where(CourseRow.user_id == user_id))
         student.courses = {code: course_id for code, course_id in found if code}
-    student.enter_marks()
+    if no_marks:
+        student.enter_marks()
     with playing(student.script), _jobs_here():
         for c in prepared.courses():
-            if c.code in student.courses:
-                student.script.use(c)
+            if c.code not in student.courses:
+                continue
+            student.script.use(c)
+            if no_marks:
                 student.prepare_paper(c)
+            if no_assignment and c.assignments:
+                student.assign(c)
     with student.session() as db:
         db.execute(
             update(Question)
             .where(Question.user_id == user_id, Question.created_at >= student.started)
             .values(llm_model="sample data")
         )
-    return True
+    return ["marks and a lab exam"] * no_marks + ["an assignment"] * no_assignment
 
 
 # --- The command -------------------------------------------------------------------------
@@ -588,8 +626,8 @@ def main(arguments: list[str] | None = None) -> None:
     password = given.password or demo.PASSWORD
     there = find()
     if given.command == "load" and there:
-        if add_new_parts(there):
-            sys.exit(f"{demo.EMAIL} was there already. Its marks and a lab exam were added.")
+        if added := add_new_parts(there):
+            sys.exit(f"{demo.EMAIL} was there already. Added {' and '.join(added)}.")
         sys.exit(f"{demo.EMAIL} exists already. Use reset to make it new.")
     if given.command != "remove":
         if get_settings().public_url.startswith("https") and not given.password:
