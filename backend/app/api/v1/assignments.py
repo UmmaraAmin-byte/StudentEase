@@ -351,11 +351,8 @@ def list_assignments(course_id: uuid.UUID, user: CurrentUser, db: Db) -> object:
 @router.get("/courses/{course_id}/assignments/next")
 def next_assignment(course_id: uuid.UUID, user: CurrentUser, db: Db) -> NewAssignmentOut:
     academics.get_course(db, user.id, course_id)
-    numbers = [
-        int(a.number) for a in assignments.list_all(db, user.id, course_id) if a.number.isdigit()
-    ]
     return NewAssignmentOut(
-        number=str(max(numbers, default=0) + 1),
+        number=assignments.next_number(db, user.id, course_id),
         teacher=assignments.last_teacher(db, user.id, course_id),
     )
 

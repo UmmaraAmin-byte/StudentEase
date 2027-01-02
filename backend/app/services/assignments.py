@@ -129,6 +129,8 @@ def create(db: Session, user: User, course: Course, values: dict[str, object]) -
         row.brief = _sheet(db, user.id, course.id, row.material_id)
     if not row.teacher:  # usually the same person for the whole course
         row.teacher = last_teacher(db, user.id, course.id)
+    if not row.number:
+        row.number = number_on(row.brief) or next_number(db, user.id, course.id)
     if row.template_id:
         assignment_templates.get(db, user.id, row.template_id)
     else:
@@ -137,6 +139,23 @@ def create(db: Session, user: User, course: Course, values: dict[str, object]) -
     db.flush()
     _queue(db, row)
     return row
+
+
+def number_on(sheet: str) -> str:
+    """The number in the heading of a sheet, such as "Assignment # 2"."""
+    found = re.search(
+        r"\b(?:assignment|homework|lab(?:[ \t]+(?:report|task))?)[ \t]*"
+        r"(?:no\b\.?|number|#|-)?[ \t:]*"
+        r"0*([1-9]\d?)\b(?![ \t]*(?:%|marks?\b|points?\b|[./-]\d))",
+        re.sub(r"(?m):[ \t]*(?=\d+[.)][ \t])", ":\n", sheet[:600]),
+        re.I,
+    )
+    return found.group(1) if found else ""
+
+
+def next_number(db: Session, user_id: uuid.UUID, course_id: uuid.UUID) -> str:
+    numbers = [int(a.number) for a in list_all(db, user_id, course_id) if a.number.isdigit()]
+    return str(max(numbers, default=0) + 1)
 
 
 def _sheet(db: Session, user_id: uuid.UUID, course_id: uuid.UUID, material_id: uuid.UUID) -> str:
@@ -313,6 +332,8 @@ def checks(db: Session, row: Assignment, user: User) -> list[Check]:
             what = "1 paragraph is" if len(bare) == 1 else f"{len(bare)} paragraphs are"
             message = f"{what} not from your documents"
             found.append(Check("no_source", message, part.id))
+        elif part.question and OPEN.sub("", text).strip() and not MARK.search(_prose(text)):
+            found.append(Check("no_source", "Nothing here is from your documents", part.id))
     return found
 
 
