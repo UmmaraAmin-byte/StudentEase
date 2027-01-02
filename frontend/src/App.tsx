@@ -8,17 +8,24 @@ import { ConfirmPage, ForgotPage, ResetPage } from './features/auth/link-pages'
 import { AdminPage } from './features/admin/admin-page'
 import { PrivacyPage, TermsPage } from './features/legal/legal-pages'
 import { PassPage } from './features/pass/pass-page'
+import { AssignmentPage } from './features/assignments/assignment-page'
+import { AssignmentsPage } from './features/assignments/assignments-page'
+import { TemplatePage } from './features/assignments/template-page'
 import { AssistantPage } from './features/assistant/assistant-page'
 import { TestPage } from './features/tests/test-page'
 import { TestsPage } from './features/tests/tests-page'
 import { CoursePage } from './features/courses/course-page'
 import { DashboardPage } from './features/dashboard/dashboard-page'
 import { LandingPage } from './features/landing/landing-page'
+import { GradesPage } from './features/marks/grades-page'
+import { MarksPage } from './features/marks/marks-page'
 import { MaterialPage } from './features/materials/material-page'
 import { ProgressPage } from './features/progress/progress-page'
 import { ProfilePage } from './features/profile/profile-page'
+import { SamplesPage } from './features/samples/samples-page'
 import { SemestersPage } from './features/semesters/semesters-page'
 import { TopicsPage } from './features/topics/topics-page'
+import { ModelPage } from './features/model/model-page'
 import { NotificationsPage } from './features/notifications/notifications-page'
 import { AgentsPage } from './features/agents/agents-page'
 import { RunPage } from './features/agents/run-page'
@@ -29,6 +36,7 @@ import { ReviewPage } from './features/review/review-page'
 import { SheetPage } from './features/review/sheet-page'
 import { HistoryPage } from './features/history/history-page'
 import { ApiError } from './lib/api'
+import { KeepPlace } from './lib/place'
 
 const queries = new QueryClient({
   defaultOptions: {
@@ -56,7 +64,8 @@ export default function App() {
   return (
     <QueryClientProvider client={queries}>
       <SessionProvider>
-        <BrowserRouter>
+        <BrowserRouter basename={import.meta.env.BASE_URL}>
+          <KeepPlace />
           <Routes>
             <Route element={<PublicOnly />}>
               <Route index element={<LandingPage />} />
@@ -74,6 +83,11 @@ export default function App() {
               <Route path="courses/:courseId" element={<CoursePage />} />
               <Route path="courses/:courseId/topics" element={<TopicsPage />} />
               <Route path="courses/:courseId/assistant/:conversationId?" element={<AssistantPage />} />
+              <Route path="courses/:courseId/assignments" element={<AssignmentsPage />} />
+              <Route path="courses/:courseId/assignments/:assignmentId" element={<AssignmentPage />} />
+              <Route path="courses/:courseId/templates/:templateId" element={<TemplatePage />} />
+              <Route path="grades" element={<GradesPage />} />
+              <Route path="courses/:courseId/marks" element={<MarksPage />} />
               <Route path="courses/:courseId/progress" element={<ProgressPage />} />
               <Route path="courses/:courseId/plan" element={<PlanPage />} />
               <Route path="courses/:courseId/agents" element={<AgentsPage />} />
@@ -87,8 +101,10 @@ export default function App() {
               <Route path="courses/:courseId/tests/:testId" element={<TestPage />} />
               <Route path="courses/:courseId/materials/:materialId" element={<MaterialPage />} />
               <Route path="history" element={<HistoryPage />} />
+              <Route path="model" element={<ModelPage />} />
               <Route path="profile" element={<ProfilePage />} />
               <Route path="pass" element={<PassPage />} />
+              <Route path="samples" element={<SamplesPage />} />
               <Route path="admin" element={<AdminPage />} />
             </Route>
             <Route path="*" element={<NotFound />} />

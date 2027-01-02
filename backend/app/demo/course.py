@@ -82,6 +82,25 @@ class Chat(BaseModel):
     turns: list[Turn]
 
 
+class AssignmentPart(BaseModel):
+    heading: str
+    question: str = ""
+    marks: float | None = None
+    pieces: list[tuple[str, str]]  # the text and the sentence it rests on, or nothing
+    add: list[str] = []
+    viva: list[tuple[str, str]] = []
+    edited: str = ""  # what the demo student made of it
+
+
+class Assignment(BaseModel):
+    title: str
+    number: str
+    teacher: str
+    due_in: int
+    sheet: str
+    parts: list[AssignmentPart]
+
+
 class Course(BaseModel):
     title: str
     code: str
@@ -95,10 +114,15 @@ class Course(BaseModel):
     mock: tuple[int, int] | None = None  # day and minutes
     ready_quiz: int
     ready_mock: int | None = None  # minutes
+    ready_paper: str | None = None
+    credits: tuple[int, int]  # theory and lab
+    aim: str  # the grade that the student wants
+    graded: dict[str, list[float]]  # the marks so far, for each part of the marking scheme
     topics: list[Topic]
     extra: list[Extra] = []
     conflict: Conflict | None = None
     chats: list[Chat] = []
+    assignments: list[Assignment] = []
 
     def topic(self, name: str) -> Topic:
         return next(t for t in self.topics if t.name == name)
@@ -143,11 +167,38 @@ def _sections(rows: list[list[str]]) -> list[dict[str, str]]:
     return [{"title": title, "text": text} for title, text in rows]
 
 
+# The courses of the sample students say nothing about one student's month.
+_NO_STORY: dict[str, Any] = {
+    "exam_in": 20,
+    "exam_format": "mixed",
+    "target": 75,
+    "uploaded": 0,
+    "mapped": 0,
+    "diagnostic": 0,
+    "quizzes": [],
+    "ready_quiz": 0,
+    "credits": [3, 1],
+    "aim": "B",
+    "graded": {},
+}
+
+
 @lru_cache
 def courses() -> list[Course]:
+    """Those of the demo student."""
+    return _read(CONTENT)
+
+
+@lru_cache
+def class_courses() -> list[Course]:
+    """Those of the sample students: the ones above and more."""
+    return [*courses(), *_read(CONTENT / "class")]
+
+
+def _read(folder: Path) -> list[Course]:
     found = []
-    for file in sorted(CONTENT.glob("*.toml")):
-        data = tomllib.loads(file.read_text("utf-8"))
+    for file in sorted(folder.glob("*.toml")):
+        data = _NO_STORY | tomllib.loads(file.read_text("utf-8"))
         for row in data["topics"]:
             row["sections"] = _sections(row["sections"])
             waiting = [(q, False) for q in row.pop("questions")]
@@ -167,6 +218,11 @@ def courses() -> list[Course]:
                     (text, by_name[topic].quote(place))
                     for text, topic, place in turn.get("answer", [])
                 ]
+        for part in (p for a in data.get("assignments", []) for p in a["parts"]):
+            part["pieces"] = [
+                (text, by_name[topic].quote(place) if topic else "")
+                for text, topic, place in part["pieces"]
+            ]
         found.append(Course(**data))
     return found
 
@@ -214,7 +270,7 @@ def files(course: Course) -> list[tuple[str, bytes]]:
     found += [
         (f"Lecture {n:02} {t.name}.pdf", _pdf(t.name, t.sections)) for n, t in enumerate(taught, 1)
     ]
-    written = [q for t in taught for q in t.questions if q.points]
+    written = [q for t in taught for q in t.questions if q.points and not q.reserved]
     if written:
         text = [Section(title=f"Question {n}", text=q.body) for n, q in enumerate(written, 1)]
         found.append(("Past paper 2025.pdf", _pdf(f"{course.title}, past paper 2025", text)))

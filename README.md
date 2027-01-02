@@ -21,7 +21,16 @@ docker compose exec api python -m app.demo reset    # starts the demo student ag
 docker compose exec api python -m app.demo remove
 ```
 
-It needs no AI key and touches no other account. Its questions and answers were written for this project, not by the AI.
+To see the app with many users, add 500 invented students in four programmes and eight semesters, with courses, marks, files, tests and estimates:
+
+```sh
+docker compose exec api python -m app.demo.students load --count 500   # takes a few minutes and goes on where it stopped
+docker compose exec api python -m app.demo.students remove
+```
+
+The demo student and administrators then get a **Students** page, which lists them and opens any of them. They are labelled as invented, and count neither as students of the app nor as data for training.
+
+Neither needs an AI key or touches another account. The questions and answers were written for this project, not by the AI.
 
 Two parts are optional and set in `.env`:
 
@@ -91,6 +100,8 @@ curl -fsSLO https://raw.githubusercontent.com/UmmaraAmin-byte/StudentEase/main/i
 `bash azure.sh stop` turns the server off to save credit, and `bash azure.sh start` turns it on again.
 
 For a demonstration, a Windows computer with Docker can do without a server and without a domain: double-click `infra\online.cmd`. The first time, it asks you to sign in to a free [Cloudflare](https://dash.cloudflare.com/sign-up) account. It then shows an address that works on any phone while the computer is on, and that stays the same. `infra\online.cmd off` closes it. One upload can be 100 MB at most this way, and the network must let UDP port 7844 out.
+
+Without any computer of your own, a demonstration can run for free on Streamlit and Neon. See [cloud](cloud/README.md).
 
 Then follow the [launch list](docs/launch.md): email, payments, the AI key and the first administrator.
 
@@ -167,7 +178,7 @@ A quiz of 10 questions takes 2 or 3 AI requests to prepare. Marking takes one re
 
 ## How mastery is estimated
 
-After each test the worker sends the results of the course, without the student's ID, to the prediction service. It returns the chance of answering a medium question on each topic right, with a range. With fewer than 5 answers on a topic, the app says so and shows no number. If the service is down, the last estimate stays with its date and the job tries again.
+After each test the worker sends the results of the course, without the student's ID, to the prediction service. It returns the chance of answering a medium question on each topic right, with a range. With fewer than 5 answers on a topic, the app says so and shows no number. Students can allow the model to learn from their answers. It then trains again by itself, and a new version is used only if it is better for students it has not seen. A second model predicts the final exam from the marks so far. If the service is down, the last estimate stays with its date and the job tries again.
 
 An answer counts if it has a key, or if it was marked by AI with high confidence. A question that was never opened does not count.
 
@@ -185,6 +196,17 @@ A new plan needs the student's approval if it is the first one, or if it changes
 ## How the review cards work
 
 Cards are wrong answers, and the sentences that the topic map took from the student's notes. They need no AI requests. After each right answer a card stays away longer: 1, 3, 7, 14 and 30 days, and every card comes back before the exam. A wrong answer starts again at one day, and only the first try of a day counts. At most 10 new sentences start each day. Reviews do not change the estimates, because a question that was seen before shows memory of the question. The code is in `services/cards.py`. The revision sheet puts the same content on a few pages to print.
+
+## How assignments are written
+
+A template is any Word file: a blank one or an old assignment. `services/assignment_file.py` keeps its cover, header, logo and fonts, finds the lines that hold facts such as the name or the teacher, and puts the new body in the look of the old one. The student checks this once, and the template is used for every later assignment. Two ready-made templates are there from the start.
+
+1. The AI splits the assignment sheet into questions. A question is kept only if its words are on the sheet.
+2. It drafts the answers in batches from the passages of the course. A paragraph gets a source number only if its quote is really in the passage. Other paragraphs are marked as not from the documents.
+3. Results, screenshots and opinions are never invented. The draft says `[Add: ...]` where only the student can know.
+4. A list shows what is left: the AI's unchanged words, paragraphs without a source, open places. It informs the student and does not stop the download.
+
+The name and registration number go on the cover and are never sent to the AI. The code is in `services/drafts.py` and `services/assignments.py`.
 
 ## How the agents work
 

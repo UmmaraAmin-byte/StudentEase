@@ -16,6 +16,13 @@ Measured on 1 January 2027 on a test copy with made-up data, on Linux with 4 pro
 
 The backend tests are 643 in all and run 92% of its lines.
 
+### 500 sample students, 2 January 2027
+
+After the 500 invented students and their page were added, every test ran again on the same kind of computer: 789 of 789 backend tests (93% of the lines), 37 of the prediction model, 35 of the web app and 44 of 44 in a browser.
+
+- Loading 500 students took under 5 minutes and made the database 101 MB. With all of them in it, the list came after about 0.3 seconds.
+- `test_samples.py` opens every page of several of them, and checks that real students neither see them nor can be opened, that they never train the model, and that deleting them leaves nothing behind.
+
 ### Performance
 
 Each simulated student opens a page, waits 1 to 3 seconds and goes on. Run for 22 seconds at each size. The load generator ran on the same computer, and only reading pages was measured, not AI answers.

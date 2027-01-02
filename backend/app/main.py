@@ -8,15 +8,19 @@ from app.api.v1 import (
     admin,
     agents,
     assessments,
+    assignments,
     assistant,
     auth,
     cards,
+    marks,
     materials,
     me,
     plans,
     progress,
+    samples,
     site,
     topics,
+    training,
 )
 from app.platform.store import get_redis
 from app.services import operations
@@ -39,11 +43,15 @@ for module in (
     topics,
     assistant,
     assessments,
+    assignments,
     progress,
     plans,
     cards,
+    marks,
+    training,
     agents,
     site,
+    samples,
     admin,
 ):
     app.include_router(module.router, prefix=PREFIX)

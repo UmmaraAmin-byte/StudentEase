@@ -1,0 +1,101 @@
+# Written for the sample students. It is not taken from any student's or teacher's documents.
+title = "Data Structures and Algorithms"
+code = "CSC211"
+
+[[topics]]
+name = "Algorithm analysis"
+weight = 15
+skill = [0.5, 0.8]
+advice = "Count the steps of nested loops for n = 4 and n = 8, and compare."
+sections = [
+["Growth", "Big O describes how the work of an algorithm grows with the size of its input. Constant factors are left out, so 3n + 5 is O(n). Two nested loops over the same n items take O(n^2) steps."],
+["Cases", "The worst case is the input that needs the most steps. Halving the input in every step gives O(log n). A fast algorithm can need more memory, which is called a trade-off of time and space."],
+]
+questions = [
+["mcq", "medium", "What is the order of 3n + 5 steps?", "O(n)", "O(3n) | Constant factors are left out", "O(n^2) | There is no square", "O(1) | The work grows with n", "Only the growth counts.", "1.2"],
+["mcq", "medium", "Two nested loops both run over n items. How many steps is that?", "O(n^2)", "O(2n) | The inner loop runs again for each item", "O(log n) | Nothing is halved", "O(n) | That is one loop", "n rounds of n steps each.", "1.3"],
+["mcq", "difficult", "A search halves 1,000,000 sorted items in each step. About how many steps does it need?", "20", "1,000 | That is the square root", "500,000 | That is the average of a linear search", "2 | Halving needs more than two steps", "2^20 is about one million.", "2.2"],
+["tf", "easy", "The worst case is the input that needs the most steps.", "true", "That is the definition.", "2.1"],
+["tf", "medium", "An algorithm that is faster always needs less memory too.", "false", "Often it needs more memory.", "2.3"],
+["blank", "medium", "The notation that describes the growth of work is called Big ____.", "O", "N", "It is written O(n), for example.", "1.1"],
+]
+
+[[topics]]
+name = "Linked lists"
+weight = 20
+after = "Algorithm analysis"
+why = "Lists and arrays are compared by their number of steps"
+skill = [0.45, 0.75]
+advice = "Draw the boxes and arrows before and after every insertion."
+sections = [
+["Nodes", "A linked list is a chain of nodes, and each node holds a value and a link to the next one. Inserting at the front takes the same time for any length. Reaching the element in the middle means following the links one by one."],
+["Variants", "In a doubly linked list each node also has a link to the one before it. In a circular list the last node links back to the first. If the only link to a node is overwritten, the rest of the list is lost."],
+]
+questions = [
+["mcq", "medium", "What is fast in a linked list?", "Inserting at the front", "Reading element number 500 | The links must be followed", "Binary search | The middle cannot be reached at once", "Reading the last element without a tail link | All links must be followed", "Only one or two links change.", "1.2"],
+["mcq", "easy", "What does a node of a singly linked list hold?", "A value and a link to the next node", "Only a value | The chain needs links", "An index | Lists have no stored index", "Links to all nodes | It knows only the next one", "Value and link make a node.", "1.1"],
+["mcq", "difficult", "New node n goes after node p. Which step must come first?", "n.next = p.next", "p.next = n | Then the rest of the list is lost", "p = n | This only moves a variable", "n.next = null | Then the list ends at n", "The old link must be saved before it is overwritten.", "2.3"],
+["tf", "easy", "In a circular list the last node links to the first.", "true", "So there is no end.", "2.2"],
+["tf", "medium", "The middle element of a linked list can be read in one step.", "false", "The links must be followed one by one.", "1.3"],
+["blank", "medium", "A list whose nodes link forwards and backwards is a ____ linked list.", "doubly|double", "circular", "Each node has two links.", "2.1"],
+]
+
+[[topics]]
+name = "Stacks and queues"
+weight = 20
+after = "Linked lists"
+why = "Both can be built from a linked list"
+skill = [0.6, 0.85]
+advice = "Use a pile of books for a stack and a line of people for a queue."
+sections = [
+["Stacks", "A stack gives back the newest element first, which is called LIFO. Push adds an element at the top, and pop removes it. The calls of functions are kept on a stack."],
+["Queues", "A queue gives back the oldest element first, which is called FIFO. Elements enter at the rear and leave at the front. A circular queue uses the free places at the start of its array again."],
+]
+questions = [
+["mcq", "medium", "Push 1, push 2, push 3, pop. What comes out?", "3", "1 | That would be a queue", "2 | It lies below 3", "Nothing | The stack has three elements", "The newest element leaves first.", "1.1"],
+["mcq", "easy", "Which structure fits print jobs that are done in order of arrival?", "A queue", "A stack | The newest would be printed first", "A tree | Nothing is branched", "An array with random access | The order must be kept", "First in, first out.", "2.1"],
+["mcq", "difficult", "A program must check that brackets such as ( [ ] ) are closed in the right order. What helps most?", "A stack", "A queue | It returns the oldest bracket", "A counter | It cannot see the kinds of brackets", "A sorted list | Order of size does not matter", "The newest open bracket must close first.", "1.1"],
+["tf", "easy", "Function calls are kept on a stack.", "true", "The newest call ends first.", "1.3"],
+["tf", "medium", "Elements enter a queue at the front.", "false", "They enter at the rear.", "2.2"],
+["blank", "medium", "The operation that removes the top element of a stack is ____.", "pop", "push", "Push adds, and the other one removes.", "1.2"],
+]
+
+[[topics]]
+name = "Trees"
+weight = 25
+after = "Stacks and queues"
+why = "Walking through a tree uses a stack or a queue"
+skill = [0.3, 0.65]
+advice = "Insert the same seven numbers in three orders and compare the trees."
+sections = [
+["Binary search trees", "In a binary search tree all smaller values stand on the left and all larger ones on the right. An in-order walk visits the values from small to large. Inserting sorted values makes a tree that is as slow as a list."],
+["Balance and heaps", "An AVL tree rotates nodes so that the heights of two sides differ by at most one. A heap keeps the largest or smallest value at the root. Priority queues are often built with a heap."],
+]
+questions = [
+["mcq", "medium", "Which walk through a binary search tree gives the values in sorted order?", "In-order", "Pre-order | It visits the root first", "Post-order | It visits the root last", "Level by level | It starts at the root", "Left side, node, right side.", "1.2"],
+["mcq", "difficult", "The values 1, 2, 3, 4, 5 are inserted in this order into a plain binary search tree. How high is it?", "5 levels", "3 levels | That is a balanced tree", "2 levels | Five values do not fit", "1 level | Only the root has level one", "Sorted values make a chain.", "1.3"],
+["mcq", "medium", "Which structure is a good base for a priority queue?", "A heap", "A stack | It returns the newest", "A circular list | It has no order of priority", "A plain array without order | The best must be searched", "The best value is at the root.", "2.3"],
+["tf", "easy", "In a binary search tree smaller values stand on the left.", "true", "Larger ones stand on the right.", "1.1"],
+["tf", "medium", "In an AVL tree the heights of two sides can differ by three.", "false", "At most by one.", "2.1"],
+["blank", "medium", "A tree that keeps its largest or smallest value at the root is a ____.", "heap", "list", "It is used for priorities.", "2.2"],
+]
+
+[[topics]]
+name = "Sorting and searching"
+weight = 20
+after = "Algorithm analysis"
+why = "The methods are chosen by their growth"
+skill = [0.4, 0.7]
+advice = "Sort eight cards by hand with each method and count the moves."
+sections = [
+["Sorting", "Bubble sort compares neighbours and swaps them, which takes O(n^2) steps. Merge sort splits the list, sorts both halves and merges them in O(n log n) steps. Quick sort divides the list around a pivot, and a bad pivot makes it slow."],
+["Searching", "Binary search needs a sorted list and halves it in each step. A hash table finds a value by calculating its place from the key. A collision happens when two keys get the same place."],
+]
+questions = [
+["mcq", "medium", "What does binary search need?", "A sorted list", "A linked list | The middle must be reached at once", "Different values only | Equal values are allowed", "A hash function | That is for hash tables", "Otherwise halving would lose the value.", "2.1"],
+["mcq", "medium", "Which method always needs O(n log n) steps?", "Merge sort", "Bubble sort | It needs O(n^2)", "Quick sort with a bad pivot | Then it needs O(n^2)", "Linear search | It does not sort", "It always splits into halves.", "1.2"],
+["mcq", "difficult", "Quick sort always takes the first element as pivot. Which input is bad for it?", "A list that is sorted already", "A list in random order | The parts are then about equal", "A very short list | It is fast for any method", "A list with an odd length | The length does not matter", "One part is then always empty.", "1.3"],
+["tf", "easy", "Bubble sort swaps neighbours.", "true", "It compares them first.", "1.1"],
+["tf", "medium", "A hash table compares the key with every stored value.", "false", "It calculates the place from the key.", "2.2"],
+["blank", "medium", "When two keys get the same place in a hash table, this is a ____.", "collision", "pivot", "It must be resolved, for example with a list.", "2.3"],
+]

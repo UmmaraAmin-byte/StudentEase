@@ -27,7 +27,8 @@ UNIT = "Unit testing checks one part of a program alone."
 INTEGRATION = "Integration testing checks that parts work together."
 KEYED = ["mcq", "true_false", "blank"]
 ALL = [t.value for t in QuestionType]
-POINTS = {"short": 2, "long": 6, "scenario": 4, "programming": 4}
+POINTS = {"short": 2, "long": 6, "scenario": 4, "programming": 4, "project": 10}
+PARTS = "1. Design the tables. 2. Write the code. 3. Add the data. 4. Test it."
 
 
 class Examiner:
@@ -84,6 +85,8 @@ class Examiner:
                 ]
             if kind == "blank":
                 question["question"] += ": it is tested ____"
+            if kind == "project":
+                question["question"] += f" {PARTS}"
             found.append(self.spoil(question))
         return found
 
@@ -198,7 +201,7 @@ def play(student: Student, test: dict, right: list[bool]) -> list[dict]:
 
 
 def test_each_question_has_a_topic_and_a_real_source(student, course) -> None:  # type: ignore[no-untyped-def]
-    test = begin(student, course, mode="mock", types=ALL, minutes=60)
+    test = begin(student, course, mode="mock", types=ALL, minutes=120)
     assert {q["type"] for q in test["questions"]} == set(ALL)
     student.post(f"assessments/{test['id']}/submit")
     for q in student.get(f"assessments/{test['id']}/result").json()["questions"]:
@@ -206,6 +209,12 @@ def test_each_question_has_a_topic_and_a_real_source(student, course) -> None:  
         source = q["source"]
         page = student.get(f"materials/{source['material_id']}/pages/{source['page_no']}").json()
         assert source["quote"] in page["text"]
+
+
+def test_a_project_is_never_left_out_silently(student, course) -> None:  # type: ignore[no-untyped-def]
+    body = {"mode": "mock", "level": "easy", "types": ["mcq", "project"], "minutes": 60}
+    r = student.post(f"courses/{course}/assessments", json=body)
+    assert r.status_code == 422 and "project" in r.text
 
 
 @pytest.mark.parametrize(
@@ -216,6 +225,8 @@ def test_each_question_has_a_topic_and_a_real_source(student, course) -> None:  
         {"order": 99},
         {"explanation": " "},
         {"question": ""},
+        {"question": "What is a relation according to the material?"},
+        {"question": "Give the specific example mentioned in the course material."},
         {"options": []},
         {"options": [{"text": "Same", "correct": i == 0, "misconception": "m"} for i in range(4)]},
         {"options": [{"text": str(i), "correct": i < 2, "misconception": "m"} for i in range(4)]},
@@ -247,6 +258,22 @@ def test_other_formats_are_checked_too(student, course, examiner, kind, change) 
     examiner.spoil = lambda q: q | change
     r = student.post(
         f"courses/{course}/assessments", json={"mode": "mock", "types": [kind], "minutes": 8}
+    )
+    assert student.get(f"assessments/{r.json()['id']}").json()["stage"] == "failed"
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Design a library system.",
+        "A shop. 1. State the clause. 2. Define a group. 3. Explain joins. 4. Write a query.",
+        "1. Draw it. 2. Write it. 3. Fill it. 4. Test it as described in the text.",
+    ],
+)
+def test_a_project_must_be_something_to_build(student, course, examiner, question) -> None:  # type: ignore[no-untyped-def]
+    examiner.spoil = lambda q: q | {"question": question}
+    r = student.post(
+        f"courses/{course}/assessments", json={"mode": "mock", "types": ["project"], "minutes": 60}
     )
     assert student.get(f"assessments/{r.json()['id']}").json()["stage"] == "failed"
 

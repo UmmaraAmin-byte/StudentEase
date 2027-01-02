@@ -65,6 +65,8 @@ jobs:
           npm test
       - name: API types are up to date
         run: ./infra/api-types.sh && git diff --exit-code frontend
+      - name: The website for Streamlit is up to date
+        run: ./cloud/build-site.sh && git diff --exit-code cloud/site && test -z "$(git status --porcelain cloud/site)"
       - name: Browser tests
         # A stand-in on the same machine answers for Gemini, so no key is needed.
         env: { GEMINI_URL: "http://127.0.0.1:4180", GEMINI_API_KEY: stand-in, REGISTER_ATTEMPTS_PER_WINDOW: "200", GEMINI_REQUESTS_PER_MINUTE: "0", GEMINI_REQUESTS_PER_DAY: "0", PRICE_PKR: "500" }
@@ -74,7 +76,7 @@ jobs:
           (cd backend && .venv/bin/celery -A app.workers.tasks worker --beat --concurrency 2 &)
           (cd ml && .venv/bin/uvicorn service.app:app --port 8100 &)
           for i in $(seq 60); do curl -sf http://127.0.0.1:8000/api/v1/health && curl -sf http://127.0.0.1:8100/model > /dev/null && break; sleep 1; done
-          (cd backend && uv run python -m app.demo load)
+          (cd backend && uv run python -m app.demo load && uv run python -m app.demo.students load --count 30)
           cd frontend && npx playwright install --with-deps chromium && npm run e2e
       - uses: actions/upload-artifact@v4
         if: failure()

@@ -38,7 +38,25 @@ export type CallStatus = components['schemas']['CallStatus']
 export type Notice = components['schemas']['NoticeOut']
 export type Readiness = components['schemas']['ReadinessOut']
 export type CourseReadiness = components['schemas']['CourseReadiness']
+export type Grading = components['schemas']['GradingOut']
+export type CourseMarks = components['schemas']['CourseMarksOut']
+export type GradedPart = components['schemas']['GradedPart']
+export type Band = components['schemas']['Band']
+export type Paper = components['schemas']['Paper']
+export type PaperPlan = components['schemas']['PaperOut']
+export type ModelPageData = components['schemas']['ModelPage']
+export type TrainingRun = components['schemas']['TrainingRunOut']
+export type ExamPrediction = components['schemas']['ExamPrediction']
 export type HistoryEvent = components['schemas']['EventOut']
+
+export type AssignmentRow = components['schemas']['AssignmentOut']
+export type AssignmentDetail = components['schemas']['AssignmentDetail']
+export type NewAssignment = components['schemas']['AssignmentIn']
+export type AssignmentPart = components['schemas']['PartOut']
+export type NumberedSource = components['schemas']['NumberedSource']
+export type Template = components['schemas']['TemplateOut']
+export type TemplateDetail = components['schemas']['TemplateDetail']
+export type TemplatePatch = components['schemas']['TemplatePatch']
 
 export class ApiError extends Error {
   status: number
@@ -49,6 +67,12 @@ export class ApiError extends Error {
     this.fields = fields
   }
 }
+
+/** What the host puts in front of every address. Empty, except on Streamlit Community Cloud. */
+const PREFIX: string = import.meta.env.VITE_PATH_PREFIX ?? ''
+
+// Streamlit's proxy drops the Authorization header, and cloud/examready_cloud.py changes this back.
+const LOGIN_HEADER = PREFIX ? 'X-Xsrftoken' : 'Authorization'
 
 // Kept in memory only. The refresh token sits in a cookie that scripts cannot read.
 let accessToken: string | null = null
@@ -62,12 +86,20 @@ export function whenSignedOut(callback: () => void) {
   onSignedOut = callback
 }
 
+/** Streamlit's proxy replaces many errors, so there the real status comes in the content type. */
+async function send(input: RequestInfo, init?: RequestInit): Promise<Response> {
+  const response = await fetch(input, init)
+  const status = /; status=(\d{3})$/.exec(response.headers.get('content-type') ?? '')?.[1]
+  if (!status) return response
+  return new Response(response.body, { status: Number(status), headers: response.headers })
+}
+
 let refreshing: Promise<boolean> | null = null
 
 /** Renew the session. The lock stops two tabs from using the same refresh token at once. */
 export function refreshSession(): Promise<boolean> {
   const renew = async () => {
-    const response = await fetch('/api/v1/auth/refresh', { method: 'POST' })
+    const response = await send(`${PREFIX}/api/v1/auth/refresh`, { method: 'POST' })
     if (response.ok) accessToken = (await response.json()).access_token
     else if (response.status === 401) accessToken = null
     else throw new ApiError(response.status, 'The server is not responding. Try again in a moment.')
@@ -83,25 +115,25 @@ export function refreshSession(): Promise<boolean> {
 
 const session: Middleware = {
   onRequest({ request }) {
-    if (accessToken) request.headers.set('Authorization', `Bearer ${accessToken}`)
+    if (accessToken) request.headers.set(LOGIN_HEADER, `Bearer ${accessToken}`)
     return request
   },
 }
 
 async function fetchWithRenewal(request: Request): Promise<Response> {
   const retry = request.clone()
-  const response = await fetch(request)
+  const response = await send(request)
   if (response.status !== 401 || request.url.includes('/auth/')) return response
   if (!(await refreshSession())) {
     onSignedOut()
     return response
   }
-  retry.headers.set('Authorization', `Bearer ${accessToken}`)
-  return fetch(retry)
+  retry.headers.set(LOGIN_HEADER, `Bearer ${accessToken}`)
+  return send(retry)
 }
 
 export const api = createClient<paths>({
-  baseUrl: window.location.origin,
+  baseUrl: window.location.origin + PREFIX,
   fetch: fetchWithRenewal,
 })
 api.use(session)

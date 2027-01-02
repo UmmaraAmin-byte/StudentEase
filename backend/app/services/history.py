@@ -32,6 +32,12 @@ class Event:
     page: str
 
 
+def _name(test: Assessment) -> str:
+    if test.paper:
+        return f"practice {test.paper.replace('_', ' ')}"
+    return test.mode if test.mode == "quiz" else f"{test.mode} test"
+
+
 def read(db: Session, user_id: uuid.UUID, course_id: uuid.UUID | None = None) -> list[Event]:
     mine = [Course.user_id == user_id]
     if course_id:
@@ -54,7 +60,7 @@ def read(db: Session, user_id: uuid.UUID, course_id: uuid.UUID | None = None) ->
                 test.submitted_at or test.stage_at,
                 "test",
                 course,
-                f"Finished a {test.mode}{'' if test.mode == 'quiz' else ' test'}{result}",
+                f"Finished a {_name(test)}{result}",
                 f"tests/{test.id}",
             )
         )

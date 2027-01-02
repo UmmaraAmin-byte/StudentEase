@@ -9,6 +9,10 @@ mapped = -24
 diagnostic = -23
 quizzes = [[-18, 8], [-11, 8], [-4, 8]]
 ready_quiz = 6
+ready_paper = "lab_final"
+credits = [3, 1]
+aim = "B+"
+graded = { quiz = [8, 6.5, 7, 9], assignment = [9, 8, 7.5, 8.5], midterm = [17], lab_assignment = [8.5, 9, 8, 9], lab_midterm = [19] }
 
 [[topics]]
 name = "Entity-relationship model"
@@ -27,6 +31,9 @@ questions = [
 ["mcq", "difficult", "Students take courses and get one grade for each course. Where does the grade belong?", "In the table of the relationship", "In the student table | A student has many grades", "In the course table | A course gives many grades", "In a table without keys | The grade must name its student and course", "The grade depends on the student and the course together.", "2.3"],
 ["tf", "easy", "A key attribute identifies each instance of an entity.", "true", "That is its purpose.", "1.2"],
 ["blank", "medium", "An entity without a key of its own is called a ____ entity.", "weak", "strong", "It depends on an owner entity.", "1.3"],
+]
+reserved = [
+["short", "easy", "Viva: which table did you make for the many-to-many relationship between students and courses, and what is its key?", "Names a table of its own, such as enrolment|Says that it holds the keys of both sides", "A many-to-many relationship becomes a table of its own, such as enrolment, which holds the keys of both sides.", "2.3", "", "0|0", "", "high"],
 ]
 
 [[topics]]
@@ -48,6 +55,9 @@ questions = [
 ["mcq", "difficult", "A department is deleted and all its employees disappear as well. What was set on the foreign key?", "ON DELETE CASCADE", "ON DELETE SET NULL | The employees would stay without a department", "ON DELETE RESTRICT | The deletion would be refused", "UNIQUE | It does not act on deletion", "Cascade also deletes the rows that refer to the parent.", "2.3"],
 ["tf", "easy", "A foreign key may be null.", "true", "Referential integrity allows a match or null.", "2.2"],
 ["blank", "medium", "The candidate key that is chosen for a table is its ____ key.", "primary", "foreign", "One candidate key becomes the primary key.", "1.2"],
+]
+reserved = [
+["short", "difficult", "Viva: a colleague sets ON DELETE CASCADE on every foreign key of your project. Give one case where it helps and one where it does harm.", "Says that deleting a parent also deletes its rows|Gives a fitting case, such as the lines of an order|Gives a harmful case, such as losing the visits of a doctor who leaves", "Cascade deletes the rows that refer to the parent. That fits order lines, which mean nothing without their order. It does harm if old visits disappear because a doctor left.", "2.3", "", "0|0|0", "", "high"],
 ]
 
 [[topics]]
@@ -73,6 +83,10 @@ questions = [
 ["mcq", "medium", "A query groups 200 employees by 8 departments and selects AVG(salary). How many rows come back?", "8", "200 | Each group gives one row", "1 | That would be without GROUP BY", "1600 | Grouping makes fewer rows, not more", "An aggregate function returns one value for each group.", "2.1"],
 ["mcq", "easy", "What fills the missing columns in a left join?", "Null", "Zero | Zero would be a real value", "An empty text | An empty text is a value too", "The value of the row before | Rows are independent", "Columns without a partner become null.", "1.2"],
 ]
+reserved = [
+["short", "easy", "Viva: your report lists every student, also those without a course. Which join did you use, and what stands in the empty columns?", "Names a left join|Says that missing columns are filled with null", "A left join keeps the students without a partner and fills the missing columns with null.", "1.2", "", "0|0", "", "high"],
+["programming", "medium", "The table enrolment(student_id, course_id, grade) holds one row for each student in each course. Write a query that shows the course_id and the number of students for every course with more than 30 students, the largest course first.", "Selects course_id and COUNT|Groups by course_id|Filters groups with HAVING and not with WHERE|Sorts from the largest to the smallest", "SELECT course_id, COUNT(*) AS students FROM enrolment GROUP BY course_id HAVING COUNT(*) > 30 ORDER BY students DESC;", "2.3", "", "0|0|0|0", "", "high"],
+]
 
 [[topics]]
 name = "Normalization"
@@ -94,6 +108,10 @@ questions = [
 ["blank", "medium", "A split from which a join gives back the original rows is called ____.", "lossless|lossless split|lossless decomposition", "normal", "Nothing is lost and no false rows appear.", "3.3"],
 ["mcq", "difficult", "Deleting the last student of a course also removes the only record of the course fee. What is this?", "A deletion anomaly", "An update anomaly | Nothing had to be changed in many rows", "A lossless split | No table was split", "A referential error | No foreign key is broken", "Deleting a row lost a fact that was stored only there.", "1.2"],
 ["tf", "easy", "Repeated facts can cause update anomalies.", "true", "The same fact must be changed in many rows.", "1.2"],
+]
+reserved = [
+["short", "medium", "Viva: how did you check that your split tables lose no data?", "Joins the new tables again|Compares the result with the original rows", "A split is lossless if a join of the new tables gives back exactly the original rows.", "3.3", "", "0|0", "", "high"],
+["project", "medium", "Project: a clinic keeps all visits in one table:\nvisit(visit_no, visit_date, patient_id, patient_name, patient_phone, doctor_id, doctor_name, room, fee)\nEach visit has one patient and one doctor. Each doctor always works in the same room.\n\n1. Write down the functional dependencies and the key.\n2. Name the highest normal form that the table has, and show one anomaly.\n3. Split it into tables in third normal form.\n4. Write CREATE TABLE statements with primary and foreign keys.\n5. Write a query that gives the total fee for each doctor.\n\nHand in: the dependencies, the statements and the query.", "Names visit_no as the key|Lists the dependencies on patient_id|Lists the dependencies on doctor_id, including the room|Says second normal form, because the key has one attribute|Shows an update, insertion or deletion anomaly|Makes a patient table and a doctor table|Keeps both foreign keys and the fee in the visit table|Declares primary keys for all three tables|Declares both foreign keys|Joins visit and doctor and groups by doctor with SUM(fee)", "Key: visit_no. patient_id gives patient_name and patient_phone. doctor_id gives doctor_name and room. The table is in second normal form but not in third, because non-key attributes depend on patient_id and doctor_id. If a patient changes the phone number, many rows must change.\n\nCREATE TABLE patient (patient_id INT PRIMARY KEY, patient_name TEXT, patient_phone TEXT);\nCREATE TABLE doctor (doctor_id INT PRIMARY KEY, doctor_name TEXT, room TEXT);\nCREATE TABLE visit (visit_no INT PRIMARY KEY, visit_date DATE, fee INT, patient_id INT REFERENCES patient, doctor_id INT REFERENCES doctor);\n\nSELECT d.doctor_name, SUM(v.fee) FROM visit v JOIN doctor d ON d.doctor_id = v.doctor_id GROUP BY d.doctor_id, d.doctor_name;", "2.3", "", "0|0|0|0|0|0|0|0|0|0", "", "high"],
 ]
 
 [[topics]]
@@ -117,6 +135,9 @@ questions = [
 ["tf", "easy", "Isolation means that parallel transactions do not disturb each other.", "true", "It is the I in ACID.", "1.4"],
 ["mcq", "medium", "A report reads a price that another transaction has changed but not committed. What is this?", "A dirty read", "A lost update | Nothing was overwritten", "A cascade | That belongs to foreign keys", "A lossless split | That belongs to normalization", "The data was not committed yet.", "2.1"],
 ]
+reserved = [
+["short", "medium", "Viva: two clerks book the last seat at the same moment, and both see it as free. What is this problem called, and what prevents it?", "Names a lost update|Names locking, such as two-phase locking", "Both read the same value and the second write overwrites the first, so it is a lost update. Two-phase locking prevents it.", "2.2", "", "0|0", "", "high"],
+]
 
 [[topics]]
 name = "Indexing"
@@ -139,9 +160,92 @@ questions = [
 ["blank", "medium", "An index that supports only equality searches is a ____ index.", "hash", "tree", "A hash keeps no order.", "1.3"],
 ]
 
+[[extra]]
+name = "Lab manual.pdf"
+title = "Database Systems, lab manual"
+sections = [
+["Lab 3: Tables and keys", "Objective: create tables with primary and foreign keys. Tasks: 1. Create the tables student, course and enrolment. 2. Add five rows to each. 3. Try to add an enrolment for a student who does not exist, and write down the message."],
+["Lab 6: Joins and groups", "Objective: answer questions about several tables with one query. Tasks: 1. List every student with the courses taken. 2. Show the average grade of each course. 3. Show only courses with more than 30 students."],
+["Lab 9: Small project", "Objective: design a database for a real case. Tasks: 1. Draw the diagram. 2. Bring the tables into third normal form. 3. Write the statements and three useful queries. Hand in the script, and be ready to explain each decision."],
+]
+
 [[chats]]
 day = -10
 depth = "standard"
 turns = [
 { ask = "When do I use HAVING and when WHERE?", answer = [["Use WHERE to filter rows before they are grouped.", "SQL queries", "2.2"], ["Use HAVING to filter whole groups afterwards. Only HAVING can use aggregate functions such as COUNT.", "SQL queries", "2.3"]], general = "For example: departments with more than 10 people need HAVING COUNT(*) > 10, and people hired after 2020 need WHERE." },
+]
+
+[[assignments]]
+title = "Normalization and SQL"
+number = "3"
+teacher = "Dr. Sample Teacher"
+due_in = 4
+sheet = """
+Database Systems (CS-314), Assignment 3. Total marks: 20. Submit your own work as one Word file.
+
+Question 1. Define first, second and third normal form. (6 marks)
+
+Question 2. The table Enrolment(StudentID, CourseID, StudentName, CourseTitle, TeacherID, TeacherOffice, Grade) has the key (StudentID, CourseID). Each course has one teacher. Find the dependencies that break second and third normal form, and split the table into third normal form. (8 marks)
+
+Question 3. Write an SQL query that lists every course with the number of its students, also the courses that nobody takes. Run it on your own tables. (6 marks)
+"""
+
+[[assignments.parts]]
+heading = "Introduction"
+pieces = [
+["This assignment shows why repeated facts in a table are a problem, and how normal forms remove them. The last question uses the tables that result from it.", "", ""],
+["Repeated facts cause anomalies. An update must change many rows, and a fact can be lost together with the last row that holds it.", "Normalization", "1.2"],
+]
+
+[[assignments.parts]]
+heading = "Question 1"
+question = "Define first, second and third normal form."
+marks = 6
+pieces = [
+["First normal form: every field of the table holds one value, and not a list of values.", "Normalization", "2.1"],
+["Second normal form: no non-key attribute depends on only a part of a composite key.", "Normalization", "2.2"],
+["Third normal form: no non-key attribute depends on another non-key attribute.", "Normalization", "2.3"],
+["Each form includes the one before it. A table in third normal form is also in second and first normal form.", "", ""],
+]
+viva = [["Can a table with a single-column key break second normal form?", "No. Second normal form is about a part of the key, and a key of one column has no parts."]]
+edited = """
+- First normal form: each field holds a single value, never a list. [2]
+- Second normal form: every non-key attribute needs the whole composite key, not just a part of it. [3]
+- Third normal form: no non-key attribute depends on another non-key attribute. [4]
+
+My way to remember it: every attribute depends on the key, the whole key, and nothing but the key.
+"""
+
+[[assignments.parts]]
+heading = "Question 2"
+question = "The table Enrolment(StudentID, CourseID, StudentName, CourseTitle, TeacherID, TeacherOffice, Grade) has the key (StudentID, CourseID). Each course has one teacher. Find the dependencies that break second and third normal form, and split the table into third normal form."
+marks = 8
+pieces = [
+["StudentName depends only on StudentID. CourseTitle, TeacherID and TeacherOffice depend only on CourseID. These attributes depend on a part of the key, so they break second normal form.", "Normalization", "2.2"],
+["TeacherOffice depends on TeacherID, which is not a key. This breaks third normal form.", "Normalization", "2.3"],
+["| Table | Attributes | Key |\n|---|---|---|\n| Student | StudentID, StudentName | StudentID |\n| Teacher | TeacherID, TeacherOffice | TeacherID |\n| Course | CourseID, CourseTitle, TeacherID | CourseID |\n| Enrolment | StudentID, CourseID, Grade | StudentID, CourseID |", "", ""],
+["The split is lossless. A join of the four tables gives back the original rows.", "Normalization", "3.3"],
+]
+viva = [
+["Why does Grade stay in Enrolment?", "It depends on the whole key. The same student has another grade in another course."],
+["What goes wrong if TeacherOffice stays in Course?", "When a teacher moves, every course of that teacher must be changed, and one could be forgotten."],
+]
+
+[[assignments.parts]]
+heading = "Question 3"
+question = "Write an SQL query that lists every course with the number of its students, also the courses that nobody takes. Run it on your own tables."
+marks = 6
+pieces = [
+["A left join keeps the courses without students, because it keeps every row of the left table.", "SQL queries", "1.2"],
+["```\nSELECT c.CourseTitle, COUNT(e.StudentID) AS Students\nFROM Course c\nLEFT JOIN Enrolment e ON e.CourseID = c.CourseID\nGROUP BY c.CourseID, c.CourseTitle\nORDER BY Students DESC;\n```", "", ""],
+["COUNT(e.StudentID) gives 0 for a course without students, because it ignores nulls. COUNT(*) would count the empty row and give 1.", "SQL queries", "3.3"],
+]
+add = ["a screenshot of the result on your own tables"]
+viva = [["What changes if you use an inner join here?", "Courses without students disappear from the result, because an inner join returns only rows with a partner."]]
+
+[[assignments.parts]]
+heading = "Conclusion"
+pieces = [
+["After the split, each fact stands in one place, so the anomalies of the first table are gone. The query shows that a join can still bring the facts together when they are needed.", "", ""],
 ]

@@ -15,13 +15,19 @@ from app.db.models import (
     Approval,
     Assessment,
     AssessmentItem,
+    Assignment,
+    AssignmentPart,
+    AssignmentSource,
+    AssignmentTemplate,
     CardState,
     Chunk,
     Citation,
     Conversation,
     Course,
     CourseMap,
+    CourseMarks,
     GradeReview,
+    GradingRules,
     Mastery,
     MasteryHistory,
     Material,
@@ -83,6 +89,13 @@ def pair(new_student):  # type: ignore[no-untyped-def]
     owner.map = add_map(*ids)
     owner.map |= add_test_and_chat(*ids, owner.map["topic_id"])
     owner.map |= add_plan_and_run(*ids, owner.map["topic_id"])
+    owner.map |= add_assignment(owner, *ids)
+    grading = owner.get("me/grading").json()
+    del grading["saved"]
+    assert owner.put("me/grading", json=grading).status_code == 200
+    marks = owner.get(f"courses/{course['id']}/marks").json()
+    del marks["saved"], marks["course_id"]
+    assert owner.put(f"courses/{course['id']}/marks", json=marks).status_code == 200
     return owner, stranger, semester, course
 
 
@@ -219,6 +232,36 @@ def add_plan_and_run(
         return ids
 
 
+def add_assignment(
+    owner: Student, user_id: uuid.UUID, course_id: uuid.UUID
+) -> dict[str, uuid.UUID]:
+    """A finished draft with one source."""
+    made = owner.post("assignment-templates/starter", json={"kind": "assignment"})
+    template = uuid.UUID(made.json()["id"])
+    base = {"user_id": user_id}
+    with Session(get_engine()) as db:
+        act_as(db, user_id)
+        row = Assignment(
+            **base, course_id=course_id, template_id=template, title="T", brief="b", stage="ready"
+        )
+        db.add(row)
+        db.flush()
+        part = AssignmentPart(
+            **base, assignment_id=row.id, position=1, heading="Q", text="x [1]", before="y"
+        )
+        source = AssignmentSource(
+            **base, assignment_id=row.id, number=1, material_id=db.scalars(select(Material.id)).one(),
+            page_no=1, page_label="Part 1", quote="q",
+        )  # fmt: skip
+        db.add_all([part, source])
+        db.flush()
+        ids = {"template_id": template, "assignment_id": row.id, "part_id": part.id}
+        db.commit()
+        return ids
+
+
+ASSIGNMENT_TABLES = (AssignmentTemplate, Assignment, AssignmentPart, AssignmentSource)
+MARK_TABLES = (GradingRules, CourseMarks)
 PLAN_TABLES = (AgentRun, ToolCall, StudyPlan, StudyTask, Approval, Notification, Readiness)
 MAP_TABLES = (
     CourseMap,
@@ -279,6 +322,15 @@ CHANGES = {
     ("POST", "/api/v1/answers/{answer_id}/review"): {"reason": "Taken"},
     ("GET", "/api/v1/courses/{course_id}/mastery"): None,
     ("GET", "/api/v1/courses/{course_id}/readiness"): None,
+    ("GET", "/api/v1/courses/{course_id}/marks"): None,
+    ("GET", "/api/v1/courses/{course_id}/exam-prediction"): None,
+    ("PUT", "/api/v1/courses/{course_id}/marks"): {
+        "theory_credits": 3,
+        "lab_credits": 0,
+        "lab_share": 0,
+        "parts": [{"kind": "final", "name": "F", "weight": 100, "marks": [{"out_of": 50}]}],
+    },
+    ("GET", "/api/v1/courses/{course_id}/papers"): None,
     ("GET", "/api/v1/courses/{course_id}/cards"): None,
     ("POST", "/api/v1/courses/{course_id}/cards"): {
         "question_id": str(uuid.uuid4()),
@@ -297,7 +349,24 @@ CHANGES = {
     ("POST", "/api/v1/agent-runs/{run_id}/reply"): {"text": "Taken"},
     ("POST", "/api/v1/agent-runs/{run_id}/cancel"): None,
     ("POST", "/api/v1/agent-runs/{run_id}/resume"): None,
+    ("GET", "/api/v1/assignment-templates/{template_id}"): None,
+    ("PATCH", "/api/v1/assignment-templates/{template_id}"): {"name": "Taken"},
+    ("DELETE", "/api/v1/assignment-templates/{template_id}"): None,
+    ("POST", "/api/v1/assignment-templates/{template_id}/sample"): None,
+    ("GET", "/api/v1/courses/{course_id}/assignments"): None,
+    ("GET", "/api/v1/courses/{course_id}/assignments/next"): None,
+    ("POST", "/api/v1/courses/{course_id}/assignments"): {"brief": "Taken"},
+    ("GET", "/api/v1/assignments/{assignment_id}"): None,
+    ("PATCH", "/api/v1/assignments/{assignment_id}"): {"title": "Taken"},
+    ("DELETE", "/api/v1/assignments/{assignment_id}"): None,
+    ("POST", "/api/v1/assignments/{assignment_id}/retry"): None,
+    ("POST", "/api/v1/assignments/{assignment_id}/file"): None,
+    ("PATCH", "/api/v1/assignment-parts/{part_id}"): {"text": "Taken"},
+    ("POST", "/api/v1/assignment-parts/{part_id}/again"): {"wish": "Taken"},
+    ("POST", "/api/v1/assignment-parts/{part_id}/undo"): None,
     ("PATCH", "/api/v1/admin/accounts/{account_id}"): {"closed": True},
+    # Opens invented students only. More in test_samples.py.
+    ("POST", "/api/v1/samples/{student_id}/open"): None,
 }
 
 
@@ -316,6 +385,7 @@ def test_a_stranger_gets_not_found(pair, operation) -> None:  # type: ignore[no-
         material_id=owner.batch["files"][0]["id"],
         number=1,
         account_id=owner.get("me").json()["id"],
+        student_id=owner.get("me").json()["id"],
         **owner.map,
     )
     before = owner.get(f"courses/{course['id']}/materials").json()
@@ -331,10 +401,12 @@ def test_a_stranger_gets_not_found(pair, operation) -> None:  # type: ignore[no-
         "me/notifications",
         "approvals",
         f"agent-runs/{owner.map['run_id']}",
+        "me/marks",
     )
-    private = (*private, f"courses/{course['id']}/plan")
+    private = (*private, f"courses/{course['id']}/plan", "assignment-templates", "me/assignments")
+    private = (*private, f"assignments/{owner.map['assignment_id']}")
     others_before = [owner.get(path).json() for path in private]
-    assert all(others_before) and others_before[5]["proposal"]["tasks"]
+    assert all(others_before) and others_before[6]["proposal"]["tasks"]
     result_before, chat_before = owner.get(test).json(), owner.get(chat).json()
     assert result_before["questions"][0]["marks"] == 1 and chat_before[0]["paragraphs"]
     assert before["items"][0]["status"] == "ready"
@@ -387,6 +459,8 @@ def test_the_database_hides_rows_even_without_a_filter(pair) -> None:  # type: i
                 *TEST_TABLES,
                 *CHAT_TABLES,
                 *PLAN_TABLES,
+                *ASSIGNMENT_TABLES,
+                *MARK_TABLES,
             ):
                 assert len(db.scalars(select(table)).all()) == expected
 

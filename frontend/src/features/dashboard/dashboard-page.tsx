@@ -9,7 +9,9 @@ import { countdown, daysUntil, formatExam } from '../../lib/dates'
 import { formatNames } from '../courses/course-form'
 import { useCourses } from '../courses/queries'
 import { FirstSteps } from '../courses/steps'
+import { AssignmentsDue } from './assignments-due'
 import { CardsDue } from './cards-due'
+import { GradeGlance } from './grade-glance'
 import { ReadinessList } from './readiness-list'
 import { Today } from './today'
 
@@ -79,6 +81,7 @@ export function DashboardPage() {
         <div className="peer min-w-0 flex-1 empty:hidden">
           {courses.data.length > 0 && <FirstSteps courseId={(next?.course ?? courses.data[0]).id} />}
           <Today />
+          <AssignmentsDue />
           <CardsDue />
         </div>
         <div className="min-w-0 lg:w-88 lg:peer-empty:w-full">
@@ -110,6 +113,7 @@ export function DashboardPage() {
             </section>
           )}
 
+          <GradeGlance />
           <ReadinessList />
 
           {undated.length > 0 && (

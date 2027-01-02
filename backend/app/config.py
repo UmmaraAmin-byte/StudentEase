@@ -22,6 +22,7 @@ class Settings(BaseSettings):
 
     s3_endpoint: str
     s3_bucket: str = "examready"
+    s3_region: str = "us-east-1"
     s3_access_key: str
     s3_secret_key: SecretStr
     file_link_minutes: int = 5
@@ -31,8 +32,15 @@ class Settings(BaseSettings):
     max_zip_ratio: int = 100
     # Seconds that one file may take to read. It covers a long scanned book.
     extract_timeout: int = 1500
+    # Address space that reading one file may use. Above it, only that file fails.
+    extract_memory_mb: int = 8192
+    # Seconds between the jobs that look for stuck files and open payments. A database that is paid
+    # by the hour, or free for some hours, can only sleep in between.
+    housekeeping_seconds: int = 120
     # The address students use, for links in emails and the way back from a payment.
     public_url: str = "http://localhost:8080"
+    # What the host puts in front of every address, such as "/~/+" on Streamlit Community Cloud.
+    path_prefix: str = ""
     # Shown in the terms and the privacy page. The law asks for a real name and address.
     operator_name: str = ""
     operator_contact: str = ""

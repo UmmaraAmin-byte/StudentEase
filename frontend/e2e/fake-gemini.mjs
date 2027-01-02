@@ -4,6 +4,8 @@ import { createServer } from 'node:http'
 
 const names = ['Unit testing', 'Integration testing', 'Regression testing']
 
+const points = { short: 2, scenario: 4, programming: 4, long: 6, project: 10 }
+
 function answer(rule, text) {
   const passages = [...text.matchAll(/<passage id="(\d+)">\n([\s\S]*?)\n<\/passage>/g)]
   const topics = [...text.matchAll(/<topic id="(\d+)">(.*?)<\/topic>/g)].map(([, id, name]) => [+id, name])
@@ -43,6 +45,24 @@ function answer(rule, text) {
       general: 'For example, testing one function of a calculator.',
     }
   }
+  if (rule.startsWith('Split a teacher')) {
+    const asked = [...text.matchAll(/^(Question \d+)[.:] (.*?) \((\d+) marks\)$/gm)]
+    return { title: 'Kinds of tests', parts: asked.map(([, label, question, marks]) => ({ label, question, marks: +marks })) }
+  }
+  if (rule.startsWith('Write a first draft') || rule.startsWith("Write a student's answer")) {
+    const again = rule.startsWith("Write a student's answer")
+    const known = passages.find(([, , p]) => p.includes(`${names[0]} checks`))
+    const answer = {
+      pieces: [
+        { text: again ? 'A shorter answer.' : 'A unit test looks at one part only.', citations: known ? [{ passage: +known[1], quote: 'Unit testing checks one part alone.' }] : [] },
+        ...(again ? [] : [{ text: 'A calculator is a good example.', citations: [] }, { text: '```\nassert add(1, 2) == 3\n```', citations: [] }]),
+      ],
+      add_yourself: again ? [] : ['a screenshot of your test run'],
+    }
+    if (again) return answer
+    const viva = [{ question: 'Why one part alone?', answer: 'Then a failure shows where the fault is.' }]
+    return { parts: [...text.matchAll(/<part id="(\d+)"/g)].map(([, id]) => ({ part: +id, ...answer, viva })) }
+  }
   if (rule.startsWith('Write exam questions')) {
     const orders = [...text.matchAll(/<order id="(\d+)" type="(\w+)" level="(\w+)">(.*?)<\/order>/g)]
     return {
@@ -50,7 +70,7 @@ function answer(rule, text) {
         const [, passage, content] = passages.find(([, , p]) => p.includes(`${topic} checks`)) ?? passages[0]
         return {
           order: +id,
-          question: `Sample ${level} question ${Math.random().toString(36).slice(2, 7)} about ${topic}`,
+          question: `Sample ${level} question ${Math.random().toString(36).slice(2, 7)} about ${topic}${type === 'project' ? ' 1. Design it. 2. Write it. 3. Fill it. 4. Test it.' : ''}`,
           options:
             type === 'mcq'
               ? ['The right one', 'Wrong one', 'Another wrong one', 'A third wrong one'].map((t, i) => ({
@@ -61,7 +81,7 @@ function answer(rule, text) {
               : [],
           is_true: type === 'true_false' ? true : null,
           accepted: [],
-          marking_points: type === 'short' ? ['Says what is tested', 'Says when'] : [],
+          marking_points: Array.from({ length: points[type] ?? 0 }, (_, i) => ['Says what is tested', 'Says when'][i] ?? `Point ${i + 1}`),
           explanation: 'Because the lecture says so.',
           passage: +passage,
           quote: quoted(content),

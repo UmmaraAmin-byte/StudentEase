@@ -1,0 +1,7 @@
+redis-server
+libreoffice-writer
+libreoffice-impress
+fonts-liberation
+fonts-dejavu
+libgl1
+libglib2.0-0

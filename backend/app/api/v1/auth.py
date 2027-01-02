@@ -1,3 +1,4 @@
+import logging
 from typing import Annotated
 
 from fastapi import APIRouter, Cookie, Request, Response
@@ -10,10 +11,11 @@ from app.errors import AppError
 from app.platform import counters, mail
 from app.platform.rate_limit import limit
 from app.platform.security import check_password, create_access_token
-from app.services import auth, email_links
+from app.services import auth, email_links, samples
 from app.workers import tasks
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+log = logging.getLogger("examready")
 COOKIE = "examready_refresh"
 COOKIE_PATH = "/api/v1/auth"
 RefreshCookie = Annotated[str | None, Cookie(alias=COOKIE)]
@@ -25,15 +27,21 @@ def _set_cookie(response: Response, token: str) -> None:
         COOKIE,
         token,
         max_age=settings.refresh_token_days * 86400,
-        path=COOKIE_PATH,
+        path=settings.path_prefix + COOKIE_PATH,
         httponly=True,
         secure=settings.cookie_secure,
         samesite="strict",
     )
 
 
-def _start_session(db: Db, response: Response, user: User) -> TokenOut:
+def start_session(db: Db, response: Response, user: User) -> TokenOut:
     db.flush()
+    if samples.is_sample(db, user.id):
+        # Their plans are not checked every hour, so it is done when somebody looks.
+        try:
+            tasks.check_plans.delay(str(user.id))
+        except tasks.QUEUE_ERRORS:
+            log.exception("The job queue is not reachable")
     _set_cookie(response, auth.issue_refresh_token(db, user.id))
     return TokenOut(access_token=create_access_token(user.id))
 
@@ -47,7 +55,7 @@ def register(body: RegisterIn, request: Request, response: Response, db: Db) -> 
     limit("register", _ip(request), get_settings().register_attempts_per_window)
     given = body.model_dump(exclude={"is_adult", "accepts_terms"})
     user = auth.register(db, **given)
-    token = _start_session(db, response, user)
+    token = start_session(db, response, user)
     counters.add("signups")
     if mail.is_configured():
         db.commit()
@@ -103,14 +111,14 @@ def change_password(body: PasswordIn, user: CurrentUser, response: Response, db:
         message = "This password is not correct"
         raise AppError(422, "wrong_password", message, {"current": message})
     auth.set_password(db, user, body.new)
-    return _start_session(db, response, user)
+    return start_session(db, response, user)
 
 
 @router.post("/login")
 def login(body: LoginIn, request: Request, response: Response, db: Db) -> TokenOut:
     allowed = get_settings().login_attempts_per_window
     limit("login", f"{_ip(request)}|{body.email.lower()}", allowed)
-    return _start_session(db, response, auth.log_in(db, **body.model_dump()))
+    return start_session(db, response, auth.log_in(db, **body.model_dump()))
 
 
 @router.post("/refresh")
@@ -129,4 +137,4 @@ def refresh(response: Response, db: Db, token: RefreshCookie = None) -> TokenOut
 def logout(response: Response, db: Db, token: RefreshCookie = None) -> None:
     if token:
         auth.log_out(db, token)
-    response.delete_cookie(COOKIE, path=COOKIE_PATH)
+    response.delete_cookie(COOKIE, path=get_settings().path_prefix + COOKIE_PATH)

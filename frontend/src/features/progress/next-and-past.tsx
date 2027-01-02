@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { formatShortDay } from '../../lib/dates'
 import { usePlan } from '../plan/queries'
 import { taskName } from '../plan/tasks'
-import { modeNames, percent } from '../tests/names'
+import { percent, testName } from '../tests/names'
 import { useTests } from '../tests/queries'
 
 const list = 'mt-3 divide-y divide-line rounded-2xl border border-line bg-surface'
@@ -43,7 +43,7 @@ export function PastTests({ courseId }: { courseId: string }) {
         {done.map((t) => (
           <li key={t.id}>
             <Link to={`/courses/${courseId}/tests/${t.id}`} className={`${row} hover:bg-page`}>
-              <span className="flex-1 font-semibold">{modeNames[t.mode]}</span>
+              <span className="flex-1 font-semibold">{testName(t)}</span>
               <span className="text-sm text-muted">{formatShortDay(t.created_at)}</span>
               <span className="w-12 text-right font-semibold tabular-nums">
                 {percent(t.marks ?? 0, t.max_marks!)}%

@@ -29,9 +29,12 @@ from app.db.models import (
     ModelVersion,
     Purpose,
     Question,
+    SampleStudent,
     Stage,
     Topic,
     TrainingInteraction,
+    TrainingRun,
+    TrainingStatus,
 )
 
 ENOUGH = 5  # answers on a topic. With fewer, the app says that there is not enough evidence.
@@ -107,17 +110,56 @@ class _Model(BaseModel):
     metrics: dict[str, float]
 
 
-def _call(method: str, path: str, body: object = None) -> dict[str, object]:
+def call(method: str, path: str, body: object = None, timeout: float = 10) -> dict[str, object]:
     try:
-        reply = httpx.request(method, get_settings().ml_url + path, json=body, timeout=10)
+        reply = httpx.request(method, get_settings().ml_url + path, json=body, timeout=timeout)
         reply.raise_for_status()
         return dict(reply.json())
     except (httpx.HTTPError, ValueError) as error:
         raise PredictionUnavailable(type(error).__name__) from error
 
 
-def predict(found: Sequence[Result], topics: Sequence[uuid.UUID]) -> tuple[_Model, list[_Topic]]:
+def base_model() -> _Model:
+    """The tested model that the service loaded."""
+    try:
+        return _Model.model_validate(call("GET", "/model"))
+    except ValidationError as error:
+        raise PredictionUnavailable("The answer has another form") from error
+
+
+def learned(db: Session, base: _Model) -> TrainingRun | None:
+    """What was learned from the students, if the last training was good enough to be used. It fits
+    only the model that it started from."""
+    last = db.scalar(
+        select(TrainingRun)
+        .where(TrainingRun.practice.is_(False), TrainingRun.status == TrainingStatus.finished)
+        .order_by(TrainingRun.created_at.desc())
+        .limit(1)
+    )
+    fits = last and last.used and last.base_fingerprint == base.fingerprint
+    return last if fits else None
+
+
+def _with(base: _Model, run: TrainingRun) -> _Model:
+    """The tested model together with what it learned is a model of its own."""
+    mark = hashlib.sha256(f"{base.fingerprint}{run.trees}".encode()).hexdigest()
+    return _Model(
+        name=f"{base.name}-plus-{run.students}-students",
+        fingerprint=mark,
+        metrics=(run.result or {})["after"],
+    )
+
+
+def predict(
+    db: Session,
+    found: Sequence[Result],
+    topics: Sequence[uuid.UUID],
+    at: datetime | None = None,
+) -> tuple[_Model, list[_Topic]]:
+    model = base_model()
+    run = learned(db, model)
     body = {
+        "learned": run.trees if run else None,
         "answers": [
             {
                 "topic": str(r.question.topic_id),
@@ -129,15 +171,15 @@ def predict(found: Sequence[Result], topics: Sequence[uuid.UUID]) -> tuple[_Mode
             for r in found
         ],
         "topics": [str(t) for t in topics],
+        "at": at.timestamp() if at else None,
     }
     try:
-        reply = _Reply.model_validate(_call("POST", "/predict/mastery", body))
-        model = _Model.model_validate(_call("GET", "/model"))
+        reply = _Reply.model_validate(call("POST", "/predict/mastery", body))
     except ValidationError as error:
         raise PredictionUnavailable("The answer has another form") from error
     if reply.model != model.name or {t.topic for t in reply.topics} != set(topics):
         raise PredictionUnavailable("The answer does not fit the question")
-    return model, reply.topics
+    return (_with(model, run) if run else model), reply.topics
 
 
 def _register(db: Session, model: _Model) -> uuid.UUID:
@@ -164,7 +206,7 @@ def update(db: Session, user_id: uuid.UUID, course_id: uuid.UUID) -> bool:
     ).all()
     if not found or not topics:
         return False
-    model, predictions = predict(found, topics)
+    model, predictions = predict(db, found, topics)
     model_id, now = _register(db, model), datetime.now(UTC)
     before = {
         row.topic_id: row.answers_used
@@ -188,6 +230,15 @@ def update(db: Session, user_id: uuid.UUID, course_id: uuid.UUID) -> bool:
             db.add(MasteryHistory(user_id=user_id, topic_id=p.topic, **values))
     db.flush()
     return True
+
+
+def estimated_courses(db: Session, user_id: uuid.UUID) -> Sequence[uuid.UUID]:
+    return db.scalars(
+        select(Topic.course_id)
+        .join(Mastery, Mastery.topic_id == Topic.id)
+        .where(Topic.user_id == user_id)
+        .distinct()
+    ).all()
 
 
 @dataclass
@@ -252,8 +303,11 @@ def model_name(db: Session, views: Sequence[View]) -> str | None:
 def share_for_training(db: Session, user_id: uuid.UUID) -> int:
     """Copy the answers of a student who allowed it. Without permission nothing is copied.
 
-    Only answers that have a key are used, because an estimated mark is not a fact.
+    Only answers that have a key are used, because an estimated mark is not a fact. Invented
+    students teach nothing, whatever anyone ticks in their accounts.
     """
+    if db.get(SampleStudent, user_id):
+        return 0
     key = db.scalar(
         select(Consent.id)
         .where(

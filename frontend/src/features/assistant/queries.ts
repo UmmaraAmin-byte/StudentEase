@@ -20,6 +20,11 @@ export const useMessages = (id: string | undefined) =>
     queryFn: () => call(api.GET('/api/v1/conversations/{conversation_id}/messages', path(id!))),
   })
 
+// A reload also stops the request, but the server still finishes the answer and saves it.
+let leaving = false
+window.addEventListener('pagehide', () => (leaving = true))
+window.addEventListener('pageshow', () => (leaving = false))
+
 type Asked = { conversation?: Conversation; topicId: string | null; depth: Depth; text: string }
 
 /** Starts the conversation with the first question, so empty ones are never kept. */
@@ -43,7 +48,7 @@ export function useAsk(courseId: string, onStarted: (id: string) => void) {
         )
         return { id, added }
       } catch (error) {
-        if (!conversation) await api.DELETE('/api/v1/conversations/{conversation_id}', path(id)).catch(() => {})
+        if (!conversation && !leaving) await api.DELETE('/api/v1/conversations/{conversation_id}', path(id)).catch(() => {})
         throw error
       }
     },

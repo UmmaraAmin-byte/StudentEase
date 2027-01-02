@@ -1,13 +1,24 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { api, call, type AssessmentDetail, type NewAssessment } from '../../lib/api'
 
-export const useTests = (courseId: string) =>
-  useQuery({
+export const testsOf = (courseId: string) =>
+  queryOptions({
     queryKey: ['tests', courseId],
     queryFn: () =>
       call(api.GET('/api/v1/courses/{course_id}/assessments', { params: { path: { course_id: courseId } } })),
     refetchInterval: ({ state }) => (state.data?.some((t) => t.stage === 'preparing') ? 2000 : false),
+  })
+
+export const useTests = (courseId: string) => useQuery(testsOf(courseId))
+
+/** What a practice test of each kind holds, and how many documents show the teacher's style. */
+export const usePapers = (courseId: string) =>
+  useQuery({
+    queryKey: ['papers', courseId],
+    queryFn: () =>
+      call(api.GET('/api/v1/courses/{course_id}/papers', { params: { path: { course_id: courseId } } })),
+    refetchOnMount: 'always',
   })
 
 const at = (id: string) => ({ params: { path: { assessment_id: id } } })

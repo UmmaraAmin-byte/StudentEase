@@ -2,6 +2,7 @@ import enum
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
+from itertools import pairwise
 from typing import Annotated, Literal
 from zoneinfo import available_timezones
 
@@ -30,6 +31,7 @@ from app.db.models import (
     MarkedBy,
     Mode,
     NoticeType,
+    Paper,
     PlanStatus,
     QuestionType,
     ReadMethod,
@@ -39,6 +41,7 @@ from app.db.models import (
     Stage,
     Status,
     TaskStatus,
+    TrainingStatus,
     Trigger,
 )
 
@@ -148,6 +151,7 @@ class DayOut(Output):
 class OverviewOut(Output):
     problems: list[str]
     students: int
+    samples: int
     new_this_week: int
     active_today: int
     paying: int
@@ -169,6 +173,7 @@ class AccountOut(Output):
     access_until: datetime | None
     closed_at: datetime | None
     role: Role
+    sample: bool
 
 
 class AccountsOut(Output):
@@ -180,6 +185,46 @@ class AccountPatch(Patch):
     _required = ("closed", "add_days")
     closed: bool | None = None
     add_days: Annotated[int, Field(ge=-366, le=366)] | None = None
+
+
+class SampleOut(Output):
+    id: uuid.UUID
+    full_name: str
+    email: str
+    registration: str
+    programme: str
+    semester: int
+    courses: int
+    answers: int
+    cgpa: float | None
+    readiness: float | None
+
+
+class SemesterSize(Output):
+    semester: int
+    students: int
+
+
+class SampleSummary(Output):
+    students: int
+    courses: int
+    answers: int
+    cgpa: float | None
+    readiness: float | None
+    semesters: list[SemesterSize]
+    programmes: list[str]
+
+
+class MainAccount(Output):
+    id: uuid.UUID
+    full_name: str
+
+
+class SamplesOut(Output):
+    items: list[SampleOut]
+    total: int
+    summary: SampleSummary
+    main: MainAccount | None = Field(description="The demo student, to go back to")
 
 
 class LoginIn(Input):
@@ -205,6 +250,8 @@ class UserOut(Output):
     must_confirm_email: bool
     terms_accepted: bool
     access_until: datetime | None
+    sample: bool = Field(description="An invented student")
+    sees_samples: bool = Field(description="May open the list of invented students")
 
 
 class UserPatch(Patch):
@@ -494,13 +541,19 @@ class AssessmentIn(Input):
     mode: Mode
     # Leave out for all topics that have material.
     topic_ids: Annotated[list[uuid.UUID], Field(max_length=80)] = []
-    types: Annotated[list[QuestionType], Field(min_length=1, max_length=7)] = [QuestionType.mcq]
+    types: Annotated[list[QuestionType], Field(min_length=1, max_length=8)] = [QuestionType.mcq]
     level: Level | None = None
     question_count: Annotated[int, Field(ge=3, le=20)] = 10
     minutes: Annotated[int, Field(ge=5, le=240)] | None = None
+    # Imitates this kind of graded work, which then decides the question types and the time.
+    paper: Paper | None = None
 
     @model_validator(mode="after")
     def _fits_mode(self):  # type: ignore[no-untyped-def]
+        if self.paper:
+            if self.mode != Mode.mock:
+                raise ValueError("Graded work is practised as an exam")
+            return self
         if self.mode == Mode.mock and self.minutes is None:
             raise ValueError("Choose how long the exam takes")
         if self.mode != Mode.mock and self.minutes is not None:
@@ -519,6 +572,7 @@ class AssessmentOut(Output):
     types: list[QuestionType]
     question_count: int
     minutes: int | None
+    paper: Paper | None
     created_at: datetime
     started_at: datetime | None
     submitted_at: datetime | None
@@ -631,6 +685,91 @@ class MasteryOut(Output):
     model: str | None
     answers_needed: int
     topics: list[TopicMastery]
+
+
+# --- Training of the model ---------------------------------------------------------------
+
+
+class ModelScore(Output):
+    brier: float
+    roc_auc: float
+    accuracy: float
+    # The share of right answers that was predicted, and the one that came.
+    expected: float
+    happened: float
+
+
+class TrainingGain(Output):
+    value: float
+    low: float
+    high: float
+
+
+class TrainingRound(Output):
+    round: int
+    # The error for the students in the training, and for those who were left out of it
+    seen: float
+    unseen: float
+
+
+class TrainingResult(Output):
+    rounds: int
+    before: ModelScore
+    after: ModelScore
+    gain: TrainingGain
+    better: bool
+    curve: list[TrainingRound]
+    inputs: dict[str, float]
+
+
+class TrainingRunOut(Output):
+    id: uuid.UUID
+    created_at: datetime
+    finished_at: datetime | None
+    status: TrainingStatus
+    base: str
+    students: int
+    answers: int
+    used: bool
+    result: TrainingResult | None
+
+
+class RealTestStep(Output):
+    students: int
+    roc_auc: float
+    brier: float
+    accuracy: float
+    expected: float
+
+
+class RealTest(Output):
+    """The same training with real university students in the place of the app's own."""
+
+    tested_students: int
+    tested_answers: int
+    before: ModelScore
+    steps: list[RealTestStep]
+
+
+class ModelPage(Output):
+    # Empty while the prediction service does not answer
+    base: str | None
+    metrics: dict[str, float]
+    test: RealTest | None
+    # Empty while the tested model is used as it is
+    learned_from: int | None
+    allowed: bool
+    own_answers: int
+    students: int
+    answers: int
+    students_needed: int
+    answers_needed: int
+    runs: list[TrainingRunOut]
+    practice: TrainingRunOut | None
+
+
+class PracticeTrainingIn(Input):
+    students: Literal[15, 60, 150]
 
 
 # --- Cards -----------------------------------------------------------------------------
@@ -891,3 +1030,147 @@ class EventOut(Output):
 
 class DeleteIn(Input):
     password: str = Field(max_length=200)
+
+
+# --- Marks and grades ------------------------------------------------------------------
+
+PartKind = Literal[
+    "quiz", "assignment", "midterm", "final", "other",
+    "lab_assignment", "lab_midterm", "lab_final", "lab_other",
+]  # fmt: skip
+Percent = Annotated[float, Field(ge=0, le=100)]
+Letter = Annotated[str, _name(3)]
+
+
+class Band(Input):
+    letter: Letter
+    lowest: Percent
+    points: Annotated[float, Field(ge=0, le=5)]
+
+
+class Mark(Input):
+    got: Annotated[float, Field(ge=0, le=1000)] | None = None
+    out_of: Annotated[float, Field(gt=0, le=1000)]
+
+    @model_validator(mode="after")
+    def _fits(self):  # type: ignore[no-untyped-def]
+        if self.got is not None and self.got > self.out_of:
+            raise ValueError("The marks are higher than the most that is possible")
+        return self
+
+
+class GradedPart(Input):
+    """One row of a marking scheme, such as four quizzes that count 15% together."""
+
+    kind: PartKind
+    name: Annotated[str, _name(60)]
+    weight: Percent  # of the theory, or of the lab
+    marks: Annotated[list[Mark], Field(min_length=1, max_length=20)]
+
+
+Parts = Annotated[list[GradedPart], Field(max_length=20)]
+
+
+def _check_weights(parts: list[GradedPart], lab: bool) -> None:
+    chosen = [p.weight for p in parts if p.kind.startswith("lab_") == lab]
+    if abs(sum(chosen) - 100) > 0.01:
+        where = "lab" if lab else "theory"
+        raise ValueError(f"The parts of the {where} must add up to 100%, not {sum(chosen):g}%")
+
+
+class EarlierSemester(Input):
+    name: Annotated[str, _name(80)]
+    credits: Annotated[int, Field(ge=1, le=60)]
+    gpa: Annotated[float, Field(ge=0, le=5)]
+
+
+class GradingIn(Input):
+    name: Annotated[str, _name(80)]
+    bands: Annotated[list[Band], Field(min_length=2, max_length=20)]
+    rounds: bool
+    passes_apart: bool
+    parts: Parts
+    earlier: Annotated[list[EarlierSemester], Field(max_length=20)] = []
+    degree_credits: Annotated[int, Field(ge=1, le=400)] | None = None
+    target_cgpa: Annotated[float, Field(ge=0, le=5)] | None = None
+
+    @model_validator(mode="after")
+    def _is_a_scale(self):  # type: ignore[no-untyped-def]
+        if len({b.letter for b in self.bands}) != len(self.bands):
+            raise ValueError("Each grade can be in the scale only once")
+        for better, worse in pairwise(self.bands):
+            if better.lowest <= worse.lowest or better.points < worse.points:
+                raise ValueError("The grades must go from the best to the worst")
+        if self.bands[-1].lowest != 0:
+            raise ValueError("The last grade must start at 0%")
+        _check_weights(self.parts, lab=False)
+        _check_weights(self.parts, lab=True)
+        return self
+
+
+class GradingOut(Output):
+    name: str
+    bands: list[Band]
+    rounds: bool
+    passes_apart: bool
+    parts: list[GradedPart]
+    earlier: list[EarlierSemester]
+    degree_credits: int | None
+    target_cgpa: float | None
+    saved: bool = False  # false while these are the rules of COMSATS that everyone starts with
+
+
+class CourseMarksIn(Input):
+    theory_credits: Annotated[int, Field(ge=0, le=12)]
+    lab_credits: Annotated[int, Field(ge=0, le=12)]
+    lab_share: Percent
+    parts: Parts
+    target: Letter | None = None
+    final_grade: Letter | None = None
+
+    @model_validator(mode="after")
+    def _adds_up(self):  # type: ignore[no-untyped-def]
+        if self.theory_credits + self.lab_credits == 0:
+            raise ValueError("A course has at least one credit hour")
+        if not self.lab_credits and self.lab_share:
+            raise ValueError("Without lab credit hours the lab cannot count")
+        if self.lab_share < 100:
+            _check_weights(self.parts, lab=False)
+        if self.lab_share:
+            _check_weights(self.parts, lab=True)
+        elif any(p.kind.startswith("lab_") for p in self.parts):
+            raise ValueError("Without a lab there can be no lab marks")
+        return self
+
+
+class CourseMarksOut(Output):
+    course_id: uuid.UUID
+    theory_credits: int
+    lab_credits: int
+    lab_share: float
+    parts: list[GradedPart]
+    target: str | None
+    final_grade: str | None
+    saved: bool = False
+
+
+class ExamPrediction(Output):
+    """All numbers are out of 100. Four out of five students are expected in the range."""
+
+    model: str
+    mark: float
+    low: float
+    high: float
+    mean_error: float
+
+
+class PaperOut(Output):
+    """What a practice test of this kind holds."""
+
+    paper: Paper
+    minutes: int | None  # empty for work without a clock
+    shortest: int | None
+    counts: dict[QuestionType, int]
+    # Documents of this kind show how the teacher asks. There can be none.
+    like: Category
+    examples: int

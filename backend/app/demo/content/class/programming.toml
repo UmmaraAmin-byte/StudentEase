@@ -1,0 +1,101 @@
+# Written for the sample students. It is not taken from any student's or teacher's documents.
+title = "Programming Fundamentals"
+code = "CSC103"
+
+[[topics]]
+name = "Variables and data types"
+weight = 15
+skill = [0.6, 0.85]
+advice = "Trace five short programs on paper and write down each variable after every line."
+sections = [
+["Variables", "A variable is a named place in memory that holds a value. Its type decides which values it can hold and how much memory it takes. A variable must be declared before it is used in C++."],
+["Conversions", "Dividing one integer by another drops the fraction, so 7 / 2 gives 3. A cast changes a value to another type for one calculation. Storing a decimal number in an integer variable loses everything after the point."],
+]
+questions = [
+["mcq", "medium", "What is the value of 7 / 2 in C++ if both numbers are integers?", "3", "3.5 | The fraction is dropped for integers", "4 | Integer division does not round up", "1 | That is the remainder 7 % 2", "Integer division drops the fraction.", "2.1"],
+["mcq", "easy", "What does the type of a variable decide?", "Which values it can hold", "How often it is used | The program decides that", "Its name | The programmer chooses the name", "The order of the program | Types do not change the order", "The type sets the possible values and the size.", "1.2"],
+["mcq", "difficult", "A program stores 9.99 in an int variable and prints it. What appears?", "9", "10 | The value is cut and not rounded", "9.99 | An int cannot hold a fraction", "0 | Only the fraction is lost", "Everything after the point is lost.", "2.3"],
+["tf", "easy", "In C++ a variable can be used first and declared later.", "false", "The declaration must come first.", "1.3"],
+["tf", "medium", "A cast can turn an integer into a decimal number for a single calculation.", "true", "That is what a cast is for.", "2.2"],
+["blank", "medium", "A named place in memory that holds a value is called a ____.", "variable", "function", "This is the definition of a variable.", "1.1"],
+]
+
+[[topics]]
+name = "Conditions and loops"
+weight = 25
+after = "Variables and data types"
+why = "A condition compares the values of variables"
+skill = [0.5, 0.8]
+advice = "For each loop, write the number of rounds before you run it."
+sections = [
+["Conditions", "An if statement runs its block only when its condition is true. The operator == compares two values, while = stores a value. With && both parts must be true, and with || one true part is enough."],
+["Loops", "A for loop fits when the number of rounds is known before it starts. A while loop checks its condition before each round, so its body may never run. A do-while loop checks after the body, so the body runs at least once. An infinite loop happens when the condition never becomes false."],
+]
+questions = [
+["mcq", "medium", "How many times does for (int i = 0; i < 5; i++) run its body?", "5", "4 | The values 0 to 4 are five values", "6 | The loop ends when i reaches 5", "It never ends | The variable grows until the condition is false", "The variable takes the values 0, 1, 2, 3 and 4.", "2.1"],
+["mcq", "medium", "Which loop always runs its body at least once?", "do-while", "while | It checks its condition first", "for | It also checks before the first round", "All of them | Two of them check first", "The check comes after the body.", "2.3"],
+["mcq", "difficult", "A program has if (x = 5) in place of if (x == 5). What happens?", "It stores 5 in x and runs the block", "It compares x with 5 | One = stores and does not compare", "It never runs the block | The stored 5 counts as true", "It asks for a new x | Nothing is read", "A single = stores a value.", "1.2"],
+["tf", "easy", "With && one true part is enough.", "false", "Both parts must be true. One is enough with ||.", "1.3"],
+["tf", "medium", "The body of a while loop may never run.", "true", "The condition is checked before the first round.", "2.2"],
+["blank", "medium", "A loop whose condition never becomes false is called an ____ loop.", "infinite|endless", "empty", "It goes on for ever.", "2.4"],
+]
+
+[[topics]]
+name = "Functions"
+weight = 25
+after = "Conditions and loops"
+why = "The body of a function is built from conditions and loops"
+skill = [0.45, 0.75]
+advice = "Rewrite one long program as four short functions with clear names."
+sections = [
+["Writing functions", "A function is a named block of code that does one job and can be called many times. Parameters are the inputs of a function, and the return value is its result. A function of type void returns nothing."],
+["Passing values", "When an argument is passed by value, the function works on a copy. When it is passed by reference, changes inside the function change the original variable. A local variable exists only while its function runs."],
+]
+questions = [
+["mcq", "medium", "A function gets x by value and sets it to 10. What happens to the variable of the caller?", "It stays as it was", "It becomes 10 | Only the copy changes", "It is deleted | The original is not touched", "It becomes 0 | Nothing resets it", "The function works on a copy.", "2.1"],
+["mcq", "easy", "What does a void function return?", "Nothing", "Zero | Zero would be an int", "An empty text | That would be a string", "Its first parameter | Parameters are inputs", "void means that there is no result.", "1.3"],
+["mcq", "difficult", "A swap function must exchange two variables of its caller. How should it get them?", "By reference", "By value | It would only swap the copies", "As local variables | They disappear at the end", "As return values only | One function returns one value", "Only a reference changes the originals.", "2.2"],
+["tf", "easy", "A function can be called many times in one program.", "true", "That is one of its purposes.", "1.1"],
+["tf", "medium", "A local variable keeps its value after its function has ended.", "false", "It exists only while the function runs.", "2.3"],
+["blank", "medium", "The inputs of a function are called its ____.", "parameters|arguments", "loops", "Parameters are the inputs.", "1.2"],
+]
+
+[[topics]]
+name = "Arrays and strings"
+weight = 20
+after = "Conditions and loops"
+why = "An array is nearly always used with a loop"
+skill = [0.35, 0.7]
+advice = "Draw the array as boxes with their index, and check the first and the last box."
+sections = [
+["Arrays", "An array stores many values of the same type next to each other in memory. The first element has index 0, so the last index is one less than the size. C++ does not check the index, and a wrong one reads or damages other memory."],
+["Strings", "A string is a sequence of characters. A C-style string ends with a null character, which needs one extra place in the array. Linear search looks at each element in turn until it finds the value."],
+]
+questions = [
+["mcq", "medium", "An array has 10 elements. What is its last index?", "9", "10 | Counting starts at 0", "11 | That is outside the array", "1 | That is the second element", "The last index is one less than the size.", "1.2"],
+["mcq", "medium", "How large must a char array be to hold the word exam as a C-style string?", "5", "4 | The null character needs a place too", "6 | One extra place is enough", "8 | Each character takes one place", "Four letters and the null character.", "2.2"],
+["mcq", "difficult", "A C++ program writes to index 12 of an array with 10 elements. What is true?", "It may damage other memory without a message", "The compiler always refuses it | The index is not checked", "The array grows | Its size is fixed", "The value goes to index 2 | There is no wrapping", "C++ does not check the index.", "1.3"],
+["tf", "easy", "One array can hold integers and strings together.", "false", "All elements have the same type.", "1.1"],
+["tf", "medium", "Linear search needs a sorted array.", "false", "It looks at every element in turn, so the order does not matter.", "2.3"],
+["blank", "easy", "The first element of an array has index ____.", "0|zero", "1", "Counting starts at zero.", "1.2"],
+]
+
+[[topics]]
+name = "Pointers"
+weight = 15
+after = "Arrays and strings"
+why = "The name of an array stands for the address of its first element"
+skill = [0.2, 0.55]
+advice = "Draw an arrow for each pointer and follow it before you read the code aloud."
+sections = [
+["Addresses", "A pointer is a variable that holds the address of another variable. The operator & gives the address of a variable. The operator * follows a pointer to the value it points to."],
+["Dynamic memory", "The operator new takes memory while the program runs and returns its address. Memory taken with new must be given back with delete. Memory that is never given back is called a memory leak."],
+]
+questions = [
+["mcq", "medium", "What does &total give?", "The address of total", "The value of total | The name alone gives the value", "A copy of total | No copy is made", "The size of total | That is sizeof", "The operator & gives an address.", "1.2"],
+["mcq", "difficult", "int a = 4; int *p = &a; *p = 9; What is a now?", "9", "4 | The pointer changes the original", "The address of p | Only the value changes", "13 | Nothing is added", "*p follows the pointer to a.", "1.3"],
+["mcq", "medium", "Which operator gives memory back that was taken with new?", "delete", "free all | That is no operator of C++", "return | It ends a function", "& | It gives an address", "Each new needs a delete.", "2.2"],
+["tf", "easy", "A pointer holds the address of another variable.", "true", "That is its definition.", "1.1"],
+["tf", "medium", "The operator new takes memory while the program is compiled.", "false", "It takes memory while the program runs.", "2.1"],
+["blank", "medium", "Memory that is taken and never given back is called a memory ____.", "leak", "pointer", "It stays taken until the program ends.", "2.3"],
+]

@@ -1,0 +1,43 @@
+{
+ "name": "exam-v1",
+ "kind": "xgboost",
+ "features": [
+  "average",
+  "lowest",
+  "highest",
+  "done"
+ ],
+ "widen": 1.9311408996582031,
+ "fewest_marks": 2,
+ "created": "2027-01-02T08:41:09+00:00",
+ "seed": 20260,
+ "libraries": {
+  "scikit-learn": "1.10.0",
+  "xgboost-cpu": "3.5.0",
+  "pandas": "3.1.2",
+  "numpy": "2.6.0",
+  "python": "3.13.18"
+ },
+ "data": {
+  "assessment": "21e7385afb2d488411d0cf4e14300f218e68ae63c958c395b7d92a7b42bc8212",
+  "student_assessment": "fb979fb6e30350e0ea179c634d44c85ba7847f747520411c8e4a81c5fa05bd6d"
+ },
+ "metrics": {
+  "mean_error": 12.339839052894593,
+  "r2": 0.42638841282976514,
+  "within_10": 0.48525378270330444,
+  "average_error": 17.785124467525794,
+  "students": 4633,
+  "inside": 0.8477101361267142
+ },
+ "check": {
+  "inputs": [
+   14.545454545454545,
+   0.0,
+   80.0,
+   0.11
+  ],
+  "prediction": 51.49348449707031
+ },
+ "file": "03e17110739a6e27f5b87c2bebeb33953c987edcf985b4166b21054cebe6de17"
+}

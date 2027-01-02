@@ -689,6 +689,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/courses/{course_id}/papers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Papers
+         * @description The kinds of graded work that a practice test can imitate.
+         */
+        get: operations["list_papers_api_v1_courses__course_id__papers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/courses/{course_id}/assessments": {
         parameters: {
             query?: never;
@@ -827,6 +847,251 @@ export interface paths {
          * @description Have an estimated mark checked again, once. It can go up or down.
          */
         post: operations["review_answer_api_v1_answers__answer_id__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assignment-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Templates
+         * @description The one that new assignments get comes first.
+         */
+        get: operations["list_templates_api_v1_assignment_templates_get"];
+        put?: never;
+        /**
+         * Add Template
+         * @description A Word file: an empty template, or an assignment that was handed in before.
+         */
+        post: operations["add_template_api_v1_assignment_templates_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assignment-templates/starter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Starter */
+        post: operations["add_starter_api_v1_assignment_templates_starter_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assignment-templates/{template_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Template */
+        get: operations["read_template_api_v1_assignment_templates__template_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Template
+         * @description Assignments that used it stay, and get the template in use.
+         */
+        delete: operations["delete_template_api_v1_assignment_templates__template_id__delete"];
+        options?: never;
+        head?: never;
+        /** Change Template */
+        patch: operations["change_template_api_v1_assignment_templates__template_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/assignment-templates/{template_id}/sample": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sample File */
+        post: operations["sample_file_api_v1_assignment_templates__template_id__sample_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Open
+         * @description Assignments of every course that are not handed in yet.
+         */
+        get: operations["read_open_api_v1_me_assignments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/courses/{course_id}/assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Assignments */
+        get: operations["list_assignments_api_v1_courses__course_id__assignments_get"];
+        put?: never;
+        /** Create Assignment */
+        post: operations["create_assignment_api_v1_courses__course_id__assignments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/courses/{course_id}/assignments/next": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Next Assignment */
+        get: operations["next_assignment_api_v1_courses__course_id__assignments_next_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assignments/{assignment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Assignment */
+        get: operations["read_assignment_api_v1_assignments__assignment_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Assignment */
+        delete: operations["delete_assignment_api_v1_assignments__assignment_id__delete"];
+        options?: never;
+        head?: never;
+        /** Change Assignment */
+        patch: operations["change_assignment_api_v1_assignments__assignment_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/assignments/{assignment_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retry Assignment */
+        post: operations["retry_assignment_api_v1_assignments__assignment_id__retry_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assignments/{assignment_id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Assignment File
+         * @description The finished assignment in the student's template.
+         */
+        post: operations["assignment_file_api_v1_assignments__assignment_id__file_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assignment-parts/{part_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Save Part */
+        patch: operations["save_part_api_v1_assignment_parts__part_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/assignment-parts/{part_id}/again": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Write Part Again
+         * @description The AI changes one answer as the student wishes.
+         */
+        post: operations["write_part_again_api_v1_assignment_parts__part_id__again_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assignment-parts/{part_id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Undo Part */
+        post: operations["undo_part_api_v1_assignment_parts__part_id__undo_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1114,6 +1379,122 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/grading": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Grading
+         * @description The student's own rules, or those of COMSATS.
+         */
+        get: operations["read_grading_api_v1_me_grading_get"];
+        /** Save Grading */
+        put: operations["save_grading_api_v1_me_grading_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/marks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read All Marks
+         * @description One for each course, also for those without marks.
+         */
+        get: operations["read_all_marks_api_v1_me_marks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/courses/{course_id}/marks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Marks */
+        get: operations["read_marks_api_v1_courses__course_id__marks_get"];
+        /** Save Marks */
+        put: operations["save_marks_api_v1_courses__course_id__marks_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/courses/{course_id}/exam-prediction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Exam Prediction
+         * @description Empty while fewer than two marks are saved, and once the final is marked.
+         */
+        get: operations["read_exam_prediction_api_v1_courses__course_id__exam_prediction_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/model": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Model */
+        get: operations["read_model_api_v1_model_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/model/practice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Train On Made Up Class
+         * @description A real training on invented students. Its result is shown and never used.
+         */
+        post: operations["train_on_made_up_class_api_v1_model_practice_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/courses/{course_id}/agent-runs": {
         parameters: {
             query?: never;
@@ -1280,6 +1661,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/samples": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Samples */
+        get: operations["read_samples_api_v1_samples_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/samples/{student_id}/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open Sample
+         * @description Log in as an invented student. It never works for a real one.
+         */
+        post: operations["open_sample_api_v1_samples__student_id__open_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/overview": {
         parameters: {
             query?: never;
@@ -1381,6 +1799,8 @@ export interface components {
             /** Closed At */
             closed_at: string | null;
             role: components["schemas"]["Role"];
+            /** Sample */
+            sample: boolean;
         };
         /** AccountPatch */
         AccountPatch: {
@@ -1401,6 +1821,11 @@ export interface components {
          * @enum {string}
          */
         Activity: "read" | "practice" | "revise" | "mock";
+        /** AgainIn */
+        AgainIn: {
+            /** Wish */
+            wish: string;
+        };
         /** AnswerIn */
         AnswerIn: {
             /** Text */
@@ -1475,6 +1900,7 @@ export interface components {
             question_count: number;
             /** Minutes */
             minutes: number | null;
+            paper: components["schemas"]["Paper"] | null;
             /**
              * Created At
              * Format: date-time
@@ -1527,6 +1953,7 @@ export interface components {
             question_count: number;
             /** Minutes */
             minutes?: number | null;
+            paper?: components["schemas"]["Paper"] | null;
         };
         /** AssessmentOut */
         AssessmentOut: {
@@ -1546,6 +1973,7 @@ export interface components {
             question_count: number;
             /** Minutes */
             minutes: number | null;
+            paper: components["schemas"]["Paper"] | null;
             /**
              * Created At
              * Format: date-time
@@ -1565,6 +1993,140 @@ export interface components {
             /** Max Marks */
             max_marks?: number | null;
         };
+        /** AssignmentDetail */
+        AssignmentDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Course Id
+             * Format: uuid
+             */
+            course_id: string;
+            /** Title */
+            title: string;
+            /** Number */
+            number: string;
+            /** Due On */
+            due_on: string | null;
+            stage: components["schemas"]["DraftStage"];
+            /** Handed In At */
+            handed_in_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Teacher */
+            teacher: string;
+            /** Brief */
+            brief: string;
+            /** Note */
+            note: string | null;
+            /**
+             * Template Id
+             * Format: uuid
+             */
+            template_id: string;
+            /** Template */
+            template: string;
+            /** Parts */
+            parts: components["schemas"]["PartOut"][];
+            /** Sources */
+            sources: components["schemas"]["NumberedSource"][];
+            /** Checks */
+            checks: components["schemas"]["CheckOut"][];
+        };
+        /**
+         * AssignmentIn
+         * @description The questions come as text in `brief`, or from a document of the course.
+         */
+        AssignmentIn: {
+            /**
+             * Title
+             * @default
+             */
+            title: string;
+            /**
+             * Number
+             * @default
+             */
+            number: string;
+            /**
+             * Teacher
+             * @default
+             */
+            teacher: string;
+            /** Due On */
+            due_on?: string | null;
+            /**
+             * Brief
+             * @default
+             */
+            brief: string;
+            /** Material Id */
+            material_id?: string | null;
+            /** Template Id */
+            template_id?: string | null;
+            /**
+             * Wish
+             * @default
+             */
+            wish: string;
+        };
+        /** AssignmentOut */
+        AssignmentOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Course Id
+             * Format: uuid
+             */
+            course_id: string;
+            /** Title */
+            title: string;
+            /** Number */
+            number: string;
+            /** Due On */
+            due_on: string | null;
+            stage: components["schemas"]["DraftStage"];
+            /** Handed In At */
+            handed_in_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** AssignmentPatch */
+        AssignmentPatch: {
+            /** Title */
+            title?: string | null;
+            /** Number */
+            number?: string | null;
+            /** Teacher */
+            teacher?: string | null;
+            /** Due On */
+            due_on?: string | null;
+            /** Template Id */
+            template_id?: string | null;
+            /** Handed In */
+            handed_in?: boolean | null;
+        };
+        /** Band */
+        Band: {
+            /** Letter */
+            letter: string;
+            /** Lowest */
+            lowest: number;
+            /** Points */
+            points: number;
+        };
         /** BatchOut */
         BatchOut: {
             /**
@@ -1579,6 +2141,14 @@ export interface components {
             error: string | null;
             /** Files */
             files: components["schemas"]["MaterialOut"][];
+        };
+        /** Body_add_template_api_v1_assignment_templates_post */
+        Body_add_template_api_v1_assignment_templates_post: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
         };
         /** Body_replace_file_api_v1_materials__material_id__file_put */
         Body_replace_file_api_v1_materials__material_id__file_put: {
@@ -1703,6 +2273,18 @@ export interface components {
          * @enum {string}
          */
         Category: "lecture" | "textbook" | "handwritten" | "assignment" | "lab_manual" | "past_paper" | "syllabus" | "other";
+        /** CheckOut */
+        CheckOut: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "cover" | "empty" | "add" | "unchanged" | "no_source" | "source_gone";
+            /** Text */
+            text: string;
+            /** Part Id */
+            part_id: string | null;
+        };
         /** CheckoutOut */
         CheckoutOut: {
             /** Url */
@@ -1793,6 +2375,46 @@ export interface components {
             /** Target Grade */
             target_grade?: number | string | null;
         };
+        /** CourseMarksIn */
+        CourseMarksIn: {
+            /** Theory Credits */
+            theory_credits: number;
+            /** Lab Credits */
+            lab_credits: number;
+            /** Lab Share */
+            lab_share: number;
+            /** Parts */
+            parts: components["schemas"]["GradedPart"][];
+            /** Target */
+            target?: string | null;
+            /** Final Grade */
+            final_grade?: string | null;
+        };
+        /** CourseMarksOut */
+        CourseMarksOut: {
+            /**
+             * Course Id
+             * Format: uuid
+             */
+            course_id: string;
+            /** Theory Credits */
+            theory_credits: number;
+            /** Lab Credits */
+            lab_credits: number;
+            /** Lab Share */
+            lab_share: number;
+            /** Parts */
+            parts: components["schemas"]["GradedPart"][];
+            /** Target */
+            target: string | null;
+            /** Final Grade */
+            final_grade: string | null;
+            /**
+             * Saved
+             * @default false
+             */
+            saved: boolean;
+        };
         /** CourseOut */
         CourseOut: {
             /**
@@ -1858,6 +2480,22 @@ export interface components {
             /** Strongest */
             strongest: string | null;
         };
+        /** CoverBlock */
+        CoverBlock: {
+            /** Index */
+            index: number;
+            /** Text */
+            text: string;
+        };
+        /** CoverLine */
+        CoverLine: {
+            /** Id */
+            id: string;
+            /** Text */
+            text: string;
+            /** Slots */
+            slots: components["schemas"]["SlotOut"][];
+        };
         /**
          * Coverage
          * @enum {string}
@@ -1896,6 +2534,20 @@ export interface components {
          * @enum {string}
          */
         Depth: "simple" | "standard" | "advanced";
+        /**
+         * DraftStage
+         * @enum {string}
+         */
+        DraftStage: "preparing" | "ready" | "failed";
+        /** EarlierSemester */
+        EarlierSemester: {
+            /** Name */
+            name: string;
+            /** Credits */
+            credits: number;
+            /** Gpa */
+            gpa: number;
+        };
         /** EmailIn */
         EmailIn: {
             /**
@@ -1928,6 +2580,93 @@ export interface components {
          * @enum {string}
          */
         ExamFormat: "written" | "mcq" | "mixed" | "practical" | "oral";
+        /**
+         * ExamPrediction
+         * @description All numbers are out of 100. Four out of five students are expected in the range.
+         */
+        ExamPrediction: {
+            /** Model */
+            model: string;
+            /** Mark */
+            mark: number;
+            /** Low */
+            low: number;
+            /** High */
+            high: number;
+            /** Mean Error */
+            mean_error: number;
+        };
+        /**
+         * FileOut
+         * @description `url` is empty while the PDF is being made. Ask again after a second.
+         */
+        FileOut: {
+            /** Url */
+            url: string | null;
+        };
+        /**
+         * GradedPart
+         * @description One row of a marking scheme, such as four quizzes that count 15% together.
+         */
+        GradedPart: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "quiz" | "assignment" | "midterm" | "final" | "other" | "lab_assignment" | "lab_midterm" | "lab_final" | "lab_other";
+            /** Name */
+            name: string;
+            /** Weight */
+            weight: number;
+            /** Marks */
+            marks: components["schemas"]["Mark"][];
+        };
+        /** GradingIn */
+        GradingIn: {
+            /** Name */
+            name: string;
+            /** Bands */
+            bands: components["schemas"]["Band"][];
+            /** Rounds */
+            rounds: boolean;
+            /** Passes Apart */
+            passes_apart: boolean;
+            /** Parts */
+            parts: components["schemas"]["GradedPart"][];
+            /**
+             * Earlier
+             * @default []
+             */
+            earlier: components["schemas"]["EarlierSemester"][];
+            /** Degree Credits */
+            degree_credits?: number | null;
+            /** Target Cgpa */
+            target_cgpa?: number | null;
+        };
+        /** GradingOut */
+        GradingOut: {
+            /** Name */
+            name: string;
+            /** Bands */
+            bands: components["schemas"]["Band"][];
+            /** Rounds */
+            rounds: boolean;
+            /** Passes Apart */
+            passes_apart: boolean;
+            /** Parts */
+            parts: components["schemas"]["GradedPart"][];
+            /** Earlier */
+            earlier: components["schemas"]["EarlierSemester"][];
+            /** Degree Credits */
+            degree_credits: number | null;
+            /** Target Cgpa */
+            target_cgpa: number | null;
+            /**
+             * Saved
+             * @default false
+             */
+            saved: boolean;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -1984,6 +2723,16 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** MainAccount */
+        MainAccount: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Full Name */
+            full_name: string;
+        };
         /** MapOut */
         MapOut: {
             status: components["schemas"]["Status"] | null;
@@ -2007,6 +2756,13 @@ export interface components {
             error: string | null;
             /** Built At */
             built_at: string | null;
+        };
+        /** Mark */
+        Mark: {
+            /** Got */
+            got?: number | null;
+            /** Out Of */
+            out_of: number;
         };
         /**
          * MarkedBy
@@ -2159,6 +2915,56 @@ export interface components {
          * @enum {string}
          */
         Mode: "quiz" | "diagnostic" | "mock";
+        /** ModelPage */
+        ModelPage: {
+            /** Base */
+            base: string | null;
+            /** Metrics */
+            metrics: {
+                [key: string]: number;
+            };
+            test: components["schemas"]["RealTest"] | null;
+            /** Learned From */
+            learned_from: number | null;
+            /** Allowed */
+            allowed: boolean;
+            /** Own Answers */
+            own_answers: number;
+            /** Students */
+            students: number;
+            /** Answers */
+            answers: number;
+            /** Students Needed */
+            students_needed: number;
+            /** Answers Needed */
+            answers_needed: number;
+            /** Runs */
+            runs: components["schemas"]["TrainingRunOut"][];
+            practice: components["schemas"]["TrainingRunOut"] | null;
+        };
+        /** ModelScore */
+        ModelScore: {
+            /** Brier */
+            brier: number;
+            /** Roc Auc */
+            roc_auc: number;
+            /** Accuracy */
+            accuracy: number;
+            /** Expected */
+            expected: number;
+            /** Happened */
+            happened: number;
+        };
+        /**
+         * NewAssignmentOut
+         * @description What the form for a new assignment can fill in by itself.
+         */
+        NewAssignmentOut: {
+            /** Number */
+            number: string;
+            /** Teacher */
+            teacher: string;
+        };
         /** NextOut */
         NextOut: {
             question: components["schemas"]["QuestionOut"] | null;
@@ -2188,6 +2994,53 @@ export interface components {
          * @enum {string}
          */
         NoticeType: "approval" | "question" | "run_finished" | "tasks_moved" | "plan_outdated" | "exam_soon" | "tasks_today";
+        /** NumberedSource */
+        NumberedSource: {
+            /**
+             * Material Id
+             * Format: uuid
+             */
+            material_id: string;
+            /** Material Name */
+            material_name: string;
+            /** Page No */
+            page_no: number;
+            /** Page Label */
+            page_label: string;
+            /** Quote */
+            quote: string;
+            /** Number */
+            number: number;
+        };
+        /** OpenAssignment */
+        OpenAssignment: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Course Id
+             * Format: uuid
+             */
+            course_id: string;
+            /** Title */
+            title: string;
+            /** Number */
+            number: string;
+            /** Due On */
+            due_on: string | null;
+            stage: components["schemas"]["DraftStage"];
+            /** Handed In At */
+            handed_in_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Course */
+            course: string;
+        };
         /** OutcomeLine */
         OutcomeLine: {
             status: components["schemas"]["CallStatus"];
@@ -2200,6 +3053,8 @@ export interface components {
             problems: string[];
             /** Students */
             students: number;
+            /** Samples */
+            samples: number;
             /** New This Week */
             new_this_week: number;
             /** Active Today */
@@ -2263,12 +3118,63 @@ export interface components {
             /** Paid */
             paid: boolean;
         };
+        /**
+         * Paper
+         * @description What a course is graded by. A practice test can imitate each of them.
+         * @enum {string}
+         */
+        Paper: "quiz" | "assignment" | "midterm" | "final" | "lab_assignment" | "lab_midterm" | "lab_final";
+        /**
+         * PaperOut
+         * @description What a practice test of this kind holds.
+         */
+        PaperOut: {
+            paper: components["schemas"]["Paper"];
+            /** Minutes */
+            minutes: number | null;
+            /** Shortest */
+            shortest: number | null;
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            like: components["schemas"]["Category"];
+            /** Examples */
+            examples: number;
+        };
         /** ParagraphOut */
         ParagraphOut: {
             /** Text */
             text: string;
             /** Sources */
             sources: components["schemas"]["PassageRef"][];
+        };
+        /** PartOut */
+        PartOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Heading */
+            heading: string;
+            /** Question */
+            question: string;
+            /** Marks */
+            marks: number | null;
+            /** Text */
+            text: string;
+            /** Drafted */
+            drafted: boolean;
+            /** Can Undo */
+            can_undo: boolean;
+            /** Viva */
+            viva: components["schemas"]["VivaOut"][];
+        };
+        /** PartPatch */
+        PartPatch: {
+            /** Text */
+            text: string;
         };
         /** PassageRef */
         PassageRef: {
@@ -2354,6 +3260,14 @@ export interface components {
             /** Evidence */
             evidence: string;
         };
+        /** PracticeTrainingIn */
+        PracticeTrainingIn: {
+            /**
+             * Students
+             * @enum {integer}
+             */
+            students: 15 | 60 | 150;
+        };
         /** QuestionOut */
         QuestionOut: {
             /**
@@ -2380,7 +3294,7 @@ export interface components {
          * QuestionType
          * @enum {string}
          */
-        QuestionType: "mcq" | "true_false" | "blank" | "short" | "long" | "scenario" | "programming";
+        QuestionType: "mcq" | "true_false" | "blank" | "short" | "long" | "scenario" | "programming" | "project";
         /**
          * ReadMethod
          * @enum {string}
@@ -2436,6 +3350,32 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /**
+         * RealTest
+         * @description The same training with real university students in the place of the app's own.
+         */
+        RealTest: {
+            /** Tested Students */
+            tested_students: number;
+            /** Tested Answers */
+            tested_answers: number;
+            before: components["schemas"]["ModelScore"];
+            /** Steps */
+            steps: components["schemas"]["RealTestStep"][];
+        };
+        /** RealTestStep */
+        RealTestStep: {
+            /** Students */
+            students: number;
+            /** Roc Auc */
+            roc_auc: number;
+            /** Brier */
+            brier: number;
+            /** Accuracy */
+            accuracy: number;
+            /** Expected */
+            expected: number;
         };
         /** RegisterIn */
         RegisterIn: {
@@ -2582,6 +3522,59 @@ export interface components {
          * @enum {string}
          */
         RunStatus: "queued" | "running" | "waiting_approval" | "waiting_student" | "finished" | "stopped" | "failed" | "cancelled";
+        /** SampleOut */
+        SampleOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Full Name */
+            full_name: string;
+            /** Email */
+            email: string;
+            /** Registration */
+            registration: string;
+            /** Programme */
+            programme: string;
+            /** Semester */
+            semester: number;
+            /** Courses */
+            courses: number;
+            /** Answers */
+            answers: number;
+            /** Cgpa */
+            cgpa: number | null;
+            /** Readiness */
+            readiness: number | null;
+        };
+        /** SampleSummary */
+        SampleSummary: {
+            /** Students */
+            students: number;
+            /** Courses */
+            courses: number;
+            /** Answers */
+            answers: number;
+            /** Cgpa */
+            cgpa: number | null;
+            /** Readiness */
+            readiness: number | null;
+            /** Semesters */
+            semesters: components["schemas"]["SemesterSize"][];
+            /** Programmes */
+            programmes: string[];
+        };
+        /** SamplesOut */
+        SamplesOut: {
+            /** Items */
+            items: components["schemas"]["SampleOut"][];
+            /** Total */
+            total: number;
+            summary: components["schemas"]["SampleSummary"];
+            /** @description The demo student, to go back to */
+            main: components["schemas"]["MainAccount"] | null;
+        };
         /** SavedOut */
         SavedOut: {
             marked: components["schemas"]["MarkedOut"] | null;
@@ -2669,6 +3662,13 @@ export interface components {
             /** Ends On */
             ends_on?: string | null;
         };
+        /** SemesterSize */
+        SemesterSize: {
+            /** Semester */
+            semester: number;
+            /** Students */
+            students: number;
+        };
         /**
          * SiteOut
          * @description What a visitor may know about this server.
@@ -2695,6 +3695,18 @@ export interface components {
             /** Test Payments */
             test_payments: boolean;
         };
+        /** SlotOut */
+        SlotOut: {
+            /** Key */
+            key: string;
+            /** Value */
+            value: string;
+        };
+        /**
+         * Sort
+         * @enum {string}
+         */
+        Sort: "number" | "best_cgpa" | "least_ready";
         /** SourceOut */
         SourceOut: {
             /**
@@ -2723,6 +3735,14 @@ export interface components {
          * @enum {string}
          */
         Stage: "preparing" | "ready" | "in_progress" | "marking" | "finished" | "failed";
+        /** StarterIn */
+        StarterIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "assignment" | "lab_report";
+        };
         /**
          * Status
          * @enum {string}
@@ -2809,6 +3829,86 @@ export interface components {
          * @enum {string}
          */
         TaskStatus: "todo" | "done" | "skipped";
+        /**
+         * TemplateDetail
+         * @description `lines` are the words on the cover, with the facts that were found in them.
+         */
+        TemplateDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** In Use */
+            in_use: boolean;
+            /** Details */
+            details: {
+                [key: string]: string;
+            };
+            /** Sections */
+            sections: string[];
+            /** With Questions */
+            with_questions: boolean;
+            /** With References */
+            with_references: boolean;
+            /** Lines */
+            lines: components["schemas"]["CoverLine"][];
+            /** Choices */
+            choices: {
+                [key: string]: string;
+            };
+            /** Start */
+            start: number;
+            /** Blocks */
+            blocks: components["schemas"]["CoverBlock"][];
+        };
+        /** TemplateOut */
+        TemplateOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** In Use */
+            in_use: boolean;
+            /** Details */
+            details: {
+                [key: string]: string;
+            };
+            /** Sections */
+            sections: string[];
+            /** With Questions */
+            with_questions: boolean;
+            /** With References */
+            with_references: boolean;
+        };
+        /** TemplatePatch */
+        TemplatePatch: {
+            /** Name */
+            name?: string | null;
+            /** Details */
+            details?: {
+                [key: string]: string;
+            } | null;
+            /** Choices */
+            choices?: {
+                [key: string]: string;
+            } | null;
+            /** Start */
+            start?: number | null;
+            /** Sections */
+            sections?: string[] | null;
+            /** With Questions */
+            with_questions?: boolean | null;
+            /** With References */
+            with_references?: boolean | null;
+            /** Use */
+            use?: boolean | null;
+        };
         /** TermsIn */
         TermsIn: {
             /**
@@ -2953,6 +4053,70 @@ export interface components {
             /** Max Marks */
             max_marks: number;
         };
+        /** TrainingGain */
+        TrainingGain: {
+            /** Value */
+            value: number;
+            /** Low */
+            low: number;
+            /** High */
+            high: number;
+        };
+        /** TrainingResult */
+        TrainingResult: {
+            /** Rounds */
+            rounds: number;
+            before: components["schemas"]["ModelScore"];
+            after: components["schemas"]["ModelScore"];
+            gain: components["schemas"]["TrainingGain"];
+            /** Better */
+            better: boolean;
+            /** Curve */
+            curve: components["schemas"]["TrainingRound"][];
+            /** Inputs */
+            inputs: {
+                [key: string]: number;
+            };
+        };
+        /** TrainingRound */
+        TrainingRound: {
+            /** Round */
+            round: number;
+            /** Seen */
+            seen: number;
+            /** Unseen */
+            unseen: number;
+        };
+        /** TrainingRunOut */
+        TrainingRunOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Finished At */
+            finished_at: string | null;
+            status: components["schemas"]["TrainingStatus"];
+            /** Base */
+            base: string;
+            /** Students */
+            students: number;
+            /** Answers */
+            answers: number;
+            /** Used */
+            used: boolean;
+            result: components["schemas"]["TrainingResult"] | null;
+        };
+        /**
+         * TrainingStatus
+         * @enum {string}
+         */
+        TrainingStatus: "running" | "finished" | "failed";
         /**
          * Trigger
          * @enum {string}
@@ -2986,6 +4150,16 @@ export interface components {
             terms_accepted: boolean;
             /** Access Until */
             access_until: string | null;
+            /**
+             * Sample
+             * @description An invented student
+             */
+            sample: boolean;
+            /**
+             * Sees Samples
+             * @description May open the list of invented students
+             */
+            sees_samples: boolean;
         };
         /** UserPatch */
         UserPatch: {
@@ -3012,6 +4186,13 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** VivaOut */
+        VivaOut: {
+            /** Question */
+            question: string;
+            /** Answer */
+            answer: string;
         };
     };
     responses: never;
@@ -4632,6 +5813,37 @@ export interface operations {
             };
         };
     };
+    list_papers_api_v1_courses__course_id__papers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaperOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_assessments_api_v1_courses__course_id__assessments_get: {
         parameters: {
             query?: never;
@@ -4940,6 +6152,597 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MarkedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_templates_api_v1_assignment_templates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateOut"][];
+                };
+            };
+        };
+    };
+    add_template_api_v1_assignment_templates_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_add_template_api_v1_assignment_templates_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_starter_api_v1_assignment_templates_starter_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StarterIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_template_api_v1_assignment_templates__template_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_template_api_v1_assignment_templates__template_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_template_api_v1_assignment_templates__template_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplatePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sample_file_api_v1_assignment_templates__template_id__sample_post: {
+        parameters: {
+            query?: {
+                format?: "docx" | "pdf";
+            };
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_open_api_v1_me_assignments_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenAssignment"][];
+                };
+            };
+        };
+    };
+    list_assignments_api_v1_courses__course_id__assignments_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_assignment_api_v1_courses__course_id__assignments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    next_assignment_api_v1_courses__course_id__assignments_next_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewAssignmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_assignment_api_v1_assignments__assignment_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_assignment_api_v1_assignments__assignment_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_assignment_api_v1_assignments__assignment_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retry_assignment_api_v1_assignments__assignment_id__retry_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    assignment_file_api_v1_assignments__assignment_id__file_post: {
+        parameters: {
+            query?: {
+                format?: "docx" | "pdf";
+            };
+            header?: never;
+            path: {
+                assignment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_part_api_v1_assignment_parts__part_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                part_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    write_part_again_api_v1_assignment_parts__part_id__again_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                part_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgainIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    undo_part_api_v1_assignment_parts__part_id__undo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                part_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentDetail"];
                 };
             };
             /** @description Validation Error */
@@ -5422,6 +7225,229 @@ export interface operations {
             };
         };
     };
+    read_grading_api_v1_me_grading_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingOut"];
+                };
+            };
+        };
+    };
+    save_grading_api_v1_me_grading_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_all_marks_api_v1_me_marks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseMarksOut"][];
+                };
+            };
+        };
+    };
+    read_marks_api_v1_courses__course_id__marks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseMarksOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_marks_api_v1_courses__course_id__marks_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CourseMarksIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseMarksOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_exam_prediction_api_v1_courses__course_id__exam_prediction_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamPrediction"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_model_api_v1_model_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelPage"];
+                };
+            };
+        };
+    };
+    train_on_made_up_class_api_v1_model_practice_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PracticeTrainingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_runs_api_v1_courses__course_id__agent_runs_get: {
         parameters: {
             query?: never;
@@ -5704,6 +7730,73 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    read_samples_api_v1_samples_get: {
+        parameters: {
+            query?: {
+                q?: string;
+                semester?: number | null;
+                programme?: string | null;
+                sort?: components["schemas"]["Sort"];
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SamplesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_sample_api_v1_samples__student_id__open_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };

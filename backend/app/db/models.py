@@ -125,6 +125,19 @@ class QuestionType(enum.StrEnum):
     long = "long"
     scenario = "scenario"
     programming = "programming"
+    project = "project"  # a practical task for one sitting, as in a lab exam
+
+
+class Paper(enum.StrEnum):
+    """What a course is graded by. A practice test can imitate each of them."""
+
+    quiz = "quiz"
+    assignment = "assignment"
+    midterm = "midterm"
+    final = "final"
+    lab_assignment = "lab_assignment"
+    lab_midterm = "lab_midterm"
+    lab_final = "lab_final"
 
 
 class Level(enum.StrEnum):
@@ -211,6 +224,12 @@ class LinkPurpose(enum.StrEnum):
     reset = "reset"  # a new password
 
 
+class DraftStage(enum.StrEnum):
+    preparing = "preparing"
+    ready = "ready"
+    failed = "failed"
+
+
 class PaymentStatus(enum.StrEnum):
     started = "started"
     paid = "paid"
@@ -248,6 +267,28 @@ class User(Record, Base):
     paid_until: Mapped[datetime | None]
     # Set by an administrator. The student can no longer log in.
     closed_at: Mapped[datetime | None]
+
+
+class SampleStudent(Base):
+    """Marks an account whose student is invented, with the facts for the list of all of them.
+
+    It is no private data of anybody, so the owner's column has another name and the table has no
+    row-level security.
+    """
+
+    __tablename__ = "sample_students"
+
+    student_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    number: Mapped[int] = mapped_column(unique=True)
+    registration: Mapped[str] = mapped_column(String(20))
+    programme: Mapped[str] = mapped_column(String(160))
+    semester: Mapped[int]
+    courses: Mapped[int]
+    answers: Mapped[int]
+    cgpa: Mapped[float | None]  # of the finished semesters
+    readiness: Mapped[float | None]  # the average of the courses that have a score
 
 
 class EmailLink(Record, Base):
@@ -331,6 +372,49 @@ class Course(Record, Base):
     exam_format: Mapped[ExamFormat | None] = mapped_column(_text_enum(ExamFormat, "exam_format"))
     # A percentage. The planner divides it by 100.
     target_grade: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
+
+
+class GradingRules(Record, Base):
+    """How the student's university turns marks into grades, and the semesters before the app."""
+
+    __tablename__ = "grading_rules"
+    __table_args__ = (UniqueConstraint("user_id"),)
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    name: Mapped[str] = mapped_column(String(80))
+    # Each has a letter, the lowest percentage for it and its grade points. The best comes first.
+    bands: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    rounds: Mapped[bool]  # 79.5 counts as 80
+    # A course with a lab is failed if either its theory or its lab is failed.
+    passes_apart: Mapped[bool]
+    # What a new course is graded by, in the form of `CourseMarks.parts` without marks.
+    parts: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    earlier: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
+    degree_credits: Mapped[int | None]
+    target_cgpa: Mapped[float | None]
+
+
+class CourseMarks(Record, Base):
+    """The marks that the teacher gave in one course, and what each of them counts."""
+
+    __tablename__ = "course_marks"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["course_id", "user_id"], ["courses.id", "courses.user_id"], ondelete="CASCADE"
+        ),
+        UniqueConstraint("course_id"),
+        CheckConstraint("lab_share BETWEEN 0 AND 100", name="lab_share_range"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    course_id: Mapped[uuid.UUID]
+    theory_credits: Mapped[int]
+    lab_credits: Mapped[int]
+    lab_share: Mapped[float]  # the percentage of the course that the lab counts
+    parts: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    target: Mapped[str | None] = mapped_column(String(3))
+    # The grade on the transcript. It counts instead of the marks.
+    final_grade: Mapped[str | None] = mapped_column(String(3))
 
 
 class Consent(Record, Base):
@@ -703,6 +787,8 @@ class Assessment(Record, Base):
     topic_ids: Mapped[list[str]] = mapped_column(JSONB)
     question_count: Mapped[int]
     minutes: Mapped[int | None]
+    # The graded work that this test imitates. Empty for free practice.
+    paper: Mapped[Paper | None] = mapped_column(_text_enum(Paper, "paper"))
     started_at: Mapped[datetime | None]
     deadline_at: Mapped[datetime | None]
     submitted_at: Mapped[datetime | None]
@@ -837,6 +923,40 @@ class TrainingInteraction(Base):
     is_correct: Mapped[bool]
     seconds: Mapped[float]
     days_before: Mapped[int]  # since the answer before it. No date is kept.
+
+
+class TrainingStatus(enum.StrEnum):
+    running = "running"
+    finished = "finished"
+    failed = "failed"
+
+
+class TrainingRun(Record, Base):
+    """One training of the prediction model on answers of the students, or on a made-up class.
+
+    It holds counts, measurements and the trained trees, and nothing of a single student.
+    """
+
+    __tablename__ = "training_runs"
+    __table_args__ = (
+        Index(
+            "uq_training_runs_running",
+            "practice",
+            unique=True,
+            postgresql_where="status = 'running'",
+        ),
+    )
+
+    practice: Mapped[bool]  # with a made-up class. Never used for a student.
+    status: Mapped[TrainingStatus] = mapped_column(_text_enum(TrainingStatus, "training_status"))
+    base: Mapped[str] = mapped_column(String(80))  # the tested model that it started from
+    base_fingerprint: Mapped[str] = mapped_column(String(64))
+    students: Mapped[int]
+    answers: Mapped[int]
+    used: Mapped[bool] = mapped_column(default=False)
+    result: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    trees: Mapped[str | None] = mapped_column(Text)
+    finished_at: Mapped[datetime | None]
 
 
 class AgentRun(Record, Base):
@@ -1038,3 +1158,111 @@ class Readiness(Record, Base):
     high: Mapped[float]
     coverage: Mapped[float]
     formula_version: Mapped[int]
+
+
+class AssignmentTemplate(Record, Base):
+    """A student's own Word file, which every new assignment is written into."""
+
+    __tablename__ = "assignment_templates"
+    __table_args__ = (
+        UniqueConstraint("id", "user_id"),
+        Index("ix_assignment_templates_user_id", "user_id"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    name: Mapped[str] = mapped_column(String(120))
+    # The answers begin at this paragraph or table of the file. What stands before is the cover.
+    start: Mapped[int]
+    # What the student decided about a line of the cover: a kind of fact, "keep" or "remove".
+    choices: Mapped[dict[str, str]] = mapped_column(JSONB, default=dict)
+    # Name, registration number and so on. They are the same each time.
+    details: Mapped[dict[str, str]] = mapped_column(JSONB, default=dict)
+    # Headings in order. "*" is the place of the questions.
+    sections: Mapped[list[str]] = mapped_column(JSONB)
+    with_questions: Mapped[bool] = mapped_column(default=True)
+    with_references: Mapped[bool] = mapped_column(default=True)
+    # The one that new assignments get. The newest choice counts.
+    chosen_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+    @property
+    def prefix(self) -> str:
+        return f"{self.user_id}/templates/{self.id}/"
+
+
+class Assignment(Record, Base):
+    __tablename__ = "assignments"
+    __table_args__ = (
+        _owned("course_id", "courses"),
+        UniqueConstraint("id", "user_id"),
+        Index("ix_assignments_course_id", "course_id"),
+        Index("ix_assignments_template_id", "template_id"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    course_id: Mapped[uuid.UUID]
+    template_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("assignment_templates.id", ondelete="SET NULL")
+    )
+    # The sheet with the questions, if it was uploaded. Its text is copied into `brief`.
+    material_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("course_materials.id", ondelete="SET NULL"), index=True
+    )
+    title: Mapped[str] = mapped_column(String(200))
+    number: Mapped[str] = mapped_column(String(20), default="")
+    teacher: Mapped[str] = mapped_column(String(120), default="")
+    due_on: Mapped[date | None]
+    brief: Mapped[str] = mapped_column(Text)
+    wish: Mapped[str] = mapped_column(String(500), default="")
+    stage: Mapped[DraftStage] = mapped_column(_text_enum(DraftStage, "stage"))
+    stage_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    note: Mapped[str | None] = mapped_column(String(300))
+    handed_in_at: Mapped[datetime | None]
+
+    @property
+    def prefix(self) -> str:
+        return f"{self.user_id}/assignments/{self.id}/"
+
+
+class AssignmentPart(Record, Base):
+    """A question of the assignment, or a section such as the introduction."""
+
+    __tablename__ = "assignment_parts"
+    __table_args__ = (
+        _owned("assignment_id", "assignments"),
+        UniqueConstraint("id", "user_id"),
+        UniqueConstraint("assignment_id", "position"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    assignment_id: Mapped[uuid.UUID]
+    position: Mapped[int]
+    heading: Mapped[str] = mapped_column(String(120))
+    # Empty for a section that the template asks for and not the teacher.
+    question: Mapped[str] = mapped_column(Text, default="")
+    marks: Mapped[float | None]
+    # The student's text. "[2]" in it stands for the source with that number.
+    text: Mapped[str] = mapped_column(Text, default="")
+    # The last text of the AI, to see whether the student changed it. Empty until it is written.
+    drafted: Mapped[str | None] = mapped_column(Text)
+    # The text before the AI wrote it again.
+    before: Mapped[str | None] = mapped_column(Text)
+    # Questions that the teacher may ask about it, with answers.
+    viva: Mapped[list[dict[str, str]]] = mapped_column(JSONB, default=list)
+
+
+class AssignmentSource(Record, Base):
+    __tablename__ = "assignment_sources"
+    __table_args__ = (
+        _owned("assignment_id", "assignments"),
+        _owned("material_id", "course_materials"),
+        UniqueConstraint("assignment_id", "number"),
+        Index("ix_assignment_sources_material_id", "material_id"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    assignment_id: Mapped[uuid.UUID]
+    number: Mapped[int]
+    material_id: Mapped[uuid.UUID]
+    page_no: Mapped[int]
+    page_label: Mapped[str] = mapped_column(String(120))
+    quote: Mapped[str] = mapped_column(String(600))

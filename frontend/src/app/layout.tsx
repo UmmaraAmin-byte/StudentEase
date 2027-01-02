@@ -27,7 +27,9 @@ export function PublicOnly() {
 const links = [
   ['/dashboard', 'Dashboard'],
   ['/semesters', 'Semesters'],
+  ['/grades', 'Grades'],
   ['/history', 'History'],
+  ['/model', 'Model'],
   ['/profile', 'Profile'],
 ] as const
 
@@ -57,7 +59,11 @@ export function StudentLayout() {
   const location = useLocation()
   const me = useMe()
   const mustAccept = me.data && !me.data.terms_accepted && location.pathname !== '/profile'
-  const shown = me.data?.role === 'admin' ? [...links, ['/admin', 'Admin'] as const] : links
+  const shown = [
+    ...links,
+    ...(me.data?.sees_samples ? [['/samples', 'Students'] as const] : []),
+    ...(me.data?.role === 'admin' ? [['/admin', 'Admin'] as const] : []),
+  ]
   const leave = useMutation({ mutationFn: signOut })
   if (status !== 'signed-in')
     return <Navigate to="/login" replace state={{ from: location.pathname }} />
@@ -75,7 +81,7 @@ export function StudentLayout() {
           <Link to="/dashboard" className="py-4">
             <Logo />
           </Link>
-          <nav aria-label="Main" className="order-last flex w-full justify-between gap-2 sm:justify-start sm:gap-6 sm:order-none sm:w-auto">
+          <nav aria-label="Main" className="order-last flex w-full flex-wrap justify-between gap-x-1 text-sm max-[399px]:text-xs sm:text-base sm:justify-start sm:gap-6 sm:order-none sm:w-auto">
             {shown.map(([to, label]) => (
               <NavLink
                 key={to}

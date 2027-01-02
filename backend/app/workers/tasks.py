@@ -25,7 +25,9 @@ from sqlalchemy.orm import Session
 from app.agents import runs
 from app.config import get_settings
 from app.db.models import (
+    Assignment,
     Category,
+    DraftStage,
     LinkPurpose,
     Material,
     Page,
@@ -47,6 +49,7 @@ from app.platform import counters, llm, storage
 from app.platform.store import get_redis
 from app.services import (
     assessments,
+    assignments,
     consents,
     documents,
     email_links,
@@ -58,12 +61,14 @@ from app.services import (
     readiness,
     topic_builder,
     topics,
+    training,
 )
 
 log = logging.getLogger("examready")
 QUEUE_ERRORS = (QueueError, redis.RedisError)
 TEMPORARY = (ClientError, BotoCoreError, OperationalError, redis.RedisError)
-MEMORY_LIMIT = 8 * 1024**3
+
+HOUSEKEEPING = float(get_settings().housekeeping_seconds)
 
 celery_app = Celery("examready", broker=get_settings().redis_url)
 celery_app.conf.update(
@@ -82,9 +87,9 @@ celery_app.conf.update(
     task_routes={"app.workers.tasks.process_material": {"queue": operations.QUEUES[1]}},
     beat_schedule={
         "plans": {"task": "app.workers.tasks.check_all_plans", "schedule": 3600.0},
-        "stuck": {"task": "app.workers.tasks.end_stuck_files", "schedule": 120.0},
+        "stuck": {"task": "app.workers.tasks.end_stuck_files", "schedule": HOUSEKEEPING},
         "watch": {"task": "app.workers.tasks.watch", "schedule": 120.0},
-        "payments": {"task": "app.workers.tasks.check_payments", "schedule": 600.0},
+        "payments": {"task": "app.workers.tasks.check_payments", "schedule": 5 * HOUSEKEEPING},
     },
     # The times are kept in memory. By default Celery saves them in a small SQLite file, and when
     # that file could not be locked once, no scheduled job ran again until the next restart.
@@ -241,7 +246,8 @@ def _extract(material: Material, folder: Path) -> list[ExtractedPage]:
     # A clean environment: no database password, storage key or LLM key.
     env = {"PATH": os.environ["PATH"], "HOME": str(folder), "LANG": "C.UTF-8"}
     command = [sys.executable, "-m", "app.ingestion.extract"]
-    command += [str(source), str(material.kind), str(folder), str(MEMORY_LIMIT)]
+    memory = get_settings().extract_memory_mb * 1024**2
+    command += [str(source), str(material.kind), str(folder), str(memory)]
     root = Path(__file__).parents[2]
     process = subprocess.Popen(  # noqa: S603
         command,
@@ -478,6 +484,71 @@ def mark_assessment(self, user_id: str, assessment_id: str) -> None:  # type: ig
     _run_test_job(self, user_id, assessment_id, assessments.mark_rest, None)
 
 
+@celery_app.task(bind=True, max_retries=2)
+def draft_assignment(self, user_id: str, assignment_id: str) -> None:  # type: ignore[no-untyped-def]
+    owner, assignment = uuid.UUID(user_id), uuid.UUID(assignment_id)
+    try:
+        with _own_session(user_id) as db:
+            assignments.prepare(db, owner, assignment)
+            db.commit()
+        return
+    except AppError as problem:
+        note = problem.message
+    except llm.DailyLimitReached:
+        note = "Today's AI limit is used up. Try again tomorrow."
+    except llm.LlmUnavailable as error:
+        log.warning("The AI service did not answer, assignment=%s: %s", assignment_id, error)
+        note = "The AI service is busy or its free limit is used up. Try again later."
+    except TEMPORARY as error:
+        if self.request.retries < self.max_retries:
+            raise self.retry(exc=error, countdown=30) from error
+        note = "Something went wrong on our side. Try again."
+    except Exception:
+        counters.add("jobs_failed")
+        log.exception("An assignment was not drafted, assignment=%s", assignment_id)
+        note = "Something went wrong on our side. Try again."
+    with _own_session(user_id) as db:
+        row = db.get(Assignment, assignment, with_for_update=True)
+        if row:
+            assignments.set_stage(row, DraftStage.failed, note)
+        db.commit()
+
+
+@celery_app.task
+def make_pdf(key: str, pdf: str, state: str) -> None:
+    """Turn a Word file into a PDF, in a process that has no passwords or keys."""
+    try:
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            storage.download(key, str(folder / "source.docx"))
+            env = {"PATH": os.environ["PATH"], "HOME": name, "LANG": "C.UTF-8"}
+            memory = get_settings().extract_memory_mb * 1024**2
+            command = [sys.executable, "-m", "app.ingestion.to_pdf", name, str(memory)]
+            process = subprocess.Popen(  # noqa: S603
+                command,
+                env=env,
+                cwd=Path(__file__).parents[2],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                start_new_session=True,
+            )
+            try:
+                process.wait(150)
+            finally:
+                # Also ends LibreOffice, which is a child of this process.
+                try:
+                    os.killpg(process.pid, 9)
+                except ProcessLookupError:
+                    pass
+                process.wait()
+            storage.put(pdf, (folder / "source.pdf").read_bytes(), "application/pdf")
+        get_redis().delete(state)
+    except Exception:
+        counters.add("jobs_failed")
+        log.exception("A PDF was not made")
+        get_redis().set(state, "failed", ex=60)
+
+
 @celery_app.task(bind=True, max_retries=5)
 def end_assessment(self, user_id: str, assessment_id: str) -> None:  # type: ignore[no-untyped-def]
     """Ends an exam at its deadline, even if the browser is closed."""
@@ -496,7 +567,7 @@ def update_mastery(self, user_id: str, course_id: str) -> None:  # type: ignore[
     """Can run again at any time: it always starts from the saved answers."""
     try:
         with _own_session(user_id) as db:
-            mastery.share_for_training(db, uuid.UUID(user_id))
+            shared = mastery.share_for_training(db, uuid.UUID(user_id))
             db.commit()
         with _own_session(user_id) as db:
             changed = mastery.update(db, uuid.UUID(user_id), uuid.UUID(course_id))
@@ -506,9 +577,45 @@ def update_mastery(self, user_id: str, course_id: str) -> None:  # type: ignore[
             with _own_session(user_id) as db:
                 runs.after_results(db, uuid.UUID(user_id), uuid.UUID(course_id))
                 db.commit()
+        if shared:
+            check_training.delay()
     except (*TEMPORARY, mastery.PredictionUnavailable) as error:
         # Until it works again, the student sees the last value with its date.
         raise self.retry(exc=error, countdown=30 * 4**self.request.retries) from error
+
+
+@celery_app.task(bind=True, max_retries=3)
+def check_training(self) -> None:  # type: ignore[no-untyped-def]
+    """Trains the model again if there is enough new to learn from."""
+    try:
+        with Session(get_engine(), expire_on_commit=False) as db:
+            changed = training.train_if_due(db)
+            students = plans.everyone(db) if changed else []
+        for user_id in students:
+            refresh_predictions.delay(str(user_id))
+    except (*TEMPORARY, mastery.PredictionUnavailable) as error:
+        raise self.retry(exc=error, countdown=60 * 4**self.request.retries) from error
+
+
+@celery_app.task(bind=True, max_retries=3)
+def refresh_predictions(self, user_id: str) -> None:  # type: ignore[no-untyped-def]
+    """Another model is in use, so every estimate of the student is made again."""
+    try:
+        with _own_session(user_id) as db:
+            courses = mastery.estimated_courses(db, uuid.UUID(user_id))
+        for course_id in courses:
+            with _own_session(user_id) as db:
+                if mastery.update(db, uuid.UUID(user_id), course_id):
+                    readiness.save(db, uuid.UUID(user_id), course_id)
+                db.commit()
+    except (*TEMPORARY, mastery.PredictionUnavailable) as error:
+        raise self.retry(exc=error, countdown=30 * 4**self.request.retries) from error
+
+
+@celery_app.task
+def practice_training(run_id: str) -> None:
+    with Session(get_engine(), expire_on_commit=False) as db:
+        training.practise(db, uuid.UUID(run_id))
 
 
 @celery_app.task(bind=True, max_retries=2)
@@ -570,6 +677,7 @@ def check_all_plans() -> None:
         students = plans.everyone(db)
     for user_id in students:
         check_plans.delay(str(user_id))
+    check_training.delay()
 
 
 @celery_app.task(bind=True, max_retries=2)

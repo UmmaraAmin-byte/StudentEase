@@ -92,7 +92,7 @@ const choices = [
   {
     key: 'model_training',
     label: 'Use my results to improve the predictions',
-    hint: 'Nothing of this goes to Google. Only whether an answer was right, its time, format and level are copied, without your name, the question or your words. Turn it off to delete the copies.',
+    hint: 'Nothing of this goes to Google. Only whether an answer was right, its time, format and level are copied, without your name, the question or your words. Turn it off to delete the copies. The page Model shows what it learned.',
   },
 ] as const
 

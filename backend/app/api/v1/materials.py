@@ -30,7 +30,7 @@ from app.errors import AppError, NotFound
 from app.ingestion.archives import clean_path
 from app.ingestion.filetypes import CONTENT_TYPES, BadFile, detect
 from app.platform import llm, storage
-from app.services import academics, access, consents, documents, materials, sources
+from app.services import academics, access, consents, documents, materials, sources, training
 
 router = APIRouter(tags=["materials"])
 
@@ -202,7 +202,7 @@ def read_page(material_id: uuid.UUID, number: int, user: CurrentUser, db: Db) ->
     material = materials.get(db, user.id, material_id)
     page = PageOut.model_validate(documents.get_page(db, material, number))
     if page.has_image:
-        page.image_url = _link(material.prefix + f"page-{number}.jpg", "image/jpeg", None)
+        page.image_url = file_link(material.prefix + f"page-{number}.jpg", "image/jpeg", None)
     return page
 
 
@@ -223,10 +223,10 @@ def link_to_file(material_id: uuid.UUID, user: CurrentUser, db: Db) -> LinkOut:
     if material.kind is None or material.status in (Status.duplicate, Status.rejected):
         raise NotFound("File")
     content_type = CONTENT_TYPES.get(material.kind, "application/octet-stream")
-    return LinkOut(url=_link(material.prefix + "original", content_type, material.name))
+    return LinkOut(url=file_link(material.prefix + "original", content_type, material.name))
 
 
-def _link(key: str, content_type: str, name: str | None) -> str:
+def file_link(key: str, content_type: str, name: str | None) -> str:
     settings = get_settings()
     claims = {
         "aud": "file",
@@ -236,7 +236,7 @@ def _link(key: str, content_type: str, name: str | None) -> str:
         "exp": datetime.now(UTC) + timedelta(minutes=settings.file_link_minutes),
     }
     token = jwt.encode(claims, settings.jwt_secret.get_secret_value(), algorithm="HS256")
-    return f"/api/v1/files/{token}"
+    return f"{settings.path_prefix}/api/v1/files/{token}"
 
 
 @router.get("/files/{token}", response_class=StreamingResponse)
@@ -314,5 +314,9 @@ def read_consents(user: CurrentUser, db: Db) -> ConsentsOut:
 
 @router.put("/me/consents")
 def update_consents(body: ConsentsBody, user: CurrentUser, db: Db) -> ConsentsOut:
+    shared = Purpose.model_training in consents.active(db, user.id)
     consents.update(db, user.id, {p: getattr(body, p.value) for p in Purpose})
-    return _consents_out(db, user)
+    found = _consents_out(db, user)
+    if found.model_training != shared:
+        training.sharing_changed(db, user.id)
+    return found
