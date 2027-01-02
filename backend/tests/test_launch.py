@@ -115,6 +115,25 @@ def test_a_forgotten_password(post, student: Student) -> None:  # type: ignore[n
     assert Student().post("auth/login", json=log_in | {"password": NEW}).status_code == 200
 
 
+def test_no_email_goes_to_an_invented_student(post) -> None:  # type: ignore[no-untyped-def]
+    for email in ("demo@example.com", "ali.khan.001@students.example.com"):
+        Student(email).sign_up()
+        assert Student().post("auth/forgot", json={"email": email}).status_code == 204
+    assert post == []
+
+
+def test_an_email_says_how_to_wake_a_sleeping_host(post, student: Student, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    post.clear()
+    Student().post("auth/forgot", json={"email": student.email})
+    assert "asleep" not in post[0].get_content()
+    monkeypatch.setattr(get_settings(), "path_prefix", "/~/+")
+    monkeypatch.setattr(get_settings(), "public_url", "https://exam.example.com/~/+/app")
+    Student().post("auth/forgot", json={"email": student.email})
+    content = post[1].get_content()
+    assert "https://exam.example.com/~/+/app/reset#" in content
+    assert "Open https://exam.example.com, wait" in content
+
+
 def test_old_links_stop_working(post, student: Student) -> None:  # type: ignore[no-untyped-def]
     post.clear()
     for _ in range(2):

@@ -9,6 +9,7 @@ it restarts.
 import asyncio
 import logging
 import os
+import smtplib
 import subprocess
 import sys
 import threading
@@ -94,6 +95,14 @@ def _settings() -> None:
     for name, value in st.secrets.to_dict().items():
         if not isinstance(value, dict):
             os.environ[name] = str(value)
+    # With a Gmail account, its address and an app password are enough.
+    user = os.environ.get("SMTP_USER", "").strip()
+    if user:
+        os.environ.setdefault("MAIL_FROM", f"ExamReady <{user}>")
+    if user.endswith("@gmail.com"):
+        os.environ.setdefault("SMTP_HOST", "smtp.gmail.com")
+        # Google shows the app password in four groups, which are easy to copy with their spaces.
+        os.environ["SMTP_PASSWORD"] = "".join(os.environ.get("SMTP_PASSWORD", "").split())
 
 
 def _wait_for(url: str) -> None:
@@ -110,6 +119,34 @@ def _run(*arguments: str) -> None:
     subprocess.run([sys.executable, *arguments], cwd=ROOT / "backend", check=True)  # noqa: S603
 
 
+def _check_mail() -> None:
+    """Turns email off if the account does not work.
+
+    Otherwise every new student would wait for an email that never comes, and could not go on.
+    """
+    from app.config import get_settings
+    from app.platform import mail
+
+    if not mail.is_configured():
+        log.warning("Email: off, because SMTP_USER and SMTP_PASSWORD are not set")
+        return
+    for _ in range(2):  # a server that does not answer takes 20 seconds each time
+        try:
+            mail.check()
+            log.warning("Email: the account works")
+            return
+        except smtplib.SMTPAuthenticationError:
+            reason = "the address or the app password is wrong"
+            break
+        except Exception as problem:
+            # Only the kind of problem, because its text can hold the password.
+            reason = type(problem).__name__
+            time.sleep(3)
+    log.warning("Email: off, because the account does not work: %s", reason)
+    os.environ["SMTP_HOST"] = ""  # the workers start later and read this too
+    get_settings.cache_clear()
+
+
 def _prepare() -> ASGIApp:
     _settings()
     _run("fetch_models.py")
@@ -117,6 +154,7 @@ def _prepare() -> ASGIApp:
     backend = str(ROOT / "backend")
     if backend not in sys.path:
         sys.path.insert(0, backend)
+    _check_mail()
     from app.main import app
 
     return app
