@@ -28,6 +28,10 @@ PASSAGES = 6  # for each part
 # "[3]" is a source, but not in "marks[3]", which is code or mathematics.
 MARK = re.compile(r"(?<![\w\])])\[(\d{1,3})\]")
 CODE = re.compile(r"(```.*?(?:```|\Z)|`[^`\n]+`)", re.S)
+_STATEMENT = (
+    r"(?:CREATE (?:TABLE|DATABASE|VIEW|INDEX|UNIQUE)|INSERT INTO|SELECT|UPDATE|DELETE FROM"
+    r"|ALTER TABLE|DROP (?:TABLE|DATABASE|VIEW|INDEX)|USE|SHOW|DESCRIBE|START TRANSACTION|COMMIT|ROLLBACK)\b"
+)
 OPEN = re.compile(r"\[Add: [^\]]+\]")
 
 
@@ -91,7 +95,8 @@ Put in "add_yourself" only what the student alone can provide, such as a screens
 output, own measurements or an own opinion, each as a short instruction. Leave it empty otherwise.
 Write clear, simple English, as a student of the course would. Say only what answers the question.
 A piece is plain text. A list has one item per line, each starting with "- " or "1. ". A table is
-written in Markdown with "|". Code stands between two lines of ```. Write no headings, no bold text
+written in Markdown with "|". Code, also a single statement, stands
+between two lines of ```, with each statement on a line of its own. Write no headings, no bold text
 and no source numbers."""
 
 _SAME = """Answers that are finished stand in <finished>. Do not repeat them, but stay consistent
@@ -128,6 +133,8 @@ def split(user_id: uuid.UUID, brief: str) -> tuple[str, list[AssignmentPart]]:
             continue
         label = " ".join(found.label.split()).strip(" .:")[:60]
         heading = label if label and f" {key(label)} " in words else f"Question {len(parts) + 1}"
+        if label:  # it is the heading already
+            question = re.sub(rf"^{re.escape(label)}[\s.:)-]+(?=\S)", "", question, flags=re.I)
         marks = found.marks if found.marks and 0 < found.marks <= 1000 else None
         parts.append(AssignmentPart(heading=heading, question=question, marks=marks))
     if not parts:
@@ -297,7 +304,7 @@ def put_together(
 ) -> str:
     texts = []
     for piece in written:
-        text = _unmarked(piece.text).strip()
+        text = _unmarked(_sql(piece.text.strip())).strip()
         if not text:
             continue
         marks = []
@@ -314,6 +321,18 @@ def put_together(
         if words:
             texts.append(f"[Add: {words[:200].rstrip('.')}]")
     return "\n\n".join(texts)
+
+
+def _sql(text: str) -> str:
+    """SQL that the LLM wrote as running text becomes a block, with one statement on each line."""
+    block = re.fullmatch(r"```\w*\n(.*?)\n?```", text, re.S)
+    code = (block.group(1) if block else text).strip()
+    if not re.match(_STATEMENT, code) or not code.endswith(";"):
+        return text
+    # A semicolon inside quotes ends nothing.
+    bits = re.split(r"('(?:[^']|'')*'|\"[^\"]*\")", code)
+    bits[::2] = [re.sub(rf";[ \t]+(?={_STATEMENT})", ";\n", b) for b in bits[::2]]
+    return f"```\n{''.join(bits)}\n```"
 
 
 def _unmarked(text: str) -> str:
