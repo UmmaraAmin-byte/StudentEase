@@ -16,7 +16,7 @@ from pydantic import SecretStr
 from app.config import get_settings
 from app.ingestion.filetypes import BadFile
 from app.platform import llm
-from app.services import assignment_file, drafts
+from app.services import assignment_file, assignments, drafts
 from app.services.assignment_file import Content, Part
 from tests.conftest import Student
 from tests.files import picture
@@ -351,6 +351,47 @@ def test_from_the_sheet_to_the_file(student, course, writer) -> None:  # type: i
     again = make(student, course)
     assert (again["template"], again["teacher"]) == ("My cover", "Dr. Amna")
     assert "Name: Sana Tariq\tRoll No: FA21-BSE-001" in download(student, again)
+
+
+@pytest.mark.parametrize(
+    ("sheet", "number"),
+    [
+        ("Database Systems - Assignment 2\nQ1. Explain", "2"),
+        ("ASSIGNMENT NO. 03", "3"),
+        ("Assignment # 4: Graphs", "4"),
+        ("Lab Report 12", "12"),
+        ("This assignment 10% of the grade", ""),
+        ("Assignment: 1. Explain testing", ""),
+        ("Assignment\n1. Explain testing", ""),
+        ("Assignment 10 marks", ""),
+    ],
+)
+def test_the_number_comes_from_the_sheet(sheet: str, number: str) -> None:
+    assert assignments.number_on(sheet) == number
+
+
+def test_a_question_sees_the_answers_it_builds_on(student, course, writer) -> None:  # type: ignore[no-untyped-def]
+    writer.questions = ASKED
+    first = make(student, course, brief="Assignment 7\n" + SHEET.split("\n", 1)[1])
+    assert first["number"] == "7"
+    assert make(student, course, brief=SHEET.split("\n", 1)[1])["number"] == "8"
+    # Introduction and both questions come first. The conclusion knows their answers.
+    drafts_sent = [m for rule, m in writer.sent if rule.startswith("Write a first draft")]
+    assert "<finished" not in drafts_sent[0]
+    assert '<finished name="Question 2">\nIt tests one part.' in drafts_sent[1]
+    assert "[1]" not in drafts_sent[1]
+    two = first["parts"][2]["id"]
+    student.post(f"assignment-parts/{two}/again", json={"wish": "shorter"})
+    assert '<finished name="Question 1">' in writer.sent[-1][1]
+    assert '<finished name="Question 2">' not in writer.sent[-1][1]
+
+
+def test_an_answer_of_code_alone_is_marked_too(student, course, writer) -> None:  # type: ignore[no-untyped-def]
+    writer.pieces = [("```\nprint(1)\n```", "")]
+    made = make(student, course)
+    one = made["parts"][1]["id"]
+    texts = {c["text"] for c in made["checks"] if c["part_id"] == one}
+    assert "Nothing here is from your documents" in texts
 
 
 def test_a_source_or_a_question_that_was_made_up_is_not_kept(student, course, writer) -> None:  # type: ignore[no-untyped-def]

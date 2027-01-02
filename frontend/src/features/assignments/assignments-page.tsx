@@ -207,7 +207,12 @@ function NewAssignmentForm({ courseId, templates }: { courseId: string; template
         </div>
       )}
       <div className="grid gap-5 sm:grid-cols-2">
-        <TextField label="Assignment number" name="number" maxLength={20} defaultValue={next.data.number} />
+        <TextField
+          label="Assignment number (optional)"
+          name="number"
+          maxLength={20}
+          hint={`Left empty, it comes from the questions, or it is ${next.data.number}.`}
+        />
         <TextField label="Due date (optional)" name="due_on" type="date" />
         <TextField
           label="Title (optional)"

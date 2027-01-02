@@ -38,7 +38,9 @@ class PartFound(BaseModel):
 
 
 class BriefFound(BaseModel):
-    title: str = Field(description="What the assignment is about, in at most 8 words")
+    title: str = Field(
+        description="Its topic, in at most 8 words, without the course and the assignment number"
+    )
     parts: list[PartFound]
 
 
@@ -92,17 +94,22 @@ A piece is plain text. A list has one item per line, each starting with "- " or 
 written in Markdown with "|". Code stands between two lines of ```. Write no headings, no bold text
 and no source numbers."""
 
+_SAME = """Answers that are finished stand in <finished>. Do not repeat them, but stay consistent
+with them. A question that builds on another one uses exactly its tables, names and results."""
+
 _DRAFT = f"""Write a first draft of the answer to each part of a student's assignment.
 {_HOW}
 The length follows the marks: about 50 to 80 words for each mark, or 120 to 300 without marks.
 A part without a question is a section, such as an introduction or a conclusion. Write 60 to 120
-words for it that fit this assignment.
+words for it that fit this assignment, and name only what the sheet and the answers contain.
+{_SAME}
 Give two questions in "viva" that the teacher could ask to see whether the student understands the
 answer, each with a short answer. Give none for a section.
 Return every part with its id."""
 
 _AGAIN = f"""Write a student's answer to a question of an assignment again, as the student wishes.
 {_HOW}
+{_SAME}
 Keep what is right in the present answer, and keep the student's own facts and examples.
 Keep every "[Add: ...]" that is still open, in "add_yourself"."""
 
@@ -176,6 +183,20 @@ def passages(
     return number(found)
 
 
+def _finished(db: Session, assignment: Assignment, now: Sequence[uuid.UUID]) -> list[str]:
+    """The other answers, so that a question can build on them."""
+    others = db.scalars(
+        select(AssignmentPart)
+        .where(AssignmentPart.assignment_id == assignment.id, AssignmentPart.id.not_in(now))
+        .order_by(AssignmentPart.position)
+    )
+    return [
+        f'<finished name="{plain(p.heading)}">\n{plain(_unmarked(p.text))[:3000]}\n</finished>'
+        for p in others
+        if p.question and p.text
+    ]
+
+
 def write(db: Session, assignment: Assignment, parts: Sequence[AssignmentPart]) -> None:
     """Draft these parts and save them. The database is free while the LLM writes."""
     user_id, assignment_id = assignment.user_id, assignment.id
@@ -191,6 +212,7 @@ def write(db: Session, assignment: Assignment, parts: Sequence[AssignmentPart]) 
         shown.append(f"<wish>{plain(assignment.wish)}</wish>")
     if any(not p.question for p in parts):
         shown.append(f"<sheet>\n{plain(assignment.brief[:6000])}\n</sheet>")
+    shown += _finished(db, assignment, [p.id for p in parts])
     for n, part in enumerate(parts, 1):
         marks = f' marks="{part.marks:g}"' if part.marks else ""
         if part.question:
@@ -240,6 +262,7 @@ def write_again(db: Session, assignment: Assignment, part: AssignmentPart, wish:
     material = "\n\n".join(
         [
             show({n: p for n, (p, _) in found.items()}),
+            *_finished(db, assignment, [part.id]),
             f"<question>\n{plain(question[:6000])}\n</question>",
             f"<present_answer>\n{plain(_unmarked(part.text))}\n</present_answer>",
             f"<wish>{plain(wish)}</wish>",
