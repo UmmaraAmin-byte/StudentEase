@@ -386,6 +386,29 @@ def test_a_question_sees_the_answers_it_builds_on(student, course, writer) -> No
     assert '<finished name="Question 2">' not in writer.sent[-1][1]
 
 
+@pytest.mark.parametrize(
+    ("written", "shown"),
+    [
+        (
+            "CREATE TABLE A (Id INT); INSERT INTO A VALUES ('x; SELECT 1'); SELECT * FROM A;",
+            "```\nCREATE TABLE A (Id INT);\nINSERT INTO A VALUES ('x; SELECT 1');\nSELECT * FROM A;\n```",
+        ),
+        ("```sql\nSELECT 1; SELECT 2;\n```", "```\nSELECT 1;\nSELECT 2;\n```"),
+        ("```\nx = 1; y = 2;\n```", "```\nx = 1; y = 2;\n```"),
+        ("SELECT reads rows from a table.", "SELECT reads rows from a table."),
+        ("Select the rows; then sort them;", "Select the rows; then sort them;"),
+    ],
+)
+def test_sql_gets_a_line_for_each_statement(written: str, shown: str) -> None:
+    assert drafts._sql(written) == shown
+
+
+def test_a_question_does_not_repeat_its_label(student, course, writer) -> None:  # type: ignore[no-untyped-def]
+    writer.questions = ["Question 1: " + ASKED[0], "Question 2: " + ASKED[1]]
+    made = make(student, course)
+    assert [p["question"] for p in made["parts"]][1:3] == ASKED
+
+
 def test_an_answer_of_code_alone_is_marked_too(student, course, writer) -> None:  # type: ignore[no-untyped-def]
     writer.pieces = [("```\nprint(1)\n```", "")]
     made = make(student, course)
