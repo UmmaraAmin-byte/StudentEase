@@ -269,6 +269,28 @@ class User(Record, Base):
     closed_at: Mapped[datetime | None]
 
 
+class SampleStudent(Base):
+    """Marks an account whose student is invented, with the facts for the list of all of them.
+
+    It is no private data of anybody, so the owner's column has another name and the table has no
+    row-level security.
+    """
+
+    __tablename__ = "sample_students"
+
+    student_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    number: Mapped[int] = mapped_column(unique=True)
+    registration: Mapped[str] = mapped_column(String(20))
+    programme: Mapped[str] = mapped_column(String(160))
+    semester: Mapped[int]
+    courses: Mapped[int]
+    answers: Mapped[int]
+    cgpa: Mapped[float | None]  # of the finished semesters
+    readiness: Mapped[float | None]  # the average of the courses that have a score
+
+
 class EmailLink(Record, Base):
     """A link sent by email. Only its hash is kept, and it works once."""
 

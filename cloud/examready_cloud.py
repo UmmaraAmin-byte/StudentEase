@@ -41,6 +41,8 @@ DEFAULTS = {
     "EXTRACT_MEMORY_MB": "4096",
     "OMP_NUM_THREADS": "2",
     "MALLOC_ARENA_MAX": "2",
+    # Invented students beside the demo student. Only missing ones are added at a start.
+    "SAMPLE_STUDENTS": "500",
 }
 # The same rules as in frontend/nginx.conf, but Streamlit's page on this address may show the site.
 HEADERS = {
@@ -178,6 +180,24 @@ def _load_demo() -> None:
     log.warning("Sample student: %s", done.stderr.strip()[-500:] or "ready")
 
 
+def _load_students() -> None:
+    """Fills the app with invented students. SAMPLE_STUDENTS = "0" in the secrets deletes them."""
+    password = os.environ.get("DEMO_PASSWORD")
+    if not password:
+        return
+    count = os.environ["SAMPLE_STUDENTS"]
+    command = ["load", "--count", count, "--password", password] if int(count) else ["remove"]
+    # Visitors go first, because this takes some minutes.
+    done = subprocess.run(  # noqa: S603
+        ["nice", sys.executable, "-W", "ignore", "-m", "app.demo.students", *command],  # noqa: S607
+        cwd=ROOT / "backend",
+        capture_output=True,
+        text=True,
+    )
+    last = (done.stdout if done.returncode == 0 else done.stderr).strip()[-500:]
+    log.warning("Sample students: %s", last)
+
+
 def _check_ai() -> None:
     """Writes into the log whether Gemini accepts the key. This uses none of the daily requests."""
     from app.config import get_settings
@@ -202,6 +222,7 @@ def _check_ai() -> None:
 def _after_start() -> None:
     _check_ai()
     _load_demo()
+    _load_students()
 
 
 def _supervise() -> None:

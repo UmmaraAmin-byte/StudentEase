@@ -21,7 +21,16 @@ docker compose exec api python -m app.demo reset    # starts the demo student ag
 docker compose exec api python -m app.demo remove
 ```
 
-It needs no AI key and touches no other account. Its questions and answers were written for this project, not by the AI.
+To see the app with many users, add 500 invented students in four programmes and eight semesters, with courses, marks, files, tests and estimates:
+
+```sh
+docker compose exec api python -m app.demo.students load --count 500   # takes a few minutes and goes on where it stopped
+docker compose exec api python -m app.demo.students remove
+```
+
+The demo student and administrators then get a **Students** page, which lists them and opens any of them. They are labelled as invented, and count neither as students of the app nor as data for training.
+
+Neither needs an AI key or touches another account. The questions and answers were written for this project, not by the AI.
 
 Two parts are optional and set in `.env`:
 

@@ -1,0 +1,101 @@
+# Written for the sample students. It is not taken from any student's or teacher's documents.
+title = "Information Security"
+code = "CYC303"
+
+[[topics]]
+name = "Security goals and risks"
+weight = 20
+skill = [0.65, 0.9]
+advice = "Find one example from your own phone for each of the three goals."
+sections = [
+["The three goals", "Confidentiality means that only permitted people can read the data. Integrity means that nobody can change the data unnoticed. Availability means that the system works when it is needed."],
+["Risk", "A vulnerability is a weakness, and a threat is someone or something that could use it. Risk combines how likely an attack is with the damage it would do. Least privilege gives every person only the rights that the work needs."],
+]
+questions = [
+["mcq", "medium", "A student changes a mark in the database of the university. Which goal is broken first?", "Integrity", "Availability | The system still works", "Confidentiality | The problem is the change and not the reading", "None | The mark is now wrong", "Data was changed.", "1.2"],
+["mcq", "medium", "An online shop is flooded with requests and cannot be reached. Which goal is broken?", "Availability", "Integrity | No data was changed", "Confidentiality | Nobody read data", "Least privilege | That is a rule for rights", "The system does not work when it is needed.", "1.3"],
+["mcq", "difficult", "Which weakness has the highest risk?", "A likely attack on the payment system", "An unlikely attack on the payment system | Likelihood counts too", "A likely attack on an old test page | The damage is small", "An impossible attack on all data | It cannot happen", "Both likelihood and damage are high.", "2.2"],
+["tf", "easy", "A vulnerability is a weakness of a system.", "true", "A threat could use it.", "2.1"],
+["tf", "medium", "Least privilege gives everyone administrator rights.", "false", "Everyone gets only what the work needs.", "2.3"],
+["blank", "medium", "That only permitted people can read data is called ____.", "confidentiality", "availability", "Encryption helps with it.", "1.1"],
+]
+
+[[topics]]
+name = "Cryptography"
+weight = 25
+after = "Security goals and risks"
+why = "It protects confidentiality and integrity"
+skill = [0.3, 0.65]
+advice = "Draw who holds which key when Ali sends Sara a secret, signed message."
+sections = [
+["Encryption", "Symmetric encryption uses one key for locking and opening. Asymmetric encryption uses a public key and a private key. Symmetric encryption is much faster, so HTTPS uses the slow kind only to agree on a key."],
+["Hashes and signatures", "A hash function turns any data into a short value of fixed length. It cannot be calculated backwards, and a small change gives another value. A digital signature is made with the private key and checked with the public key."],
+]
+questions = [
+["mcq", "medium", "Ali wants to send Sara a secret message with asymmetric encryption. Which key does Ali use?", "The public key of Sara", "The private key of Sara | Only Sara has it", "Ali's own private key | Everyone could open it", "Ali's own public key | Then only Ali could open it", "Only Sara's private key opens it.", "1.2"],
+["mcq", "medium", "Which key makes a digital signature?", "The private key of the sender", "The public key of the sender | It checks the signature", "The public key of the receiver | It locks secrets", "A shared password | Then both could sign", "Everyone can check it with the public key.", "2.3"],
+["mcq", "difficult", "Why does HTTPS use both kinds of encryption?", "The fast kind carries the data, and the slow kind agrees on its key", "Two locks are always twice as safe | Speed is the reason", "Old browsers know only one | Both are needed in each connection", "One is for text and one for pictures | The content does not matter", "Symmetric encryption is much faster.", "1.3"],
+["tf", "easy", "Symmetric encryption uses the same key for both directions.", "true", "So the key must be shared secretly.", "1.1"],
+["tf", "medium", "The original data can be calculated from its hash.", "false", "A hash works in one direction.", "2.2"],
+["blank", "medium", "A short value of fixed length made from any data is called a ____.", "hash|hash value|digest", "key", "It shows whether data was changed.", "2.1"],
+]
+
+[[topics]]
+name = "Authentication"
+weight = 20
+after = "Cryptography"
+why = "Passwords are stored as hashes"
+skill = [0.55, 0.85]
+advice = "Turn on a second factor for your email today, and explain why it helps."
+sections = [
+["Proving who you are", "Authentication checks who someone is, and authorization decides what they may do. Two-factor login combines two different kinds, such as a password and a phone. A long password is harder to guess than a short one with many signs."],
+["Storing passwords", "Passwords are stored as slow hashes and never as plain text. A salt is a random value that makes equal passwords look different. A limit on wrong tries stops an attacker from guessing quickly."],
+]
+questions = [
+["mcq", "medium", "Which pair is real two-factor login?", "Password and a code from the phone", "Password and the name of a pet | Both are things you know", "Two passwords | Both are of the same kind", "Fingerprint and face | Both are things you are", "Two different kinds are needed.", "1.2"],
+["mcq", "difficult", "Two users have the same password, but their stored hashes differ. Why?", "Each has its own salt", "One hash is damaged | Both are right", "The hash function is random | It is always the same", "The passwords are stored as text | Then they would be equal", "A random value is added to each.", "2.2"],
+["mcq", "easy", "How should a website store passwords?", "As slow hashes", "As plain text | A thief could read them", "In a hidden file | Hiding is no protection", "Encrypted with a key on the same server | The thief gets the key too", "A hash cannot be turned back.", "2.1"],
+["tf", "easy", "Authorization decides what a person may do.", "true", "Authentication checks who it is.", "1.1"],
+["tf", "medium", "A limit on wrong tries does not help against guessing.", "false", "It stops quick guessing.", "2.3"],
+["blank", "medium", "The random value that is added to a password before hashing is a ____.", "salt", "token", "It makes equal passwords look different.", "2.2"],
+]
+
+[[topics]]
+name = "Web attacks"
+weight = 20
+after = "Authentication"
+why = "Many attacks try to get around the login"
+skill = [0.35, 0.7]
+advice = "For each attack, write the one rule for programmers that prevents it."
+sections = [
+["Injection", "SQL injection happens when input of a user becomes part of a database command. Prepared statements keep the command and the input apart. Checking input on the server is needed, because checks in the browser can be skipped."],
+["Attacks on visitors", "Cross-site scripting runs code of an attacker in the browser of a visitor. Output must be escaped so that the browser shows it as text. Phishing tricks people into giving their password to a false page."],
+]
+questions = [
+["mcq", "medium", "What is the best protection against SQL injection?", "Prepared statements", "A longer password | The login is skipped", "Checks in the browser only | They can be skipped", "A hidden database name | The attack still works", "Command and input stay apart.", "1.2"],
+["mcq", "medium", "A comment on a forum contains a script that runs for every reader. What is this?", "Cross-site scripting", "SQL injection | No database command is changed", "Phishing | Nobody is asked for a password", "Denial of service | The forum still works", "The code runs in the browser of the visitor.", "2.1"],
+["mcq", "difficult", "A form checks the age only with code in the browser. What is the risk?", "An attacker can send any value directly to the server", "The form is too slow | Checks are quick", "Old people are refused | The rule is not the problem", "The page cannot be translated | That is no risk", "Checks in the browser can be skipped.", "1.3"],
+["tf", "easy", "Phishing tricks people with a false page.", "true", "It attacks people and not programs.", "2.3"],
+["tf", "medium", "Escaped output is run as code by the browser.", "false", "It is shown as text.", "2.2"],
+["blank", "medium", "When input becomes part of a database command, this is SQL ____.", "injection", "escape", "Prepared statements prevent it.", "1.1"],
+]
+
+[[topics]]
+name = "Network defence"
+weight = 15
+after = "Web attacks"
+why = "It stops attacks before they reach the application"
+skill = [0.4, 0.65]
+advice = "Write the steps that your team would follow in the first hour of an attack."
+sections = [
+["Tools", "A firewall lets traffic through or blocks it by rules. An intrusion detection system reports suspicious traffic. A VPN builds an encrypted tunnel through a network that is not trusted."],
+["After an attack", "Incident response contains the damage first, then removes the cause and restores the systems. Backups must be kept apart, because ransomware also encrypts what it can reach. Updates close weaknesses that attackers already know."],
+]
+questions = [
+["mcq", "easy", "What does a firewall do?", "It lets traffic through or blocks it by rules", "It encrypts all files | That is disk encryption", "It repairs damaged data | That needs a backup", "It finds weak passwords | That is a password check", "Rules decide about each connection.", "1.1"],
+["mcq", "medium", "An employee works in a cafe and needs the company network. What protects the connection?", "A VPN", "An intrusion detection system | It only reports", "A salt | It protects stored passwords", "A backup | It restores data", "It builds an encrypted tunnel.", "1.3"],
+["mcq", "difficult", "Ransomware is found on one computer. What comes first?", "Take the computer off the network", "Restore the backup at once | It could be encrypted again", "Write the final report | The attack still goes on", "Buy new computers | The cause would remain", "The damage is contained first.", "2.1"],
+["tf", "easy", "Updates close weaknesses that attackers know.", "true", "So they should not wait.", "2.3"],
+["tf", "medium", "A backup on the same network share is safe from ransomware.", "false", "Ransomware encrypts what it can reach.", "2.2"],
+["blank", "medium", "A system that reports suspicious traffic is an ____ detection system.", "intrusion", "error", "It is often called IDS.", "1.2"],
+]

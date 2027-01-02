@@ -17,6 +17,7 @@ from app.api.v1 import (
     me,
     plans,
     progress,
+    samples,
     site,
     topics,
     training,
@@ -50,6 +51,7 @@ for module in (
     training,
     agents,
     site,
+    samples,
     admin,
 ):
     app.include_router(module.router, prefix=PREFIX)

@@ -21,6 +21,7 @@ from app.db.models import (
     NoticeType,
     Paper,
     PlanStatus,
+    SampleStudent,
     StudyPlan,
     StudyTask,
     TaskStatus,
@@ -760,5 +761,8 @@ def _waiting(db: Session, plan: StudyPlan) -> bool:
 
 
 def everyone(db: Session) -> Sequence[uuid.UUID]:
-    """Every student. Row-level security hides their plans here, so each one is checked apart."""
-    return db.scalars(select(User.id)).all()
+    """Every real student. Row-level security hides their plans here, so each one is checked apart.
+
+    The plans of sample students are checked when somebody opens one of them, so that hundreds of
+    them do not keep the server busy every hour."""
+    return db.scalars(select(User.id).where(User.id.not_in(select(SampleStudent.student_id)))).all()

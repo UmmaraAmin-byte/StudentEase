@@ -365,6 +365,8 @@ CHANGES = {
     ("POST", "/api/v1/assignment-parts/{part_id}/again"): {"wish": "Taken"},
     ("POST", "/api/v1/assignment-parts/{part_id}/undo"): None,
     ("PATCH", "/api/v1/admin/accounts/{account_id}"): {"closed": True},
+    # Opens invented students only. More in test_samples.py.
+    ("POST", "/api/v1/samples/{student_id}/open"): None,
 }
 
 
@@ -383,6 +385,7 @@ def test_a_stranger_gets_not_found(pair, operation) -> None:  # type: ignore[no-
         material_id=owner.batch["files"][0]["id"],
         number=1,
         account_id=owner.get("me").json()["id"],
+        student_id=owner.get("me").json()["id"],
         **owner.map,
     )
     before = owner.get(f"courses/{course['id']}/materials").json()
