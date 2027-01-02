@@ -30,6 +30,7 @@ test('a student asks, practises and takes a timed exam', async ({ page }) => {
   await page.goBack()
   await page.getByRole('link', { name: 'Back to Software Quality' }).click()
   await page.getByRole('link', { name: 'Practice tests' }).click()
+  await page.getByRole('button', { name: 'Free practice' }).click()
   await expect(page.getByRole('heading', { name: 'New test' })).toBeVisible()
   await pageIsSound(page)
   await shot('new-test.png')
@@ -54,6 +55,7 @@ test('a student asks, practises and takes a timed exam', async ({ page }) => {
 
   // A timed exam keeps its answers when the page is closed
   await page.getByRole('link', { name: 'All tests' }).click()
+  await page.getByRole('button', { name: 'Free practice' }).click()
   await page.getByRole('radio', { name: /^Mock exam/ }).check()
   await page.getByLabel('Minutes').fill('6')
   await page.getByRole('checkbox', { name: 'Short answer' }).check()
@@ -82,6 +84,7 @@ test('a student asks, practises and takes a timed exam', async ({ page }) => {
 
   // The trained model's estimate, from the real prediction service
   await page.getByRole('link', { name: 'All tests' }).click()
+  await page.getByRole('button', { name: 'Free practice' }).click()
   await page.getByLabel('Questions', { exact: true }).fill('8')
   await page.getByRole('button', { name: 'Prepare test' }).click()
   await page.getByRole('button', { name: 'Start' }).click({ timeout: 30_000 })

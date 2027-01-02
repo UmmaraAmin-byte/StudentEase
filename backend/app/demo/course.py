@@ -95,6 +95,10 @@ class Course(BaseModel):
     mock: tuple[int, int] | None = None  # day and minutes
     ready_quiz: int
     ready_mock: int | None = None  # minutes
+    ready_paper: str | None = None
+    credits: tuple[int, int]  # theory and lab
+    aim: str  # the grade that the student wants
+    graded: dict[str, list[float]]  # the marks so far, for each part of the marking scheme
     topics: list[Topic]
     extra: list[Extra] = []
     conflict: Conflict | None = None
@@ -214,7 +218,7 @@ def files(course: Course) -> list[tuple[str, bytes]]:
     found += [
         (f"Lecture {n:02} {t.name}.pdf", _pdf(t.name, t.sections)) for n, t in enumerate(taught, 1)
     ]
-    written = [q for t in taught for q in t.questions if q.points]
+    written = [q for t in taught for q in t.questions if q.points and not q.reserved]
     if written:
         text = [Section(title=f"Question {n}", text=q.body) for n, q in enumerate(written, 1)]
         found.append(("Past paper 2025.pdf", _pdf(f"{course.title}, past paper 2025", text)))

@@ -2,6 +2,7 @@ import enum
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
+from itertools import pairwise
 from typing import Annotated, Literal
 from zoneinfo import available_timezones
 
@@ -30,6 +31,7 @@ from app.db.models import (
     MarkedBy,
     Mode,
     NoticeType,
+    Paper,
     PlanStatus,
     QuestionType,
     ReadMethod,
@@ -494,13 +496,19 @@ class AssessmentIn(Input):
     mode: Mode
     # Leave out for all topics that have material.
     topic_ids: Annotated[list[uuid.UUID], Field(max_length=80)] = []
-    types: Annotated[list[QuestionType], Field(min_length=1, max_length=7)] = [QuestionType.mcq]
+    types: Annotated[list[QuestionType], Field(min_length=1, max_length=8)] = [QuestionType.mcq]
     level: Level | None = None
     question_count: Annotated[int, Field(ge=3, le=20)] = 10
     minutes: Annotated[int, Field(ge=5, le=240)] | None = None
+    # Imitates this kind of graded work, which then decides the question types and the time.
+    paper: Paper | None = None
 
     @model_validator(mode="after")
     def _fits_mode(self):  # type: ignore[no-untyped-def]
+        if self.paper:
+            if self.mode != Mode.mock:
+                raise ValueError("Graded work is practised as an exam")
+            return self
         if self.mode == Mode.mock and self.minutes is None:
             raise ValueError("Choose how long the exam takes")
         if self.mode != Mode.mock and self.minutes is not None:
@@ -519,6 +527,7 @@ class AssessmentOut(Output):
     types: list[QuestionType]
     question_count: int
     minutes: int | None
+    paper: Paper | None
     created_at: datetime
     started_at: datetime | None
     submitted_at: datetime | None
@@ -891,3 +900,137 @@ class EventOut(Output):
 
 class DeleteIn(Input):
     password: str = Field(max_length=200)
+
+
+# --- Marks and grades ------------------------------------------------------------------
+
+PartKind = Literal[
+    "quiz", "assignment", "midterm", "final", "other",
+    "lab_assignment", "lab_midterm", "lab_final", "lab_other",
+]  # fmt: skip
+Percent = Annotated[float, Field(ge=0, le=100)]
+Letter = Annotated[str, _name(3)]
+
+
+class Band(Input):
+    letter: Letter
+    lowest: Percent
+    points: Annotated[float, Field(ge=0, le=5)]
+
+
+class Mark(Input):
+    got: Annotated[float, Field(ge=0, le=1000)] | None = None
+    out_of: Annotated[float, Field(gt=0, le=1000)]
+
+    @model_validator(mode="after")
+    def _fits(self):  # type: ignore[no-untyped-def]
+        if self.got is not None and self.got > self.out_of:
+            raise ValueError("The marks are higher than the most that is possible")
+        return self
+
+
+class GradedPart(Input):
+    """One row of a marking scheme, such as four quizzes that count 15% together."""
+
+    kind: PartKind
+    name: Annotated[str, _name(60)]
+    weight: Percent  # of the theory, or of the lab
+    marks: Annotated[list[Mark], Field(min_length=1, max_length=20)]
+
+
+Parts = Annotated[list[GradedPart], Field(max_length=20)]
+
+
+def _check_weights(parts: list[GradedPart], lab: bool) -> None:
+    chosen = [p.weight for p in parts if p.kind.startswith("lab_") == lab]
+    if abs(sum(chosen) - 100) > 0.01:
+        where = "lab" if lab else "theory"
+        raise ValueError(f"The parts of the {where} must add up to 100%, not {sum(chosen):g}%")
+
+
+class EarlierSemester(Input):
+    name: Annotated[str, _name(80)]
+    credits: Annotated[int, Field(ge=1, le=60)]
+    gpa: Annotated[float, Field(ge=0, le=5)]
+
+
+class GradingIn(Input):
+    name: Annotated[str, _name(80)]
+    bands: Annotated[list[Band], Field(min_length=2, max_length=20)]
+    rounds: bool
+    passes_apart: bool
+    parts: Parts
+    earlier: Annotated[list[EarlierSemester], Field(max_length=20)] = []
+    degree_credits: Annotated[int, Field(ge=1, le=400)] | None = None
+    target_cgpa: Annotated[float, Field(ge=0, le=5)] | None = None
+
+    @model_validator(mode="after")
+    def _is_a_scale(self):  # type: ignore[no-untyped-def]
+        if len({b.letter for b in self.bands}) != len(self.bands):
+            raise ValueError("Each grade can be in the scale only once")
+        for better, worse in pairwise(self.bands):
+            if better.lowest <= worse.lowest or better.points < worse.points:
+                raise ValueError("The grades must go from the best to the worst")
+        if self.bands[-1].lowest != 0:
+            raise ValueError("The last grade must start at 0%")
+        _check_weights(self.parts, lab=False)
+        _check_weights(self.parts, lab=True)
+        return self
+
+
+class GradingOut(Output):
+    name: str
+    bands: list[Band]
+    rounds: bool
+    passes_apart: bool
+    parts: list[GradedPart]
+    earlier: list[EarlierSemester]
+    degree_credits: int | None
+    target_cgpa: float | None
+    saved: bool = False  # false while these are the rules of COMSATS that everyone starts with
+
+
+class CourseMarksIn(Input):
+    theory_credits: Annotated[int, Field(ge=0, le=12)]
+    lab_credits: Annotated[int, Field(ge=0, le=12)]
+    lab_share: Percent
+    parts: Parts
+    target: Letter | None = None
+    final_grade: Letter | None = None
+
+    @model_validator(mode="after")
+    def _adds_up(self):  # type: ignore[no-untyped-def]
+        if self.theory_credits + self.lab_credits == 0:
+            raise ValueError("A course has at least one credit hour")
+        if not self.lab_credits and self.lab_share:
+            raise ValueError("Without lab credit hours the lab cannot count")
+        if self.lab_share < 100:
+            _check_weights(self.parts, lab=False)
+        if self.lab_share:
+            _check_weights(self.parts, lab=True)
+        elif any(p.kind.startswith("lab_") for p in self.parts):
+            raise ValueError("Without a lab there can be no lab marks")
+        return self
+
+
+class CourseMarksOut(Output):
+    course_id: uuid.UUID
+    theory_credits: int
+    lab_credits: int
+    lab_share: float
+    parts: list[GradedPart]
+    target: str | None
+    final_grade: str | None
+    saved: bool = False
+
+
+class PaperOut(Output):
+    """What a practice test of this kind holds."""
+
+    paper: Paper
+    minutes: int | None  # empty for work without a clock
+    shortest: int | None
+    counts: dict[QuestionType, int]
+    # Documents of this kind show how the teacher asks. There can be none.
+    like: Category
+    examples: int

@@ -9,6 +9,9 @@ mapped = -2
 diagnostic = -1
 quizzes = []
 ready_quiz = 6
+credits = [3, 1]
+aim = "B"
+graded = { quiz = [6, 7.5, 5.5], assignment = [8, 7, 9], midterm = [15.5], lab_assignment = [8, 7.5, 9], lab_midterm = [18] }
 
 [[topics]]
 name = "Processes and threads"
