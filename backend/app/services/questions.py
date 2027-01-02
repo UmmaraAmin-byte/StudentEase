@@ -6,6 +6,7 @@ was really given, so every question can be traced to its source.
 
 import logging
 import random
+import re
 import uuid
 from collections import Counter
 from collections.abc import Sequence
@@ -34,6 +35,14 @@ from app.services.passages import Passage, key, number, plain, show
 
 log = logging.getLogger("examready")
 T = QuestionType
+# The student never sees the passages, so a question cannot point at them.
+POINTS_AT_TEXT = re.compile(
+    r"\bthe passages?\b|\b(?:described|stated|mentioned|given|defined|explained|listed|according to"
+    r"|based on)\b.{0,12}\bthe (?:text|lecture|notes)\b",
+    re.IGNORECASE,
+)
+REQUIREMENT = re.compile(r"(?:^|\s)\d{1,2}[.)]\s+(\w+)")
+RECALL = {"state", "name", "define", "recall", "describe", "explain", "discuss"}
 KEYED = {T.mcq, T.true_false, T.blank}
 # Each point is one mark, so a few more than the rules below ask for still make a fair question.
 WRITTEN_POINTS = {
@@ -41,7 +50,7 @@ WRITTEN_POINTS = {
     T.long: (5, 10),
     T.scenario: (3, 7),
     T.programming: (3, 8),
-    T.project: (6, 15),
+    T.project: (10, 15),
 }
 ROUNDS = 3  # the first try, and two more for the questions that failed the checks
 PER_REQUEST = 10
@@ -104,10 +113,16 @@ true_false: one statement. Write about as many false ones as true ones.
 blank: a sentence with one gap, written as ____. One word, number or short term fills it.
 short: 2 or 3 marking points, never more than 5.
 scenario: describe a realistic case, then ask about it. 4 or 5 marking points.
-programming: ask for code or for the output of code. 4 to 6 marking points.
+programming: a concrete task with the data or input that it works on: write the code, or give the
+output of code that you show. 4 to 6 marking points.
 long: 6 to 8 marking points.
-project: a practical task for about an hour: the situation, 4 to 6 numbered requirements and what
-to hand in. The student answers in writing, with code, commands or steps. 8 to 12 marking points.
+project: one thing to build in about an hour. Invent a small realistic client and their data, such
+as a clinic, a shop or a library. Then give 4 to 6 numbered requirements. Each makes a part of it:
+a design, code, commands, a diagram in words or a test. The parts build on each other. Never ask
+to state, define or describe what the lecture says: the student shows that by using it. End with
+what to hand in. The passages teach the method, and the quote is the main rule that the work must
+follow. The student answers in writing. 10 to 15 marking points, each a thing that can be seen in
+the work.
 In a course without programming, programming and project ask for a practical task of that field.
 Each marking point is one fact or step that earns one mark.
 
@@ -303,6 +318,15 @@ def check(item: QuestionAnswer, order: Order, passage: Passage, hit: Hit) -> Que
     body, explanation = item.question.strip(), item.explanation.strip()
     if not key(body) or not explanation:
         raise Refused("The question or its explanation was empty.")
+    if POINTS_AT_TEXT.search(body):
+        raise Refused("It spoke of the passage or the text, which the student does not see.")
+    if order.type == T.project:
+        tasks = [word.lower() for word in REQUIREMENT.findall(body)]
+        if len(tasks) < 4:
+            raise Refused("The project did not have at least 4 numbered requirements.")
+        # One may ask for the reasons behind the work. The others make something.
+        if sum(word in RECALL for word in tasks) > 1:
+            raise Refused("The project asked to state or explain things, not to build something.")
     if not passage.says(item.quote):
         raise Refused("The quote was not copied word for word from the passage.")
     question = Question(
