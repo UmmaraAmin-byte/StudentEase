@@ -1,5 +1,5 @@
 import type { FormEvent } from 'react'
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 
 import { NeedsAi } from '../../components/ai-notice'
@@ -7,10 +7,13 @@ import { Button } from '../../components/ui/button'
 import { SelectField, TextField } from '../../components/ui/field'
 import { fieldErrors, FormError, LoadError, Loading } from '../../components/ui/states'
 import type { Assessment, NewAssessment, QuestionType, Topic } from '../../lib/api'
+import { cn } from '../../lib/cn'
 import { formText } from '../../lib/form'
 import { useCourse } from '../courses/queries'
 import { useTopicMap } from '../topics/queries'
-import { levelNames, modeNames, percent, typeNames } from './names'
+import { Choices } from './choices'
+import { levelNames, modeNames, percent, testName, typeNames } from './names'
+import { PaperForm } from './paper-form'
 import { useCreateTest, useTests } from './queries'
 
 const stageNames: Record<Assessment['stage'], string> = {
@@ -44,7 +47,7 @@ export function TestsPage() {
       <h1 className="mt-3 text-4xl font-extrabold tracking-tight">Practice tests</h1>
       <NeedsAi what="making new tests">
         {topics.length ? (
-          <NewTest courseId={courseId} topics={topics} />
+          <New courseId={courseId} topics={topics} />
         ) : (
           <p className="my-6">
             Questions are made from the topics of your course.{' '}
@@ -65,7 +68,7 @@ export function TestsPage() {
                   to={`/courses/${courseId}/tests/${t.id}`}
                   className="flex min-h-14 flex-wrap items-center gap-x-4 px-4 py-2 hover:bg-page"
                 >
-                  <span className="flex-1 font-semibold">{modeNames[t.mode]}</span>
+                  <span className="flex-1 font-semibold">{testName(t)}</span>
                   <span className="text-sm text-muted">
                     {new Date(t.created_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}
                   </span>
@@ -81,6 +84,34 @@ export function TestsPage() {
         </section>
       )}
     </>
+  )
+}
+
+function New({ courseId, topics }: { courseId: string; topics: Topic[] }) {
+  const [search] = useSearchParams()
+  // A link that names a mode or a topic asks for free practice.
+  const [free, setFree] = useState(search.has('mode') || search.has('topic'))
+  return (
+    <div className="mt-6 max-w-2xl rounded-2xl border border-line bg-surface p-6">
+      <h2 className="text-2xl font-bold">New test</h2>
+      <div role="group" aria-label="What to practise" className="mt-4 mb-6 grid grid-cols-2 gap-1 rounded-xl bg-page p-1">
+        {[false, true].map((value) => (
+          <button
+            key={String(value)}
+            type="button"
+            aria-pressed={free === value}
+            onClick={() => setFree(value)}
+            className={cn(
+              'min-h-11 rounded-lg px-2 font-semibold text-muted',
+              free === value && 'bg-surface text-ink shadow-sm',
+            )}
+          >
+            {value ? 'Free practice' : 'Like the real one'}
+          </button>
+        ))}
+      </div>
+      {free ? <NewTest courseId={courseId} topics={topics} /> : <PaperForm courseId={courseId} topics={topics} />}
+    </div>
   )
 }
 
@@ -123,8 +154,7 @@ function NewTest({ courseId, topics }: { courseId: string; topics: Topic[] }) {
   }
 
   return (
-    <form onSubmit={submit} className="mt-6 max-w-2xl space-y-6 rounded-2xl border border-line bg-surface p-6">
-      <h2 className="text-2xl font-bold">New test</h2>
+    <form onSubmit={submit} className="space-y-6">
       <FormError
         error={missing ? new Error('Choose at least one question type and one topic.') : create.error}
       />
@@ -185,46 +215,5 @@ function NewTest({ courseId, topics }: { courseId: string; topics: Topic[] }) {
         Prepare test
       </Button>
     </form>
-  )
-}
-
-const MANY = 8
-
-type ChoicesProps = { legend: string; name: string; options: [string, string][]; start: string[] }
-
-function Choices({ legend, name, options, start }: ChoicesProps) {
-  const box = useRef<HTMLFieldSetElement>(null)
-  const setAll = (on: boolean) =>
-    box.current?.querySelectorAll('input').forEach((input) => {
-      input.checked = on
-    })
-  return (
-    <fieldset ref={box}>
-      <legend className="mb-1 font-semibold">{legend}</legend>
-      {options.length > MANY && (
-        <div className="-ml-4 flex flex-wrap">
-          <Button variant="quiet" onClick={() => setAll(true)}>
-            Choose all {options.length}
-          </Button>
-          <Button variant="quiet" onClick={() => setAll(false)}>
-            Choose none
-          </Button>
-        </div>
-      )}
-      <div className="grid max-h-64 gap-x-6 overflow-y-auto sm:grid-cols-2">
-        {options.map(([value, label]) => (
-          <label key={value} className="flex min-h-11 items-center gap-3">
-            <input
-              type="checkbox"
-              name={name}
-              value={value}
-              defaultChecked={start.includes(value)}
-              className="size-5 shrink-0 accent-brand"
-            />
-            <span className="wrap-anywhere">{label}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
   )
 }

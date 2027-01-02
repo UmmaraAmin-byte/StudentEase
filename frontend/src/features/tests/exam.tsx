@@ -3,9 +3,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button } from '../../components/ui/button'
 import { ConfirmDialog } from '../../components/ui/dialog'
 import { FormError } from '../../components/ui/states'
-import { ApiError, type AssessmentDetail } from '../../lib/api'
+import { ApiError, type AssessmentDetail, type Question, type QuestionType } from '../../lib/api'
 import { cn } from '../../lib/cn'
-import { clock, plural } from './names'
+import { clock, plural, typeNames } from './names'
 import { saveAnswer, useSubmit } from './queries'
 import { QuestionField } from './question'
 
@@ -103,6 +103,21 @@ function useSecondsLeft(start: number | null | undefined, onEnd: () => void) {
   return left
 }
 
+const total = (questions: Question[]) => questions.reduce((n, q) => n + q.max_marks, 0)
+
+/** "Section B: Short answer", as on a printed paper. */
+function SectionTitle({ test, type }: { test: AssessmentDetail; type: QuestionType }) {
+  const at = [...new Set(test.questions.map((q) => q.type))].indexOf(type)
+  return (
+    <h2 className="mt-8 mb-3 text-2xl font-bold">
+      Section {String.fromCharCode(65 + at)}: {typeNames[type]}{' '}
+      <span className="ml-2 font-sans text-base font-normal text-muted">
+        {plural(total(test.questions.filter((q) => q.type === type)), 'mark')}
+      </span>
+    </h2>
+  )
+}
+
 /** All questions on one page. Marks come after the end. */
 export function Exam({ test }: { test: AssessmentDetail }) {
   const { answers, change, flush, state } = useAutosave(test)
@@ -136,9 +151,16 @@ export function Exam({ test }: { test: AssessmentDetail }) {
       <div className="mt-4">
         <FormError error={submit.error} />
       </div>
+      {test.paper && (
+        <p className="mt-4 font-semibold">
+          Total: {plural(total(test.questions), 'mark')}. Answer all questions.
+        </p>
+      )}
       <ol className="mt-4 space-y-6">
-        {test.questions.map((q) => (
-          <li key={q.item_id} className="rounded-2xl border border-line bg-surface p-6">
+        {test.questions.map((q, i) => (
+          <li key={q.item_id}>
+            {test.paper && q.type !== test.questions[i - 1]?.type && <SectionTitle test={test} type={q.type} />}
+            <div className="rounded-2xl border border-line bg-surface p-6">
             <QuestionField
               question={q}
               value={answers[q.item_id] ?? ''}
@@ -146,6 +168,7 @@ export function Exam({ test }: { test: AssessmentDetail }) {
               onLeave={() => void flush().catch(() => {})}
               disabled={over || submit.isPending}
             />
+            </div>
           </li>
         ))}
       </ol>

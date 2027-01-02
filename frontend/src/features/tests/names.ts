@@ -1,4 +1,4 @@
-import type { Assessment, Question, QuestionType } from '../../lib/api'
+import type { Assessment, Paper, Question, QuestionType } from '../../lib/api'
 
 export const typeNames: Record<QuestionType, string> = {
   mcq: 'Multiple choice',
@@ -8,6 +8,7 @@ export const typeNames: Record<QuestionType, string> = {
   scenario: 'Scenario',
   programming: 'Programming',
   long: 'Long answer',
+  project: 'Project',
 }
 
 export const modeNames: Record<Assessment['mode'], string> = {
@@ -15,6 +16,19 @@ export const modeNames: Record<Assessment['mode'], string> = {
   diagnostic: 'Diagnostic test',
   mock: 'Mock exam',
 }
+
+export const paperNames: Record<Paper, string> = {
+  quiz: 'Class quiz',
+  assignment: 'Assignment',
+  midterm: 'Midterm exam',
+  final: 'Final exam',
+  lab_assignment: 'Lab assignment',
+  lab_midterm: 'Lab midterm',
+  lab_final: 'Lab final',
+}
+
+export const testName = (test: Pick<Assessment, 'mode' | 'paper'>) =>
+  test.paper ? `${paperNames[test.paper]} practice` : modeNames[test.mode]
 
 export const levelNames: Record<Question['level'], string> = {
   easy: 'Easy',

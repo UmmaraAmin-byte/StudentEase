@@ -12,6 +12,7 @@ import uuid
 from collections import defaultdict
 from collections.abc import Iterator
 from contextlib import contextmanager
+from copy import deepcopy
 from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -31,6 +32,7 @@ from app.db.models import (
     Material,
     Mode,
     Notification,
+    Paper,
     Purpose,
     Question,
     QuestionType,
@@ -59,6 +61,7 @@ from app.services import (
     assistant,
     cards,
     consents,
+    marks,
     materials,
     plans,
     questions,
@@ -70,6 +73,9 @@ from app.workers.tasks import celery_app
 GOAL = "Make a study plan that gets me to my target grade."
 EASIER = {Level.easy: 0.12, Level.medium: 0.0, Level.difficult: -0.15}
 DAYS_OFF = (-25, -12, -6)  # on these days the student did nothing, so tasks were missed
+INSTITUTION = "COMSATS University Islamabad"
+# The six semesters before this one: credit hours and GPA.
+EARLIER = ((17, 2.94), (18, 3.05), (17, 2.88), (18, 3.21), (17, 3.12), (18, 3.27))
 SEEN_BEFORE = timedelta(days=1)  # older messages were read
 
 
@@ -105,7 +111,7 @@ class Student:
                 password_hash=security.hash_password(password),
                 full_name=demo.NAME,
                 time_zone=demo.ZONE,
-                institution="Sample University",
+                institution=INSTITUTION,
                 programme="BS Software Engineering, semester 7",
                 daily_minutes=120,
                 email_confirmed_at=self.clock.now,
@@ -218,6 +224,60 @@ class Student:
             if row.stage != Stage.ready or row.note:
                 raise SystemExit(f"A test in {c.title} is not complete: {row.note}")
         return test_id
+
+    def prepare_paper(self, c: Course) -> None:
+        """A practice lab exam that waits, from questions that no other test may take."""
+        if not c.ready_paper:
+            return
+        self.script.reserved = True
+        try:
+            with self.session() as db:
+                course = academics.get_course(db, self.id, self.courses[c.code])
+                test_id = assessments.create(
+                    db, course, Mode.mock, [], [], None, 0, None, paper=Paper(c.ready_paper)
+                ).id
+            with self.session() as db:
+                row = assessments.get(db, self.id, test_id)
+                if row.stage != Stage.ready or row.note:
+                    raise SystemExit(f"The lab exam in {c.title} is not complete: {row.note}")
+        finally:
+            self.script.reserved = False
+
+    def enter_marks(self) -> None:
+        """The marks that the teachers gave, by the rules of COMSATS."""
+        with self.session() as db:
+            marks.save_rules(
+                db,
+                self.id,
+                {
+                    **marks.COMSATS,
+                    "earlier": [
+                        {"name": f"Semester {n}", "credits": credits, "gpa": gpa}
+                        for n, (credits, gpa) in enumerate(EARLIER, 1)
+                    ],
+                    "degree_credits": 133,
+                    "target_cgpa": 3.1,
+                },
+            )
+            for c in prepared.courses():
+                if c.code not in self.courses:
+                    continue
+                theory, lab = c.credits
+                parts = deepcopy(marks.COMSATS["parts"])
+                for part in parts:
+                    for mark, got in zip(
+                        part["marks"], c.graded.get(part["kind"], []), strict=False
+                    ):
+                        mark["got"] = got
+                values = {
+                    "theory_credits": theory,
+                    "lab_credits": lab,
+                    "lab_share": 100 * lab / (theory + lab),
+                    "parts": [p for p in parts if lab or not p["kind"].startswith("lab_")],
+                    "target": c.aim,
+                    "final_grade": None,
+                }
+                marks.save(db, academics.get_course(db, self.id, self.courses[c.code]), values)
 
     def take(self, c: Course, test_id: uuid.UUID) -> None:
         self.clock.forward(60)
@@ -414,9 +474,39 @@ def play(student: Student, say: bool = True) -> None:
             script.reserved = True
             student.prepare(c, Mode.mock, minutes=c.ready_mock)
             script.reserved = False
+        student.prepare_paper(c)
         if say:
             print(f"{c.title}: a month of work added")
+    student.enter_marks()
     student.tidy()
+
+
+def add_new_parts(user_id: uuid.UUID) -> bool:
+    """Give a sample student of an earlier version what has been added since: marks, and a
+    practice lab exam. Nothing that is there already changes."""
+    student = Student(Clock(demo.ZONE), Script())
+    student.id = user_id
+    with student.session() as db:
+        if marks.rules(db, user_id):
+            return False
+        user = db.get_one(User, user_id)
+        if user.institution == "Sample University":
+            user.institution = INSTITUTION
+        found = db.execute(select(CourseRow.code, CourseRow.id).where(CourseRow.user_id == user_id))
+        student.courses = {code: course_id for code, course_id in found if code}
+    student.enter_marks()
+    with playing(student.script), _jobs_here():
+        for c in prepared.courses():
+            if c.code in student.courses:
+                student.script.use(c)
+                student.prepare_paper(c)
+    with student.session() as db:
+        db.execute(
+            update(Question)
+            .where(Question.user_id == user_id, Question.created_at >= student.started)
+            .values(llm_model="sample data")
+        )
+    return True
 
 
 # --- The command -------------------------------------------------------------------------
@@ -455,18 +545,27 @@ def _check_services() -> None:
         sys.exit(f"A part of the app does not answer ({type(error).__name__}). {problem}")
 
 
-def load(password: str, say: bool = True) -> uuid.UUID:
-    clock, script = Clock(demo.ZONE), Script()
-    student = Student(clock, script)
+@contextmanager
+def _jobs_here() -> Iterator[None]:
+    """The jobs run here and now, and not in the worker, which has another clock."""
     inline = celery_app.conf.task_always_eager
-    # The jobs run here and now, and not in the worker, which has another clock.
     celery_app.conf.task_always_eager = True
     # The prepared questions do not fit every order, and that is no news for the person who loads.
     log = logging.getLogger("examready")
     level = log.level
     log.setLevel(logging.ERROR)
     try:
-        with running(clock), playing(script):
+        yield
+    finally:
+        log.setLevel(level)
+        celery_app.conf.task_always_eager = inline
+
+
+def load(password: str, say: bool = True) -> uuid.UUID:
+    clock, script = Clock(demo.ZONE), Script()
+    student = Student(clock, script)
+    try:
+        with running(clock), playing(script), _jobs_here():
             clock.set(min(c.uploaded for c in prepared.courses()), 7)
             student.sign_up(password)
             play(student, say)
@@ -474,9 +573,6 @@ def load(password: str, say: bool = True) -> uuid.UUID:
         if find() == student.id:
             remove(student.id)  # half a demo would only confuse
         raise
-    finally:
-        log.setLevel(level)
-        celery_app.conf.task_always_eager = inline
     return student.id
 
 
@@ -492,6 +588,8 @@ def main(arguments: list[str] | None = None) -> None:
     password = given.password or demo.PASSWORD
     there = find()
     if given.command == "load" and there:
+        if add_new_parts(there):
+            sys.exit(f"{demo.EMAIL} was there already. Its marks and a lab exam were added.")
         sys.exit(f"{demo.EMAIL} exists already. Use reset to make it new.")
     if given.command != "remove":
         if get_settings().public_url.startswith("https") and not given.password:

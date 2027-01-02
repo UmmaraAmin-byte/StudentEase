@@ -4,7 +4,7 @@ import { Button } from '../../components/ui/button'
 import { FormError, LoadError, Loading } from '../../components/ui/states'
 import type { AssessmentDetail } from '../../lib/api'
 import { Exam } from './exam'
-import { levelNames, modeNames, plural, typeNames } from './names'
+import { levelNames, plural, testName, typeNames } from './names'
 import { useDeleteTest, useStart, useSubmit, useTest } from './queries'
 import { Quiz } from './quiz'
 import { Result } from './result'
@@ -21,7 +21,7 @@ export function TestPage() {
       <Link to={`/courses/${courseId}/tests`} className="font-semibold text-brand underline">
         All tests
       </Link>
-      <h1 className="mt-3 mb-6 text-4xl font-extrabold tracking-tight">{modeNames[mode]}</h1>
+      <h1 className="mt-3 mb-6 text-4xl font-extrabold tracking-tight">{testName(test.data)}</h1>
       {stage === 'preparing' && (
         <p role="status">Writing questions from your documents. This takes up to a few minutes. You can leave this page.</p>
       )}

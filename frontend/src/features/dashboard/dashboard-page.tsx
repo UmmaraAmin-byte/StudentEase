@@ -10,6 +10,7 @@ import { formatNames } from '../courses/course-form'
 import { useCourses } from '../courses/queries'
 import { FirstSteps } from '../courses/steps'
 import { CardsDue } from './cards-due'
+import { GradeGlance } from './grade-glance'
 import { ReadinessList } from './readiness-list'
 import { Today } from './today'
 
@@ -110,6 +111,7 @@ export function DashboardPage() {
             </section>
           )}
 
+          <GradeGlance />
           <ReadinessList />
 
           {undated.length > 0 && (

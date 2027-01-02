@@ -26,10 +26,10 @@ async function enter(page: Page) {
 }
 
 async function everyPage(get: (path: string) => Promise<Row[]>) {
-  const pages = ['dashboard', 'semesters', 'notifications', 'history', 'profile', 'pass', 'terms', 'privacy', 'nowhere']
+  const pages = ['dashboard', 'semesters', 'grades', 'notifications', 'history', 'profile', 'pass', 'terms', 'privacy', 'nowhere']
   for (const course of await get('courses')) {
     const here = `courses/${course.id}`
-    pages.push(here, ...['topics', 'progress', 'plan', 'tests', 'assistant'].map((p) => `${here}/${p}`))
+    pages.push(here, ...['topics', 'progress', 'plan', 'tests', 'assistant', 'marks'].map((p) => `${here}/${p}`))
     if (course.code !== 'SE-412') continue
     pages.push(...['agents', 'review', 'mistakes', 'sheet'].map((p) => `${here}/${p}`))
     const materials = await get(`${here}/materials`)

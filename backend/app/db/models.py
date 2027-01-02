@@ -125,6 +125,19 @@ class QuestionType(enum.StrEnum):
     long = "long"
     scenario = "scenario"
     programming = "programming"
+    project = "project"  # a practical task for one sitting, as in a lab exam
+
+
+class Paper(enum.StrEnum):
+    """What a course is graded by. A practice test can imitate each of them."""
+
+    quiz = "quiz"
+    assignment = "assignment"
+    midterm = "midterm"
+    final = "final"
+    lab_assignment = "lab_assignment"
+    lab_midterm = "lab_midterm"
+    lab_final = "lab_final"
 
 
 class Level(enum.StrEnum):
@@ -331,6 +344,49 @@ class Course(Record, Base):
     exam_format: Mapped[ExamFormat | None] = mapped_column(_text_enum(ExamFormat, "exam_format"))
     # A percentage. The planner divides it by 100.
     target_grade: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
+
+
+class GradingRules(Record, Base):
+    """How the student's university turns marks into grades, and the semesters before the app."""
+
+    __tablename__ = "grading_rules"
+    __table_args__ = (UniqueConstraint("user_id"),)
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    name: Mapped[str] = mapped_column(String(80))
+    # Each has a letter, the lowest percentage for it and its grade points. The best comes first.
+    bands: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    rounds: Mapped[bool]  # 79.5 counts as 80
+    # A course with a lab is failed if either its theory or its lab is failed.
+    passes_apart: Mapped[bool]
+    # What a new course is graded by, in the form of `CourseMarks.parts` without marks.
+    parts: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    earlier: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
+    degree_credits: Mapped[int | None]
+    target_cgpa: Mapped[float | None]
+
+
+class CourseMarks(Record, Base):
+    """The marks that the teacher gave in one course, and what each of them counts."""
+
+    __tablename__ = "course_marks"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["course_id", "user_id"], ["courses.id", "courses.user_id"], ondelete="CASCADE"
+        ),
+        UniqueConstraint("course_id"),
+        CheckConstraint("lab_share BETWEEN 0 AND 100", name="lab_share_range"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    course_id: Mapped[uuid.UUID]
+    theory_credits: Mapped[int]
+    lab_credits: Mapped[int]
+    lab_share: Mapped[float]  # the percentage of the course that the lab counts
+    parts: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    target: Mapped[str | None] = mapped_column(String(3))
+    # The grade on the transcript. It counts instead of the marks.
+    final_grade: Mapped[str | None] = mapped_column(String(3))
 
 
 class Consent(Record, Base):
@@ -703,6 +759,8 @@ class Assessment(Record, Base):
     topic_ids: Mapped[list[str]] = mapped_column(JSONB)
     question_count: Mapped[int]
     minutes: Mapped[int | None]
+    # The graded work that this test imitates. Empty for free practice.
+    paper: Mapped[Paper | None] = mapped_column(_text_enum(Paper, "paper"))
     started_at: Mapped[datetime | None]
     deadline_at: Mapped[datetime | None]
     submitted_at: Mapped[datetime | None]

@@ -31,6 +31,13 @@ export function Result({ courseId, testId }: { courseId: string; testId: string 
         <p className="mt-2 text-lg">
           {marks} of {plural(max, 'mark')}
         </p>
+        {assessment.paper && (
+          <p className="mt-2">
+            <Link to={`/courses/${courseId}/marks`} className="font-semibold text-brand underline">
+              See what this would do to your grade
+            </Link>
+          </p>
+        )}
         {estimated && (
           <p className="mt-2 max-w-prose text-muted">
             Written answers were marked by AI, so this result is an estimate. You can have each of

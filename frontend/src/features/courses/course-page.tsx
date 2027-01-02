@@ -15,7 +15,8 @@ import { FirstSteps } from './steps'
 const places = [
   ['plan', 'Study plan', 'What to do each day until the exam.'],
   ['review', 'Review cards', 'Wrong answers and key sentences, until they stick.'],
-  ['tests', 'Practice tests', 'Quizzes and timed mock exams from your notes.'],
+  ['marks', 'Marks and grade', 'What you have, and what you need in the final.'],
+  ['tests', 'Practice tests', 'Quizzes, assignments, midterms, finals and lab exams.'],
   ['topics', 'Topics', 'What the exam covers and where your notes explain it.'],
   ['progress', 'Progress', 'What you know, and how ready you are.'],
   ['assistant', 'Ask a question', 'Answers from your documents, with the page.'],

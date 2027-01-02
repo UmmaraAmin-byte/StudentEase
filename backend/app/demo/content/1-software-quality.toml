@@ -11,6 +11,9 @@ quizzes = [[-27, 6], [-21, 7], [-14, 7], [-9, 6], [-2, 5]]
 mock = [-5, 30]
 ready_quiz = 6
 ready_mock = 10
+credits = [3, 0]
+aim = "A-"
+graded = { quiz = [7, 8.5, 9, 8], assignment = [9, 8.5, 9, 8], midterm = [20] }
 
 [[topics]]
 name = "Software quality concepts"

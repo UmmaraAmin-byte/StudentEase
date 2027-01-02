@@ -14,6 +14,7 @@ test('a wrong answer comes back as a card, in the mistakes and on the sheet', as
 
   // One wrong answer in a quiz
   await page.getByRole('link', { name: 'Practice tests' }).click()
+  await page.getByRole('button', { name: 'Free practice' }).click()
   await page.getByLabel('Questions', { exact: true }).fill('3')
   await page.getByRole('button', { name: 'Prepare test' }).click()
   await page.getByRole('button', { name: 'Start' }).click({ timeout: 30_000 })
