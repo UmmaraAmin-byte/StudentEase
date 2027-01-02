@@ -27,7 +27,8 @@ UNIT = "Unit testing checks one part of a program alone."
 INTEGRATION = "Integration testing checks that parts work together."
 KEYED = ["mcq", "true_false", "blank"]
 ALL = [t.value for t in QuestionType]
-POINTS = {"short": 2, "long": 6, "scenario": 4, "programming": 4, "project": 8}
+POINTS = {"short": 2, "long": 6, "scenario": 4, "programming": 4, "project": 10}
+PARTS = "1. Design the tables. 2. Write the code. 3. Add the data. 4. Test it."
 
 
 class Examiner:
@@ -84,6 +85,8 @@ class Examiner:
                 ]
             if kind == "blank":
                 question["question"] += ": it is tested ____"
+            if kind == "project":
+                question["question"] += f" {PARTS}"
             found.append(self.spoil(question))
         return found
 
@@ -253,6 +256,22 @@ def test_other_formats_are_checked_too(student, course, examiner, kind, change) 
     examiner.spoil = lambda q: q | change
     r = student.post(
         f"courses/{course}/assessments", json={"mode": "mock", "types": [kind], "minutes": 8}
+    )
+    assert student.get(f"assessments/{r.json()['id']}").json()["stage"] == "failed"
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Design a library system.",
+        "A shop. 1. State the clause. 2. Define a group. 3. Explain joins. 4. Write a query.",
+        "1. Draw it. 2. Write it. 3. Fill it. 4. Test it as described in the text.",
+    ],
+)
+def test_a_project_must_be_something_to_build(student, course, examiner, question) -> None:  # type: ignore[no-untyped-def]
+    examiner.spoil = lambda q: q | {"question": question}
+    r = student.post(
+        f"courses/{course}/assessments", json={"mode": "mock", "types": ["project"], "minutes": 60}
     )
     assert student.get(f"assessments/{r.json()['id']}").json()["stage"] == "failed"
 

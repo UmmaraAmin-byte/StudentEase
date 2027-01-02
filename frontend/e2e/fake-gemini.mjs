@@ -4,7 +4,7 @@ import { createServer } from 'node:http'
 
 const names = ['Unit testing', 'Integration testing', 'Regression testing']
 
-const points = { short: 2, scenario: 4, programming: 4, long: 6, project: 8 }
+const points = { short: 2, scenario: 4, programming: 4, long: 6, project: 10 }
 
 function answer(rule, text) {
   const passages = [...text.matchAll(/<passage id="(\d+)">\n([\s\S]*?)\n<\/passage>/g)]
@@ -70,7 +70,7 @@ function answer(rule, text) {
         const [, passage, content] = passages.find(([, , p]) => p.includes(`${topic} checks`)) ?? passages[0]
         return {
           order: +id,
-          question: `Sample ${level} question ${Math.random().toString(36).slice(2, 7)} about ${topic}`,
+          question: `Sample ${level} question ${Math.random().toString(36).slice(2, 7)} about ${topic}${type === 'project' ? ' 1. Design it. 2. Write it. 3. Fill it. 4. Test it.' : ''}`,
           options:
             type === 'mcq'
               ? ['The right one', 'Wrong one', 'Another wrong one', 'A third wrong one'].map((t, i) => ({
